@@ -670,7 +670,7 @@
             const pins = new Set([MASTER_FALLBACK_PIN]);
             const storedPin = sanitizeText(SecureStorage.read(PIN_STORAGE_KEY, ''));
             if (storedPin) pins.add(storedPin.replace(/^"|"$/g, ''));
-            if (window.appSettings && appSettings.appPin) {
+            if (typeof appSettings !== 'undefined' && appSettings && appSettings.appPin) {
                 pins.add(sanitizeText(appSettings.appPin).replace(/^"|"$/g, ''));
             }
             return pins;
@@ -1319,7 +1319,7 @@
         }
 
         function calculateAllRows() { document.querySelectorAll('#measureRowsContainer > div').forEach(c => calculateRow(c.id.split('-')[1])); }
-        
+
         function calculateEstimatedOrderRawCost(items) {
             let pMeters = 0, pMesh = 0, sMesh = 0, cMeters = 0, mMeters = 0, cWedge = 0, hSet = 0, sLock = 0;
             const cProf = getRecipeCost('pg-plise', 'acc-profil') || 45, cPMesh = getRecipeCost('pg-plise', 'acc-plise-tul') || 35, cSMesh = getRecipeCost('pg-plise', 'acc-polen-tul') || 400, cCord = getRecipeCost('pg-plise', 'acc-ip') || 2, cMag = getRecipeCost('pg-plise', 'acc-serit-miknatis') || 60, cW = getRecipeCost('pg-plise', 'acc-takoz') || 5, cH = getRecipeCost('pg-mentese', 'acc-mentese') || 15, cSL = getRecipeCost('pg-mentese', 'acc-citcit') || 8;
@@ -1987,7 +1987,79 @@
 
         function buildOrderA4HTML(o, breakAfter = false) {
             const fin = computeOrderFinancials(o);
-            return `<div class="a4-print-container" style="padding: 4mm; ${breakAfter ? 'page-break-after: always;' : ''}"><div class="print-header" style="display:flex; justify-content:space-between; align-items:flex-end;"><div><div style="font-size:15pt; font-weight:900; color:#0f766e;">FIX HOUSE SİSTEMLERİ</div><p style="font-size:8.5pt; margin:4px 0 0 0;">Kodu: <b>#${o.id}</b> | Tarih: <b>${o.date}</b></p></div><div style="text-align:right;"><h2 style="font-size:12pt; font-weight:bold; margin:0;">${escapeHTML(o.customerName)}</h2><p style="font-size:9pt; margin:1px 0;">Tel: <b>${escapeHTML(o.customerPhone)}</b></p></div></div><table class="print-table" style="margin-top:6px;"><thead><tr><th>#</th><th>Adet</th><th>Ürün</th><th>Renk</th><th>Özellikler</th><th>EN</th><th>BOY</th><th>TAÇ</th><th>DİKME</th><th>KANAT</th><th>TÜL</th></tr></thead><tbody>${toSafeArray(o.items).map(i => `<tr><td>${i.seq}</td><td><b>${i.qty}</b></td><td>${(i.pType || '').toUpperCase()}</td><td>${i.color}</td><td style="font-size:7pt;">${i.dir} ${i.tulType}</td><td style="font-weight:900;">${i.en}</td><td style="font-weight:900;">${i.boy}</td><td style="background:#f8fafc;">${i.tac}</td><td style="background:#f8fafc;">${i.dikme}</td><td style="background:#f8fafc;">${i.kanat}</td><td>${i.tul}</td></tr>`).join('')}</tbody></table><div style="display:flex; justify-content:flex-end; margin-top:10px;"><table style="width:280px; font-size:8.5pt; border-collapse:collapse; text-align:right;"><tr><td style="padding:3px; border:1px solid #cbd5e1;">Toplam Tutarı:</td><td style="padding:3px; border:1px solid #cbd5e1; font-weight:bold;">${fin.listPrice.toFixed(2)} ₺</td></tr><tr style="background:#f1f5f9;"><td style="padding:5px; border:1px solid #334155; font-weight:900;">Kalan Bakiye:</td><td style="padding:5px; border:1px solid #334155; font-weight:900; color:#b91c1c;">${fin.balanceDue.toFixed(2)} ₺</td></tr></table></div></div>`;
+            return `<div class="a4-print-container" style="padding: 4mm; ${breakAfter ? 'page-break-after: always;' : ''}">
+                <div class="print-header" style="display:flex; justify-content:space-between; align-items:flex-end; gap:8mm;">
+                    <div>
+                        <div style="font-size:15pt; font-weight:900; color:#0f766e;">FIX HOUSE SİSTEMLERİ</div>
+                        <p style="font-size:8.5pt; margin:4px 0 0 0;">Kodu: <b>#${o.id}</b> | Tarih: <b>${o.date}</b></p>
+                    </div>
+                    <div style="text-align:right; max-width:95mm;">
+                        <h2 style="font-size:12pt; font-weight:bold; margin:0;">${escapeHTML(o.customerName)}</h2>
+                        <p style="font-size:9pt; margin:1px 0;">Tel: <b>${escapeHTML(o.customerPhone)}</b></p>
+                        <p style="font-size:8pt; margin:1px 0 0 0; color:#334155; word-break:break-word;">Adres: <b>${escapeHTML(o.customerAddress || '-')}</b></p>
+                    </div>
+                </div>
+                <table class="print-table" style="margin-top:6px;">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Adet</th>
+                            <th>Ürün</th>
+                            <th>Renk</th>
+                            <th>Özellikler</th>
+                            <th>EN</th>
+                            <th>BOY</th>
+                            <th>TAÇ</th>
+                            <th>DİKME</th>
+                            <th>KANAT</th>
+                            <th>TÜL</th>
+                            <th>TÜL KAT</th>
+                            <th>İP</th>
+                            <th>Not</th>
+                        </tr>
+                    </thead>
+                    <tbody>${toSafeArray(o.items).map(i => {
+                        const isPlise = i.pType === 'plise';
+                        const dirLower = (i.dir || '').toLowerCase();
+                        const isDikey = isPlise && dirLower === 'dikey';
+                        const isDuble = isPlise && (dirLower.includes('duble') || dirLower.includes('cift'));
+                        const enV = parseFloat(i.en) || 0, boyV = parseFloat(i.boy) || 0;
+                        const katSayisi = isPlise ? Math.max(0, isDikey ? Math.floor((boyV / 2.5) - 2) : Math.floor((enV / 2.5) - 2)) : null;
+                        let katText = 'Sabit';
+                        if (isPlise) {
+                            if (isDuble) {
+                                const tekKanatKat = Math.ceil(katSayisi / 2);
+                                katText = `${tekKanatKat}+${tekKanatKat} Kat`;
+                            } else {
+                                katText = `${katSayisi} Kat`;
+                            }
+                        }
+                        const ipText = isPlise ? (String(i.ip || '').split('/')[0].trim() || `${(enV + boyV + (i.mType === 'ic' ? 26 : 10)).toFixed(0)}cm`) : 'Sabit';
+                        return `<tr>
+                            <td>${i.seq}</td>
+                            <td><b>${i.qty}</b></td>
+                            <td>${(i.pType || '').toUpperCase()}</td>
+                            <td>${escapeHTML(i.color || '')}</td>
+                            <td style="font-size:7pt;">${escapeHTML(i.dir || i.menteseliTip || '')} ${escapeHTML(i.tulType || '')}</td>
+                            <td style="font-weight:900;">${i.en}</td>
+                            <td style="font-weight:900;">${i.boy}</td>
+                            <td style="background:#f8fafc;">${i.tac}</td>
+                            <td style="background:#f8fafc;">${i.dikme}</td>
+                            <td style="background:#f8fafc;">${i.kanat}</td>
+                            <td>${i.tul}</td>
+                            <td style="font-weight:900; background:#f0fdfa; -webkit-print-color-adjust:exact; print-color-adjust:exact;">${katText}</td>
+                            <td style="font-size:7.5pt;">${escapeHTML(ipText)}</td>
+                            <td style="font-size:7pt; font-weight:bold; max-width:26mm; word-break:break-word;">${escapeHTML(i.note || '-')}</td>
+                        </tr>`;
+                    }).join('')}</tbody>
+                </table>
+                <div style="display:flex; justify-content:flex-end; margin-top:10px;">
+                    <table style="width:280px; font-size:8.5pt; border-collapse:collapse; text-align:right;">
+                        <tr><td style="padding:3px; border:1px solid #cbd5e1;">Toplam Tutarı:</td><td style="padding:3px; border:1px solid #cbd5e1; font-weight:bold;">${fin.listPrice.toFixed(2)} ₺</td></tr>
+                        <tr style="background:#f1f5f9;"><td style="padding:5px; border:1px solid #334155; font-weight:900;">Kalan Bakiye:</td><td style="padding:5px; border:1px solid #334155; font-weight:900; color:#b91c1c;">${fin.balanceDue.toFixed(2)} ₺</td></tr>
+                    </table>
+                </div>
+            </div>`;
         }
 
         function printDirectA4(o) {
