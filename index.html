@@ -9,6 +9,7 @@
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 
@@ -198,6 +199,9 @@
                 <button onclick="switchTab('order')" id="tab-order" class="tab-btn active px-3.5 py-2.5 text-[13px] font-semibold flex items-center gap-3 whitespace-nowrap">
                     <i class="fa-solid fa-pen-ruler w-5 text-center text-petrol-300"></i> Sipariş & Ölçü
                 </button>
+                <button onclick="switchTab('curtain')" id="tab-curtain" class="tab-btn px-3.5 py-2.5 text-[13px] font-semibold flex items-center gap-3 whitespace-nowrap">
+                    <i class="fa-solid fa-bars-staggered w-5 text-center text-violet-300"></i> Plise Perde
+                </button>
                 <button onclick="switchTab('cart')" id="tab-cart" class="tab-btn px-3.5 py-2.5 text-[13px] font-semibold flex items-center gap-3 whitespace-nowrap">
                     <i class="fa-solid fa-cart-flatbed w-5 text-center text-emerald-400"></i> Sepet / Onay
                     <span id="cartCountBadge" class="bg-emerald-500 text-petrol-950 text-[10px] px-2 py-0.5 rounded-full font-black ml-auto hidden md:inline-block tabular-nums">0</span>
@@ -293,9 +297,14 @@
                                 <span class="w-7 h-7 rounded-lg bg-petrol-50 text-petrol-700 flex items-center justify-center border border-petrol-100"><i class="fa-solid fa-ruler-combined text-xs"></i></span>
                                 Ölçü & Ürün Konfigürasyonu
                             </h2>
-                            <button onclick="addMeasureRow()" class="hidden md:flex bg-petrol-800 hover:bg-petrol-900 text-white text-xs px-4 py-2 rounded-xl font-bold transition items-center gap-2 shadow-sm">
-                                <i class="fa-solid fa-plus"></i> Yeni Satır
-                            </button>
+                            <div class="flex items-center gap-2">
+                                <button type="button" id="btnVoiceMeasure" onclick="startVoiceMeasurement()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs px-3.5 py-2 rounded-xl font-bold transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-microphone"></i> <span id="voiceMeasureLabel">Sesli Ölçü</span>
+                                </button>
+                                <button onclick="addMeasureRow()" class="hidden md:flex bg-petrol-800 hover:bg-petrol-900 text-white text-xs px-4 py-2 rounded-xl font-bold transition items-center gap-2 shadow-sm">
+                                    <i class="fa-solid fa-plus"></i> Yeni Satır
+                                </button>
+                            </div>
                         </div>
                         <div id="measureRowsContainer" class="space-y-4"></div>
                         <div class="flex justify-end mt-4 pt-4 border-t border-slate-100">
@@ -341,9 +350,91 @@
                         <div class="flex flex-wrap gap-2 justify-end border-t border-slate-100 pt-4">
                             <button onclick="addOrderToCartAction()" class="w-full md:w-auto bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-5 py-2.5 rounded-xl font-bold transition shadow-sm shadow-emerald-600/20 flex items-center justify-center gap-2"><i class="fa-solid fa-cart-arrow-down text-sm"></i> Sepete / Teklife Ekle</button>
                             <button onclick="switchTab('consumption')" class="w-full md:w-auto bg-teal-600 hover:bg-teal-700 text-white text-xs px-4 py-2.5 rounded-xl font-bold transition shadow-sm flex items-center justify-center gap-1.5"><i class="fa-solid fa-chart-pie"></i> Tüketim Analizi</button>
-                            <button onclick="safePrintAction('a4')" class="w-full md:w-auto bg-petrol-800 hover:bg-petrol-900 text-white text-xs px-4 py-2.5 rounded-xl font-bold transition shadow-sm flex items-center justify-center gap-1.5"><i class="fa-solid fa-file-pdf"></i> A4 Yazdır</button>
+                            <button onclick="copyCurrentQuoteSummary()" class="w-full md:w-auto bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-4 py-2.5 rounded-xl font-bold transition shadow-sm flex items-center justify-center gap-1.5"><i class="fa-solid fa-share-nodes"></i> Teklif Paylaş / Kopyala</button>
+                                                        <button onclick="safePrintAction('a4')" class="w-full md:w-auto bg-petrol-800 hover:bg-petrol-900 text-white text-xs px-4 py-2.5 rounded-xl font-bold transition shadow-sm flex items-center justify-center gap-1.5"><i class="fa-solid fa-file-pdf"></i> A4 Yazdır</button>
                             <button onclick="safePrintAction('zebra')" class="w-full md:w-auto bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs px-4 py-2.5 rounded-xl font-bold transition flex items-center justify-center gap-1.5"><i class="fa-solid fa-barcode"></i> Zebra Etiket</button>
                             <button onclick="resetMeasureForm()" class="w-full md:w-auto bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 text-xs px-4 py-2.5 rounded-xl font-bold transition flex items-center justify-center gap-1.5"><i class="fa-solid fa-rotate-right"></i> Temizle</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- MODÜL 1.5: PLİSE PERDE -->
+                <section id="sec-curtain" class="space-y-4 md:space-y-5 hidden max-w-7xl mx-auto">
+                    <div class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/90">
+                        <div class="flex items-center justify-between mb-3.5 pb-2.5 border-b border-slate-100">
+                            <h2 class="text-xs md:text-sm font-extrabold text-petrol-950 flex items-center gap-2 uppercase tracking-wide">
+                                <span class="w-7 h-7 rounded-lg bg-violet-50 text-violet-700 flex items-center justify-center border border-violet-100"><i class="fa-solid fa-user-tag text-xs"></i></span>
+                                Plise Perde — Müşteri Bilgileri
+                            </h2>
+                            <span class="text-[10px] text-rose-600 font-bold bg-rose-50 border border-rose-100 px-2.5 py-1 rounded-full">* Zorunlu Alanlar</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div class="relative">
+                                <i class="fa-solid fa-user text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                <input type="text" id="curtCustName" class="w-full pl-9 pr-3 py-2.5 border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:border-petrol-500 font-semibold placeholder-slate-400 outline-none" placeholder="Müşteri Adı Soyadı *">
+                            </div>
+                            <div class="relative">
+                                <i class="fa-solid fa-phone text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                <input type="tel" id="curtCustPhone" class="w-full pl-9 pr-3 py-2.5 border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:border-petrol-500 font-semibold placeholder-slate-400 outline-none tabular-nums" placeholder="Telefon Numarası *">
+                            </div>
+                            <div class="relative">
+                                <i class="fa-solid fa-location-dot text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                <input type="text" id="curtCustAddress" class="w-full pl-9 pr-3 py-2.5 border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:border-petrol-500 font-semibold placeholder-slate-400 outline-none" placeholder="Teslimat / Montaj Adresi">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/90">
+                        <div class="flex flex-wrap justify-between items-center gap-2 mb-4 pb-2.5 border-b border-slate-100">
+                            <h2 class="text-xs md:text-sm font-extrabold text-petrol-950 flex items-center gap-2 uppercase tracking-wide">
+                                <span class="w-7 h-7 rounded-lg bg-violet-50 text-violet-700 flex items-center justify-center border border-violet-100"><i class="fa-solid fa-bars-staggered text-xs"></i></span>
+                                Plise Perde Ölçü & Kumaş Konfigürasyonu
+                            </h2>
+                            <div class="flex items-center gap-2">
+                                <button type="button" id="btnCurtainVoiceMeasure" onclick="startCurtainVoiceMeasurement()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs px-3.5 py-2 rounded-xl font-bold transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-microphone"></i> <span id="curtainVoiceLabel">Sesli Ölçü</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="curtainRowsContainer" class="space-y-4"></div>
+                        <div class="flex justify-end mt-4 pt-4 border-t border-slate-100">
+                            <button type="button" onclick="addCurtainRow()" class="w-full md:w-auto bg-petrol-800 hover:bg-petrol-900 text-white text-xs px-5 py-2.5 rounded-xl font-bold transition flex items-center justify-center gap-2 shadow-sm">
+                                <i class="fa-solid fa-plus"></i> Yeni Perde Satırı Ekle
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/90">
+                        <h2 class="text-xs md:text-sm font-extrabold text-petrol-950 mb-4 pb-2.5 border-b border-slate-100 flex items-center gap-2 uppercase tracking-wide">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-100"><i class="fa-solid fa-calculator text-xs"></i></span>
+                            Plise Perde Fiyatlandırma & İşlemler
+                        </h2>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5">
+                            <div class="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200">
+                                <label class="block text-[10px] font-extrabold text-slate-500 mb-1 uppercase">Ekstra İşçilik (₺)</label>
+                                <input type="number" id="curtExtraLabor" value="0" min="0" oninput="calculateCurtainGrandTotal()" class="w-full px-2.5 py-2 border border-slate-200 rounded-lg bg-white font-bold text-petrol-900 outline-none tabular-nums">
+                            </div>
+                            <div class="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200">
+                                <label class="block text-[10px] font-extrabold text-slate-500 mb-1 uppercase">KDV Durumu</label>
+                                <select id="curtKdvStatus" onchange="calculateCurtainGrandTotal()" class="w-full px-2.5 py-2 border border-slate-200 rounded-lg bg-white font-bold text-petrol-900 outline-none">
+                                    <option value="haric">KDV Hariç</option>
+                                    <option value="dahil">KDV Dahil (+% Vergi)</option>
+                                </select>
+                            </div>
+                            <div class="bg-rose-50/70 p-3.5 rounded-xl border border-rose-200 flex flex-col justify-center">
+                                <span class="text-[10px] text-rose-700 font-bold tracking-wider uppercase">TOPLAM MALİYET</span>
+                                <div id="curtainTotalCostDisplay" class="text-lg font-black text-rose-800 mt-0.5 tabular-nums">0.00 ₺</div>
+                            </div>
+                            <div class="bg-gradient-to-br from-petrol-900 to-petrol-950 rounded-xl p-3.5 flex flex-col justify-center items-end shadow-lg border border-petrol-800">
+                                <span class="text-[10px] text-petrol-300 font-bold tracking-widest uppercase">PERAKENDE TOPLAM (<span id="curtMultBadge">3</span>x)</span>
+                                <div id="curtainGrandTotalDisplay" class="text-xl font-black text-emerald-400 tracking-tight mt-0.5 tabular-nums">0.00 ₺</div>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2 justify-end border-t border-slate-100 pt-4">
+                            <button onclick="addCurtainOrderToCart()" class="w-full md:w-auto bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-5 py-2.5 rounded-xl font-bold transition shadow-sm flex items-center justify-center gap-2"><i class="fa-solid fa-cart-arrow-down"></i> Sepete / Teklife Ekle</button>
+                            <button onclick="copyCurtainQuoteSummary()" class="w-full md:w-auto bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-4 py-2.5 rounded-xl font-bold transition shadow-sm flex items-center justify-center gap-1.5"><i class="fa-solid fa-share-nodes"></i> Teklif Paylaş / Kopyala</button>
+                            <button onclick="printCurtainA4Direct()" class="w-full md:w-auto bg-petrol-800 hover:bg-petrol-900 text-white text-xs px-4 py-2.5 rounded-xl font-bold transition shadow-sm flex items-center justify-center gap-1.5"><i class="fa-solid fa-file-pdf"></i> A4 Yazdır</button>
+                            <button onclick="resetCurtainForm()" class="w-full md:w-auto bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 text-xs px-4 py-2.5 rounded-xl font-bold transition flex items-center justify-center gap-1.5"><i class="fa-solid fa-rotate-right"></i> Temizle</button>
                         </div>
                     </div>
                 </section>
@@ -385,6 +476,9 @@
                                     <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
                                     <input type="search" id="archiveSearchInput" oninput="renderArchiveUI()" placeholder="Müşteri, #ORD veya barkod..." class="pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:border-petrol-500 outline-none w-full">
                                 </div>
+                                <button type="button" onclick="openBarcodeScannerModal()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs px-3 py-1.5 rounded-xl font-bold transition flex items-center gap-1.5 whitespace-nowrap">
+                                    <i class="fa-solid fa-camera"></i> Barkod Tara
+                                </button>
                                 <select id="archiveStatusFilter" onchange="renderArchiveUI()" class="border border-slate-200 rounded-xl px-2.5 py-1.5 bg-slate-50 text-xs font-bold text-slate-700 outline-none">
                                     <option value="">Tüm Aşamalar</option>
                                     <option value="Üretimde">Üretimde</option>
@@ -443,6 +537,14 @@
                                 <span class="block text-[10px] font-bold text-amber-300 uppercase tracking-widest mb-1">Net Faaliyet Kârı</span>
                                 <b id="repNetProfit" class="text-lg md:text-2xl font-black text-amber-300 tabular-nums">0.00 ₺</b>
                                 <span id="repProfitMarginBadge" class="inline-block text-[10px] text-amber-200 font-bold mt-1 bg-amber-500/20 px-2 py-0.5 rounded-full">(Kâr: %0.0)</span>
+                            </div>
+                        </div>
+                        <div class="bg-white/5 border border-white/10 rounded-xl p-3.5">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold text-petrol-200 uppercase tracking-wider"><i class="fa-solid fa-chart-column mr-1.5 text-emerald-400"></i>Finansal Özet Grafiği (Gelir, Maliyet & Gider)</span>
+                            </div>
+                            <div class="relative h-56 w-full">
+                                <canvas id="financeOverviewChart"></canvas>
                             </div>
                         </div>
                     </div>
@@ -719,6 +821,68 @@
                         <div id="productRecipesContainer" class="space-y-4"></div>
                     </div>
 
+                    <div class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/90 space-y-5">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-slate-100 pb-3 gap-3">
+                            <div>
+                                <h2 class="text-sm font-extrabold text-petrol-950 flex items-center gap-2"><i class="fa-solid fa-bars-staggered text-violet-600"></i> PLİSE PERDE KUMAŞ, RENK & FİYAT AYARLARI</h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Burada tanımladığınız kumaşlar, renkler ve mekanizmalar Plise Perde ölçü sekmesinde doğrudan listelenir.</p>
+                            </div>
+                            <button onclick="saveCurtainSettings()" class="bg-violet-700 hover:bg-violet-800 text-white text-xs px-4 py-2 rounded-xl font-bold transition shadow-xs flex items-center gap-1.5"><i class="fa-solid fa-floppy-disk"></i> Perde Ayarlarını Kaydet</button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-5 gap-3 bg-violet-50/50 p-4 rounded-xl border border-violet-100">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-600 mb-1 uppercase">Sabit Maliyet (₺/m²)</label>
+                                <input type="number" id="settingCurtainFixedM2" step="1" min="0" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white font-black text-petrol-900 outline-none tabular-nums">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-600 mb-1 uppercase">Perakende Çarpanı</label>
+                                <input type="number" id="settingCurtainRetailMult" step="0.1" min="1" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white font-black text-emerald-700 outline-none tabular-nums">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-600 mb-1 uppercase">Pile Genişliği (mm)</label>
+                                <input type="number" id="settingCurtainPleatMm" step="1" min="10" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white font-black text-petrol-900 outline-none tabular-nums">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-600 mb-1 uppercase">Kenar Delik Payı (cm)</label>
+                                <input type="number" id="settingCurtainEdgeMargin" step="0.5" min="1" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white font-black text-petrol-900 outline-none tabular-nums">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-600 mb-1 uppercase">Maks. Delik Arası (cm)</label>
+                                <input type="number" id="settingCurtainMaxHoleSpace" step="1" min="15" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white font-black text-petrol-900 outline-none tabular-nums">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                            <div class="lg:col-span-2 bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                                <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+                                    <div>
+                                        <h3 class="text-xs font-black text-petrol-950 uppercase">Kumaş Çeşitleri & Kumaşa Özel Renkler (₺/m²)</h3>
+                                        <p class="text-[10px] text-slate-500 mt-0.5">Her kumaş çeşidinin altına o kumaşa ait renkleri ekleyebilirsiniz.</p>
+                                    </div>
+                                    <button onclick="addCurtainFabricPrompt()" class="bg-violet-700 hover:bg-violet-800 text-white text-[11px] px-3 py-1.5 rounded-lg font-bold">+ Kumaş Ekle</button>
+                                </div>
+                                <div id="curtainFabricsSettingsList" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                                    <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+                                        <h3 class="text-xs font-black text-petrol-950 uppercase">Profil Renkleri</h3>
+                                        <button onclick="addCurtainColorPrompt()" class="bg-white hover:bg-slate-100 border border-slate-200 text-[11px] px-2.5 py-1 rounded-lg font-bold">+ Ekle</button>
+                                    </div>
+                                    <div id="curtainColorsSettingsList" class="flex flex-wrap gap-2 text-xs"></div>
+                                </div>
+                                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                                    <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+                                        <h3 class="text-xs font-black text-petrol-950 uppercase">Mekanizmalar (+₺/Adet)</h3>
+                                        <button onclick="addCurtainMechPrompt()" class="bg-white hover:bg-slate-100 border border-slate-200 text-[11px] px-2.5 py-1 rounded-lg font-bold">+ Ekle</button>
+                                    </div>
+                                    <div id="curtainMechsSettingsList" class="space-y-2 text-xs"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="bg-petrol-950 rounded-2xl p-5 shadow-lg border border-petrol-900 relative overflow-hidden">
                         <div class="absolute -right-10 -bottom-10 text-petrol-800 opacity-20 pointer-events-none"><i class="fa-solid fa-database text-9xl"></i></div>
                         <h2 class="text-sm font-extrabold text-white border-b border-petrol-800 pb-3 mb-4 flex items-center gap-2 relative z-10"><i class="fa-solid fa-shield-halved text-petrol-400"></i> VERİ YÖNETİMİ & FELAKET KURTARMA</h2>
@@ -739,6 +903,7 @@
     <!-- MOBİL SABİT ALT GEZİNME ÇUBUĞU -->
     <nav class="mobile-bottom-nav md:hidden no-print">
         <button onclick="switchTab('order')" id="mob-tab-order" class="mobile-nav-btn active"><i class="fa-solid fa-pen-ruler"></i><span>Ölçü</span></button>
+        <button onclick="switchTab('curtain')" id="mob-tab-curtain" class="mobile-nav-btn"><i class="fa-solid fa-bars-staggered"></i><span>Perde</span></button>
         <button onclick="switchTab('cart')" id="mob-tab-cart" class="mobile-nav-btn relative"><i class="fa-solid fa-cart-flatbed"></i><span>Sepet</span><span id="mobCartBadge" class="hidden absolute top-1.5 right-3 bg-emerald-500 text-petrol-950 text-[9px] px-1.5 py-0.2 rounded-full font-black">0</span></button>
         <button onclick="switchTab('archive')" id="mob-tab-archive" class="mobile-nav-btn"><i class="fa-solid fa-box-archive"></i><span>Arşiv</span></button>
         <button onclick="switchTab('ledger')" id="mob-tab-ledger" class="mobile-nav-btn"><i class="fa-solid fa-address-book"></i><span>Cari</span></button>
@@ -922,6 +1087,25 @@
         </div>
     </div>
 
+    <!-- KAMERA BARKOD TARAYICI MODALI -->
+    <div id="barcodeScannerModal" class="fixed inset-0 bg-petrol-950/90 backdrop-blur-sm z-[250] flex items-center justify-center hidden px-3 no-print">
+        <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl p-5 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-black text-petrol-950 text-base flex items-center gap-2"><i class="fa-solid fa-barcode text-petrol-600"></i> Kamera ile Barkod Tara</h3>
+                <button onclick="closeBarcodeScannerModal()" class="text-slate-400 hover:text-slate-800"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="relative bg-slate-950 rounded-xl overflow-hidden aspect-video flex items-center justify-center">
+                <video id="barcodeVideoPreview" class="w-full h-full object-cover" autoplay playsinline muted></video>
+                <div class="absolute inset-x-8 top-1/2 -translate-y-1/2 h-0.5 bg-rose-500/80 shadow-[0_0_10px_#f43f5e] pointer-events-none"></div>
+            </div>
+            <p id="barcodeScannerStatus" class="text-xs text-center font-semibold text-slate-600">Kamera başlatılıyor...</p>
+            <div class="flex gap-2">
+                <input type="text" id="manualBarcodeInput" placeholder="Veya kodu elle girin (Örn: ORD-123456)" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono font-bold outline-none focus:border-petrol-500">
+                <button type="button" onclick="applyScannedBarcode(document.getElementById('manualBarcodeInput').value)" class="bg-petrol-800 hover:bg-petrol-900 text-white text-xs px-4 py-2 rounded-xl font-bold">Ara</button>
+            </div>
+        </div>
+    </div>
+
     <!-- PRINT ALANLARI -->
     <div id="printContainerA4" class="print-only"></div>
     <div id="printContainerZebra" class="print-only"></div>
@@ -1068,7 +1252,7 @@
         const DRAFT_STORAGE_KEY = "fix_house_active_form_draft";
         const CLOUD_CONFIG_KEY = "fix_house_firebase_cloud_config";
         const CLOUD_SYNC_ROOT = "fixhouse_erp_data";
-        const MAX_BACKUPS = 3;
+        const MAX_BACKUPS = 2;
 
         const SecureStorage = {
             read(key, fb = null) {
@@ -1084,11 +1268,24 @@
                 } catch (e) { return fb; }
             },
             write(key, val) {
-                try {
+                const payload = (() => {
                     const raw = typeof val === 'string' ? val : JSON.stringify(val);
-                    localStorage.setItem(key, 'v3:' + JSON.stringify({ version: 3, checksum: stableHash(raw), value: raw }));
+                    return 'v3:' + JSON.stringify({ version: 3, checksum: stableHash(raw), value: raw });
+                })();
+                try {
+                    localStorage.setItem(key, payload);
                     return true;
-                } catch (e) { return false; }
+                } catch (e) {
+                    try {
+                        if (key !== AUTO_BACKUP_KEY) localStorage.removeItem(AUTO_BACKUP_KEY);
+                        localStorage.removeItem(DRAFT_STORAGE_KEY);
+                        localStorage.setItem(key, payload);
+                        return true;
+                    } catch (e2) {
+                        showToast('Tarayıcı depolama alanı doldu! Eski verileri JSON yedek alıp temizleyebilirsiniz.', 'warning');
+                        return false;
+                    }
+                }
             },
             remove(key) { try { localStorage.removeItem(key); return true; } catch (e) { return false; } }
         };
@@ -1149,11 +1346,21 @@
             setTimeout(() => document.getElementById('loginPinInput')?.focus(), 100);
         }
 
+        const WA_LOCATIONS = [
+            { value: 'all', label: 'Tüm Konumlar (Her Yerde)' },
+            { value: 'cart', label: 'Sepet / Teklif Onayı' },
+            { value: 'archive_prod', label: 'Üretim Arşivi — Üretimde' },
+            { value: 'archive_ready', label: 'Üretim Arşivi — Montaja Hazır' },
+            { value: 'archive_done', label: 'Üretim Arşivi — Teslim Edildi' },
+            { value: 'ledger', label: 'Cari Defter — Ödeme / Bakiye' }
+        ];
+
         const DEFAULT_WHATSAPP_TEMPLATES = [
-            { id: 'wa-1', title: '📍 Sipariş Alındı', text: 'Sayın {MUSTERI}, Fix House sineklik siparişiniz alınmıştır.' },
-            { id: 'wa-2', title: '⚙️ Üretimde', text: 'Sayın {MUSTERI}, siparişiniz üretime alınmıştır.' },
-            { id: 'wa-3', title: '🚚 Montaja Hazır', text: 'Sayın {MUSTERI}, sineklikleriniz montaja hazırdır.' },
-            { id: 'wa-4', title: '✅ Tamamlandı / Teklif', text: 'Sayın {MUSTERI}, siparişinizin montajı tamamlanmıştır. Hayırlı olsun.' }
+            { id: 'wa-1', location: 'cart', title: '📍 Sipariş & Teklif Özeti', text: 'Sayın {MUSTERI}, Fix House olarak ölçünüzü ve sipariş detaylarınızı onayınıza sunuyoruz. Onayınızla birlikte üretime başlayacağız.' },
+            { id: 'wa-2', location: 'archive_prod', title: '⚙️ Üretime Alındı', text: 'Sayın {MUSTERI}, siparişiniz atölyemizde üretime alınmıştır. Hazır olduğunda sizinle hemen iletişime geçeceğiz.' },
+            { id: 'wa-3', location: 'archive_ready', title: '🚚 Montaja Hazır', text: 'Sayın {MUSTERI}, ürünlerinizin üretimi tamamlanmıştır ve montaja hazırdır. Uygun olduğunuz gün ve saati paylaşırsanız montaj ekibimizi yönlendirelim.' },
+            { id: 'wa-4', location: 'archive_done', title: '✅ Teslimat & Memnuniyet', text: 'Sayın {MUSTERI}, montaj ve teslimat işleminiz tamamlanmıştır. Güle güle kullanmanızı diler, bizi tercih ettiğiniz için teşekkür ederiz.' },
+            { id: 'wa-5', location: 'ledger', title: '💳 Bakiye / Ödeme Hatırlatma', text: 'Sayın {MUSTERI}, Fix House cari hesabınıza ait güncel kalan bakiyeniz {BAKIYE} TL\'dir. Ödemeniz için teşekkür eder, iyi çalışmalar dileriz.' }
         ];
 
         const DEFAULT_SETTINGS = {
@@ -1180,6 +1387,25 @@
                     { id: "acc-citcit", name: "Çıt Çıt Kilit", unit: "Adet", cost: 8 }
                 ]}
             ],
+            curtainConfig: {
+                fixedM2Cost: 120,
+                retailMultiplier: 3,
+                pleatWidthMm: 20,
+                edgeHoleMarginCm: 3.5,
+                maxHoleSpacingCm: 35,
+                fabrics: [
+                    { id: 'cf-1', name: 'STANDART PLİSE', m2Cost: 200, colors: ['Beyaz', 'Ekru', 'Krem', 'Gri', 'Antrasit'] },
+                    { id: 'cf-2', name: 'BLACKOUT', m2Cost: 320, colors: ['Krem', 'Gri', 'Antrasit', 'Siyah'] },
+                    { id: 'cf-3', name: 'DARK', m2Cost: 280, colors: ['Füme', 'Antrasit', 'Siyah', 'Kahverengi'] },
+                    { id: 'cf-4', name: 'DIAMOND', m2Cost: 350, colors: ['Beyaz', 'Ekru', 'Gümüş', 'Vizon'] }
+                ],
+                colors: ['Beyaz', 'Antrasit', 'Kahverengi', 'Eloksal Gri', 'Krem'],
+                mechanisms: [
+                    { id: 'cm-1', name: 'İpli Sistem', extraCost: 0 },
+                    { id: 'cm-2', name: 'Tutamaklı (Zincirsiz)', extraCost: 40 },
+                    { id: 'cm-3', name: 'Çift Yönlü (Up-Down)', extraCost: 85 }
+                ]
+            },
             cart: [], productionArchive: [], expenses: [], customers: [], deletedIds: []
         };
 
@@ -1188,6 +1414,16 @@
         let isApplyingRemote = false;
         let lastKnownCloudCustomerCount = 0;
         let currentConsumptionMode = 'active';
+        let cloudPushTimer = null;
+
+        function scheduleCloudPush(cleanData) {
+            if (!dbRef || isApplyingRemote) return;
+            clearTimeout(cloudPushTimer);
+            cloudPushTimer = setTimeout(() => {
+                if (!dbRef || isApplyingRemote) return;
+                dbRef.set(cleanData).catch(err => console.error("Cloud push error:", err));
+            }, 700);
+        }
 
         function toSafeArray(val) {
             if (!val) return [];
@@ -1269,7 +1505,7 @@
             base.productionArchive = Array.from(archiveMap.values()).sort((a, b) => (b.archivedAtMs || b.createdAtMs || 0) - (a.archivedAtMs || a.createdAtMs || 0));
             base.expenses = Array.from(expMap.values()).sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
             base.customers = Array.from(custMap.values());
-            base.deletedIds = Array.from(deletedSet).slice(-400);
+            base.deletedIds = Array.from(deletedSet).slice(-200);
             base.updatedAt = new Date(Math.max(localTime, cloudTime, Date.now())).toISOString();
             return base;
         }
@@ -1304,14 +1540,19 @@
             try {
                 const merged = resolveDataConflict(appSettings, cloudData);
                 appSettings = StorageManager.migrateAndHeal(merged);
-                const afterStr = JSON.stringify({ c: appSettings.cart, u: appSettings.customers });
+                const afterHash = stableHash({ c: appSettings.cart, a: appSettings.productionArchive, e: appSettings.expenses, u: appSettings.customers });
 
                 writeStorageValue(STORAGE_KEY, appSettings);
                 refreshAllUI();
 
-                const cloudStr = JSON.stringify({ c: toSafeArray(cloudData.cart), u: toSafeArray(cloudData.customers) });
-                if (afterStr !== cloudStr && dbRef) {
-                    dbRef.set(JSON.parse(JSON.stringify(appSettings))).catch(e => console.error(e));
+                const cloudHash = stableHash({
+                    c: toSafeArray(cloudData.cart),
+                    a: toSafeArray(cloudData.productionArchive),
+                    e: toSafeArray(cloudData.expenses),
+                    u: toSafeArray(cloudData.customers)
+                });
+                if (afterHash !== cloudHash && dbRef) {
+                    scheduleCloudPush(JSON.parse(JSON.stringify(appSettings)));
                 }
             } finally {
                 isApplyingRemote = false;
@@ -1409,7 +1650,26 @@
                 if (data.minM2 !== undefined) m.minM2 = safeNumber(data.minM2, 1.0);
                 if (data.cutDeductions && typeof data.cutDeductions === 'object') m.cutDeductions = data.cutDeductions;
                 if (toSafeArray(data.productGroups).length > 0) m.productGroups = toSafeArray(data.productGroups);
-                if (toSafeArray(data.whatsappTemplates).length > 0) m.whatsappTemplates = toSafeArray(data.whatsappTemplates);
+                if (toSafeArray(data.whatsappTemplates).length > 0) {
+                    m.whatsappTemplates = toSafeArray(data.whatsappTemplates).map(t => ({
+                        ...t,
+                        location: t.location || 'all'
+                    }));
+                } else {
+                    m.whatsappTemplates = JSON.parse(JSON.stringify(DEFAULT_WHATSAPP_TEMPLATES));
+                }
+                if (data.curtainConfig && typeof data.curtainConfig === 'object') {
+                    m.curtainConfig = {
+                        fixedM2Cost: safeNumber(data.curtainConfig.fixedM2Cost, 120),
+                        retailMultiplier: Math.max(1, safeNumber(data.curtainConfig.retailMultiplier, 3)),
+                        pleatWidthMm: Math.max(10, safeNumber(data.curtainConfig.pleatWidthMm, 20)),
+                        edgeHoleMarginCm: Math.max(1, safeNumber(data.curtainConfig.edgeHoleMarginCm, 3.5)),
+                        maxHoleSpacingCm: Math.max(15, safeNumber(data.curtainConfig.maxHoleSpacingCm, 35)),
+                        fabrics: toSafeArray(data.curtainConfig.fabrics).length ? toSafeArray(data.curtainConfig.fabrics).map(f => ({ ...f, colors: toSafeArray(f.colors).length ? toSafeArray(f.colors) : ['Beyaz', 'Krem', 'Gri', 'Antrasit'] })) : m.curtainConfig.fabrics,
+                        colors: toSafeArray(data.curtainConfig.colors).length ? toSafeArray(data.curtainConfig.colors) : m.curtainConfig.colors,
+                        mechanisms: toSafeArray(data.curtainConfig.mechanisms).length ? toSafeArray(data.curtainConfig.mechanisms) : m.curtainConfig.mechanisms
+                    };
+                }
                 m.cart = toSafeArray(data.cart).map(o => ({ ...o, items: toSafeArray(o.items) }));
                 m.productionArchive = toSafeArray(data.productionArchive).map(o => ({ ...o, items: toSafeArray(o.items), archiveStatus: o.archiveStatus || 'Üretimde' }));
                 m.expenses = toSafeArray(data.expenses).map(e => ({ ...e, status: e.status || 'pending' }));
@@ -1426,7 +1686,7 @@
                     createAutoBackup(cleanData);
                     writeStorageValue(STORAGE_KEY, cleanData);
                     if (dbRef && !isApplyingRemote) {
-                        dbRef.set(cleanData).catch(err => console.error("Cloud push error:", err));
+                        scheduleCloudPush(cleanData);
                     }
                     return true;
                 } catch (e) { return false; }
@@ -1487,17 +1747,24 @@
             return { tac, dikme, kanat, tul, ip, m2, price };
         }
 
+        window.addEventListener('afterprint', () => {
+            ['printContainerA4', 'printContainerZebra', 'printContainerA5Receipt'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = '';
+            });
+        });
+
         window.addEventListener('DOMContentLoaded', () => {
             checkSessionAuth();
             updateClock(); setInterval(updateClock, 1000);
             const expDateEl = document.getElementById('expDueDateInput');
             if (expDateEl && !expDateEl.value) expDateEl.value = new Date().toISOString().slice(0, 10);
-            initCloudSync(); restoreFormDraft(); refreshAllUI(); setupCustomerAutocomplete();
+            initCloudSync(); restoreFormDraft(); addCurtainRow(); refreshAllUI(); setupCustomerAutocomplete();
             setTimeout(notifyUpcomingExpensesOnLoad, 800);
         });
 
         function refreshAllUI() {
-            applySettingsToUI(); renderWhatsAppTemplatesUI(); renderProductRecipes(); renderCartUI(); renderArchiveUI(); renderLedgerUI(); renderExpensesUI(); calculateMaterialConsumption();
+            applySettingsToUI(); renderWhatsAppTemplatesUI(); renderProductRecipes(); renderCurtainSettingsUI(); refreshCurtainRowDropdowns(); renderCartUI(); renderArchiveUI(); renderLedgerUI(); renderExpensesUI(); calculateMaterialConsumption();
             if (activeCustomerStatementId) {
                 const c = (appSettings.customers || []).find(x => x.id === activeCustomerStatementId);
                 if (c) renderCustomerModalTransactions(c);
@@ -1514,22 +1781,22 @@
             }
         });
 
-        function setupCustomerAutocomplete() {
-            const nameInput = document.getElementById('custName'), phoneInput = document.getElementById('custPhone');
+        function bindCustomerAutocompletePair(nameId, phoneId, addrId, boxId, onSelectDone) {
+            const nameInput = document.getElementById(nameId), phoneInput = document.getElementById(phoneId);
             if (!nameInput || !phoneInput) return;
             const box = document.createElement('div');
-            box.id = 'customerSuggestions';
+            box.id = boxId;
             box.className = 'absolute z-50 w-full bg-white border border-slate-200 shadow-xl rounded-xl max-h-48 overflow-y-auto hidden mt-1 left-0';
             nameInput.parentElement.style.position = 'relative'; phoneInput.parentElement.style.position = 'relative';
 
             function filterC(q) {
                 if (!q || q.length < 2) return [];
                 const lq = q.toLowerCase();
-                return (appSettings.customers || []).filter(c => c.name.toLowerCase().includes(lq) || (c.phone && c.phone.includes(lq))).slice(0, 6);
+                return toSafeArray(appSettings.customers).filter(c => String(c.name || '').toLowerCase().includes(lq) || (c.phone && String(c.phone).includes(lq))).slice(0, 6);
             }
             function renderS(m, target) {
                 if (!m.length) return box.classList.add('hidden');
-                box.innerHTML = m.map(c => `<div class="p-3 border-b border-slate-100 hover:bg-petrol-50 cursor-pointer transition flex flex-col" onclick="applySelectedCustomer('${c.id}')"><span class="font-bold text-petrol-900 text-xs flex items-center gap-1.5"><i class="fa-solid fa-user text-petrol-500"></i> ${escapeHTML(c.name)}</span><span class="text-[10px] text-slate-500 font-semibold mt-0.5">${escapeHTML(c.phone || '-')} • ${escapeHTML(c.address || 'Adres Yok')}</span></div>`).join('');
+                box.innerHTML = m.map(c => `<div class="p-3 border-b border-slate-100 hover:bg-petrol-50 cursor-pointer transition flex flex-col" onclick="applySelectedCustomerTo('${c.id}', '${nameId}', '${phoneId}', '${addrId}', '${boxId}')"><span class="font-bold text-petrol-900 text-xs flex items-center gap-1.5"><i class="fa-solid fa-user text-petrol-500"></i> ${escapeHTML(c.name)}</span><span class="text-[10px] text-slate-500 font-semibold mt-0.5">${escapeHTML(c.phone || '-')} • ${escapeHTML(c.address || 'Adres Yok')}</span></div>`).join('');
                 target.parentElement.appendChild(box); box.classList.remove('hidden');
             }
             nameInput.addEventListener('input', e => renderS(filterC(e.target.value), nameInput));
@@ -1537,14 +1804,20 @@
             document.addEventListener('click', e => { if (e.target !== nameInput && e.target !== phoneInput && !box.contains(e.target)) box.classList.add('hidden'); });
         }
 
-        window.applySelectedCustomer = function(id) {
-            const c = (appSettings.customers || []).find(x => x.id === id);
+        function setupCustomerAutocomplete() {
+            bindCustomerAutocompletePair('custName', 'custPhone', 'custAddress', 'customerSuggestions');
+            bindCustomerAutocompletePair('curtCustName', 'curtCustPhone', 'curtCustAddress', 'curtCustomerSuggestions');
+        }
+
+        window.applySelectedCustomerTo = function(id, nameId, phoneId, addrId, boxId) {
+            const c = toSafeArray(appSettings.customers).find(x => x.id === id);
             if (c) {
-                document.getElementById('custName').value = c.name;
-                document.getElementById('custPhone').value = c.phone || '';
-                document.getElementById('custAddress').value = c.address || '';
-                document.getElementById('customerSuggestions').classList.add('hidden');
-                debouncedSaveFormDraft();
+                const nEl = document.getElementById(nameId), pEl = document.getElementById(phoneId), aEl = document.getElementById(addrId), bEl = document.getElementById(boxId);
+                if (nEl) nEl.value = c.name;
+                if (pEl) pEl.value = c.phone || '';
+                if (aEl) aEl.value = c.address || '';
+                if (bEl) bEl.classList.add('hidden');
+                if (nameId === 'custName') debouncedSaveFormDraft();
             }
         };
 
@@ -1590,6 +1863,7 @@
 
             const titles = {
                 order: '<i class="fa-solid fa-pen-ruler text-petrol-600 hidden md:inline"></i> Sipariş & Ölçü Konfigürasyonu',
+                curtain: '<i class="fa-solid fa-bars-staggered text-violet-600 hidden md:inline"></i> Plise Perde Ölçü & Fiyatlandırma',
                 cart: '<i class="fa-solid fa-cart-flatbed text-emerald-600 hidden md:inline"></i> Sepet & Teklif Yönetimi',
                 archive: '<i class="fa-solid fa-box-archive text-sky-600 hidden md:inline"></i> Üretim Arşivi & Geçmiş Siparişler',
                 ledger: '<i class="fa-solid fa-address-book text-amber-500 hidden md:inline"></i> Cari & Finansal Kâr Paneli',
@@ -1760,7 +2034,7 @@
             calculateRow(id);
         }
 
-        function removeRow(id) { document.getElementById(`row-${id}`)?.remove(); resequenceRows(); calculateAllRows(); saveFormDraft(); }
+        function removeRow(id) { if (rowCalcTimers[id]) { clearTimeout(rowCalcTimers[id]); delete rowCalcTimers[id]; } document.getElementById(`row-${id}`)?.remove(); resequenceRows(); calculateAllRows(); saveFormDraft(); }
         function resequenceRows() { document.querySelectorAll('#measureRowsContainer > div').forEach((c, i) => { const sq = c.querySelector('.row-seq'); if (sq) sq.innerText = i + 1; }); }
         function getRecipeCost(gId, aId) { const g = appSettings.productGroups?.find(x => x.id === gId); const a = g?.accessories.find(x => x.id === aId); return a ? a.cost : 0; }
 
@@ -1923,7 +2197,7 @@
                         <tbody class="divide-y divide-slate-100">${toSafeArray(o.items).map((it, idx) => `<tr class="hover:bg-slate-50"><td class="p-2 text-center"><input type="number" min="1" value="${it.qty}" onchange="updateCartItemDimensionById('${o.id}', ${idx}, 'qty', this.value)" class="w-14 text-center font-black border border-slate-200 rounded-lg py-1"></td><td class="p-2 font-bold">${(it.pType || '').toUpperCase()}</td><td class="p-2 text-center"><input type="number" step="0.1" value="${it.en}" onchange="updateCartItemDimensionById('${o.id}', ${idx}, 'en', this.value)" class="w-16 text-center font-bold border border-slate-200 rounded-lg py-1"></td><td class="p-2 text-center"><input type="number" step="0.1" value="${it.boy}" onchange="updateCartItemDimensionById('${o.id}', ${idx}, 'boy', this.value)" class="w-16 text-center font-bold border border-slate-200 rounded-lg py-1"></td><td class="p-2 text-center font-mono text-[10px] text-slate-500">T:${it.tac} D:${it.dikme} K:${it.kanat}</td><td class="p-2 text-right font-black text-emerald-600">${it.price}</td></tr>`).join('')}</tbody></table>
                     </div>
                     <div class="flex flex-wrap justify-end gap-2 pt-1">
-                        <button onclick="openWaSendModal('${o.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3.5 py-2 rounded-xl font-bold transition"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp</button>
+                        <button onclick="openWaSendModal('${o.id}', 'cart')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3.5 py-2 rounded-xl font-bold transition"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp</button>
                         <button onclick="printCartOrderA4ThenZebraById('${o.id}')" class="bg-petrol-800 hover:bg-petrol-900 text-white text-xs px-3.5 py-2 rounded-xl font-bold transition">A4 & Etiket Bas</button>
                         <button onclick="printCartOrderZebraDirectById('${o.id}')" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs px-3.5 py-2 rounded-xl font-bold transition">Sadece Etiket</button>
                         <button onclick="loadCartOrderToMeasureById('${o.id}')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs px-3.5 py-2 rounded-xl font-bold transition">Ölçüye Al</button>
@@ -2133,7 +2407,7 @@
                             <i class="fa-solid fa-scissors text-petrol-600 mr-1"></i> 6m Optimizasyon: <b class="text-petrol-900">${opt.totalBars} Boy</b> (Fire: ${opt.totalWaste.toFixed(1)} cm)
                         </div>
                         <div class="flex flex-wrap gap-2">
-                            <button onclick="openWaSendModal('${o.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-2 rounded-xl font-bold transition"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp</button>
+                            <button onclick="openWaSendModal('${o.id}', '${st === 'Montaja Hazır' ? 'archive_ready' : (st === 'Teslim Edildi' ? 'archive_done' : 'archive_prod')}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-2 rounded-xl font-bold transition"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp</button>
                             <button onclick="printArchiveOrderA4('${o.id}')" class="bg-petrol-800 hover:bg-petrol-900 text-white text-xs px-3 py-2 rounded-xl font-bold transition"><i class="fa-solid fa-file-pdf mr-1"></i>A4 Yazdır</button>
                             <button onclick="printArchiveOrderZebra('${o.id}')" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs px-3 py-2 rounded-xl font-bold transition"><i class="fa-solid fa-barcode mr-1"></i>Etiket</button>
                             <button onclick="loadArchiveOrderToMeasure('${o.id}')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs px-3 py-2 rounded-xl font-bold transition">Ölçüye Al</button>
@@ -2285,7 +2559,7 @@
             const tbody = document.getElementById('ledgerTableBody'); if (!tbody) return;
             const q = (document.getElementById('ledgerSearchInput')?.value || '').toLowerCase(), sStr = document.getElementById('ledgerFilterStartDate')?.value, eStr = document.getElementById('ledgerFilterEndDate')?.value;
             let overdueCount = 0; const todayStr = new Date().toISOString().slice(0, 10);
-            const filtered = toSafeArray(appSettings.customers).filter(c => (c.category || 'standard') === currentLedgerSubCat && (c.name.toLowerCase().includes(q) || (c.phone || '').includes(q)));
+            const filtered = toSafeArray(appSettings.customers).filter(c => (c.category || 'standard') === currentLedgerSubCat && (String(c.name || '').toLowerCase().includes(q) || String(c.phone || '').includes(q)));
             document.getElementById('bulkBadgeCount').innerText = toSafeArray(appSettings.customers).filter(c => c.category === 'bulk').length;
             filtered.sort((a, b) => a.name.localeCompare(b.name, 'tr', { sensitivity: 'base' }));
 
@@ -2338,6 +2612,56 @@
             document.getElementById('repTotalMaterialCost').innerText = `${totalRealMaterialCost.toFixed(2)} ₺`;
             document.getElementById('repNetProfit').innerText = `${netP.toFixed(2)} ₺`;
             document.getElementById('repProfitMarginBadge').innerText = `(Kâr: %${pMargin})`;
+            renderFinanceOverviewChart(gRev, gCol, totalRealMaterialCost, netP);
+        }
+
+        let financeChartInstance = null;
+        function renderFinanceOverviewChart(rev, col, matCost, netP) {
+            const canvas = document.getElementById('financeOverviewChart');
+            if (!canvas || !window.Chart) return;
+            const totalExp = toSafeArray(appSettings.expenses).reduce((s, e) => s + roundMoney(e.amount), 0);
+            const dataVals = [roundMoney(rev), roundMoney(col), roundMoney(matCost), roundMoney(totalExp), roundMoney(netP)];
+
+            if (financeChartInstance) {
+                financeChartInstance.data.datasets[0].data = dataVals;
+                financeChartInstance.update();
+                return;
+            }
+            financeChartInstance = new Chart(canvas.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Ciro', 'Tahsilat', 'Hammadde', 'İş Yeri Gideri', 'Net Kâr'],
+                    datasets: [{
+                        label: 'Tutar (₺)',
+                        data: dataVals,
+                        backgroundColor: ['#38bdf8', '#10b981', '#fb7185', '#f97316', '#fbbf24'],
+                        borderRadius: 8,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => `${Number(ctx.raw || 0).toFixed(2)} ₺`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: '#cbd5e1', font: { size: 11, weight: 'bold' } },
+                            grid: { display: false }
+                        },
+                        y: {
+                            ticks: { color: '#94a3b8', font: { size: 10 } },
+                            grid: { color: 'rgba(255,255,255,0.08)' }
+                        }
+                    }
+                }
+            });
         }
 
         function updateCustomerDueDate(custId, val) { const c = (appSettings.customers || []).find(x => x.id === custId); if (c) { c.dueDate = val; StorageManager.save(appSettings); renderLedgerUI(); } }
@@ -2351,7 +2675,7 @@
         function renderCustomerModalTransactions(c) {
             const { debit, credit, balance } = getCustomerLedgerTotals(c);
             document.getElementById('custModalTotalDebit').innerText = `${debit.toFixed(2)} ₺`; document.getElementById('custModalTotalCredit').innerText = `${credit.toFixed(2)} ₺`; document.getElementById('custModalBalance').innerText = `${balance.toFixed(2)} ₺`;
-            document.getElementById('custModalTableBody').innerHTML = toSafeArray(c.transactions).map((t, idx) => `<tr class="hover:bg-slate-50 border-b border-slate-100"><td class="p-3 text-slate-500">${t.date}</td><td class="p-3 font-bold">${t.type}</td><td class="p-3">${escapeHTML(t.desc)}</td><td class="p-3 text-right font-bold">${t.debit > 0 ? t.debit.toFixed(2) + ' ₺' : '-'}</td><td class="p-3 text-right font-black text-emerald-600">${t.credit > 0 ? t.credit.toFixed(2) + ' ₺' : '-'}</td><td class="p-3 text-center space-x-1 whitespace-nowrap"><button onclick="editCustomerTransaction('${c.id}', ${idx})" class="text-blue-600 hover:bg-blue-50 p-1.5 rounded-lg"><i class="fa-solid fa-pen"></i></button>${t.credit > 0 ? `<button onclick="printReceiptDirect('${c.id}', ${t.credit}, '${escapeHTML(t.type)}', '${escapeHTML(t.desc)}')" class="text-emerald-600 hover:bg-emerald-50 p-1.5 rounded-lg"><i class="fa-solid fa-receipt"></i></button>` : ''}<button onclick="deleteCustomerTransaction('${c.id}', ${idx})" class="text-rose-500 hover:bg-rose-50 p-1.5 rounded-lg"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('');
+            document.getElementById('custModalTableBody').innerHTML = toSafeArray(c.transactions).map((t, idx) => `<tr class="hover:bg-slate-50 border-b border-slate-100"><td class="p-3 text-slate-500">${t.date}</td><td class="p-3 font-bold">${t.type}</td><td class="p-3">${escapeHTML(t.desc)}</td><td class="p-3 text-right font-bold">${roundMoney(t.debit) > 0 ? roundMoney(t.debit).toFixed(2) + ' ₺' : '-'}</td><td class="p-3 text-right font-black text-emerald-600">${roundMoney(t.credit) > 0 ? roundMoney(t.credit).toFixed(2) + ' ₺' : '-'}</td><td class="p-3 text-center space-x-1 whitespace-nowrap"><button onclick="editCustomerTransaction('${c.id}', ${idx})" class="text-blue-600 hover:bg-blue-50 p-1.5 rounded-lg"><i class="fa-solid fa-pen"></i></button>${t.credit > 0 ? `<button onclick="printReceiptDirect('${c.id}', ${t.credit}, '${escapeHTML(t.type)}', '${escapeHTML(t.desc)}')" class="text-emerald-600 hover:bg-emerald-50 p-1.5 rounded-lg"><i class="fa-solid fa-receipt"></i></button>` : ''}<button onclick="deleteCustomerTransaction('${c.id}', ${idx})" class="text-rose-500 hover:bg-rose-50 p-1.5 rounded-lg"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('');
         }
 
         function editCustomerTransaction(custId, txIdx) {
@@ -2818,7 +3142,7 @@
             };
             StorageManager.save(appSettings); calculateAllRows(); calculateMaterialConsumption(); if (!silent) showToast("Kesim payları kaydedildi!", "success");
         }
-        function saveAllSettingsMaster() { savePricingParamsOnly(true); saveCuttingParamsOnly(true); saveWhatsAppTemplates(true); saveProductRecipesManual(true); showToast("Tüm parametre ve reçeteler kaydedildi!", "success"); }
+        function saveAllSettingsMaster() { savePricingParamsOnly(true); saveCuttingParamsOnly(true); saveWhatsAppTemplates(true); saveProductRecipesManual(true); saveCurtainSettings(true); showToast("Tüm parametre ve reçeteler kaydedildi!", "success"); }
         function emergencyRestoreSettings() {
             appSettings.productGroups = JSON.parse(JSON.stringify(DEFAULT_SETTINGS.productGroups)); appSettings.whatsappTemplates = JSON.parse(JSON.stringify(DEFAULT_WHATSAPP_TEMPLATES)); appSettings.cutDeductions = JSON.parse(JSON.stringify(DEFAULT_SETTINGS.cutDeductions));
             StorageManager.save(appSettings); refreshAllUI(); calculateAllRows(); showToast("Varsayılan ayarlar onarıldı!", "success");
@@ -2901,34 +3225,120 @@
             SecureStorage.write(PIN_STORAGE_KEY, newPin); appSettings.appPin = newPin; StorageManager.save(appSettings); input.value = ''; showToast(`Sistem PIN şifresi güncellendi!`, 'success');
         }
 
+        const SMART_WA_POOL = {
+            all: [
+                'Sayın {MUSTERI}, Fix House olarak talebinizle ilgili bilgilendirme yapmak isteriz. Detaylar için bizimle iletişime geçebilirsiniz.',
+                'Merhaba {MUSTERI}, Fix House siparişinizle ilgili güncel durum bilgisi aşağıdadır. Sorularınız için her zaman buradayız.'
+            ],
+            cart: [
+                'Sayın {MUSTERI}, ölçüleriniz ve fiyat teklifiniz hazırlanmıştır. Onayınızla birlikte siparişinizi hemen üretime alacağız.',
+                'Merhaba {MUSTERI}, Fix House sineklik ve plise perde teklif detaylarınız aşağıdadır. İnceleyip onayladığınızda imalat sürecini başlatabiliriz.'
+            ],
+            archive_prod: [
+                'Sayın {MUSTERI}, siparişiniz atölyemizde kesim ve montaj hazırlığı için üretime alınmıştır. Tamamlandığında size bilgi vereceğiz.',
+                'Merhaba {MUSTERI}, ürününüz şu anda Fix House atölyesinde üretilmektedir. En kısa sürede montaj randevusu için dönüş yapacağız.'
+            ],
+            archive_ready: [
+                'Sayın {MUSTERI}, siparişinizin üretimi tamamlanmış olup montaja hazırdır. Müsait olduğunuz gün ve saati iletirseniz ekibimizi planlayalım.',
+                'Merhaba {MUSTERI}, ürünleriniz kontrol edilerek teslimata hazır hale getirilmiştir. Montaj için uygun olduğunuz zamanı paylaşabilirsiniz.'
+            ],
+            archive_done: [
+                'Sayın {MUSTERI}, montaj ve teslimat işleminiz başarıyla tamamlanmıştır. Güle güle kullanmanızı diler, bizi tercih ettiğiniz için teşekkür ederiz.',
+                'Merhaba {MUSTERI}, Fix House olarak hizmetimizden memnun kalmanızı dileriz. Herhangi bir ihtiyacınızda 0533 443 32 23 üzerinden bize ulaşabilirsiniz.'
+            ],
+            ledger: [
+                'Sayın {MUSTERI}, Fix House cari hesabınıza ait güncel kalan bakiyeniz {BAKIYE} TL\'dir. Ödemeleriniz için teşekkür eder, iyi çalışmalar dileriz.',
+                'Merhaba {MUSTERI}, hesabınızdaki {TUTAR} TL tutarlı işlemden kalan güncel bakiye {BAKIYE} TL olarak görünmektedir. Bilgilerinize sunarız.'
+            ]
+        };
+
+        function generateSmartWhatsAppTemplate(idx) {
+            const tpl = appSettings.whatsappTemplates[idx];
+            if (!tpl) return;
+            const loc = tpl.location || 'all';
+            const pool = SMART_WA_POOL[loc] || SMART_WA_POOL.all;
+            const currentIdx = pool.indexOf(tpl.text);
+            const nextText = pool[(currentIdx + 1) % pool.length];
+            tpl.text = nextText;
+            const locMeta = WA_LOCATIONS.find(l => l.value === loc);
+            if (!tpl.title || tpl.title.startsWith('📌 Yeni')) {
+                tpl.title = locMeta ? `✨ ${locMeta.label.split('—').pop().trim()}` : '✨ Akıllı Mesaj';
+            }
+            StorageManager.save(appSettings);
+            renderWhatsAppTemplatesUI();
+            showToast('Seçili konuma göre akıllı mesaj oluşturuldu!', 'success');
+        }
+
         function renderWhatsAppTemplatesUI() {
             const cnt = document.getElementById('waTemplatesContainer'); if (!cnt) return;
-            cnt.innerHTML = toSafeArray(appSettings.whatsappTemplates).map((tpl, i) => `<div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 relative group"><input type="text" value="${escapeHTML(tpl.title)}" onchange="updateWaTemplateTitle(${i}, this.value)" class="w-full font-bold text-slate-800 mb-2 bg-transparent border-b border-slate-200 outline-none pb-1"><textarea rows="2" onchange="updateWaTemplateText(${i}, this.value)" class="w-full p-2.5 border border-slate-200 bg-white rounded-xl outline-none">${escapeHTML(tpl.text)}</textarea><button onclick="deleteWhatsAppTemplate(${i})" class="absolute top-3 right-3 text-rose-400 hover:text-rose-600 opacity-0 group-hover:opacity-100 transition"><i class="fa-solid fa-xmark"></i></button></div>`).join('');
+            if (!Array.isArray(appSettings.whatsappTemplates) || appSettings.whatsappTemplates.length === 0) {
+                appSettings.whatsappTemplates = JSON.parse(JSON.stringify(DEFAULT_WHATSAPP_TEMPLATES));
+            }
+            cnt.innerHTML = appSettings.whatsappTemplates.map((tpl, i) => {
+                const loc = tpl.location || 'all';
+                const locOpts = WA_LOCATIONS.map(l => `<option value="${l.value}" ${loc === l.value ? 'selected' : ''}>${escapeHTML(l.label)}</option>`).join('');
+                return `<div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5 relative">
+                    <div class="flex items-center gap-2">
+                        <input type="text" value="${escapeHTML(tpl.title)}" onchange="updateWaTemplateTitle(${i}, this.value)" class="flex-1 font-bold text-slate-800 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 outline-none focus:border-petrol-500">
+                        <button type="button" onclick="generateSmartWhatsAppTemplate(${i})" title="Konuma göre otomatik mesaj yaz" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition flex items-center gap-1 whitespace-nowrap"><i class="fa-solid fa-wand-magic-sparkles"></i> Akıllı Yaz</button>
+                        <button type="button" onclick="deleteWhatsAppTemplate(${i})" class="text-rose-500 hover:bg-rose-50 p-1.5 rounded-lg transition"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Gönderim Konumu / Amacı</label>
+                        <select onchange="updateWaTemplateLocation(${i}, this.value)" class="w-full border border-slate-200 bg-white rounded-lg px-2.5 py-1.5 text-xs font-bold text-petrol-900 outline-none">${locOpts}</select>
+                    </div>
+                    <textarea rows="2" onchange="updateWaTemplateText(${i}, this.value)" class="w-full p-2.5 border border-slate-200 bg-white rounded-xl outline-none focus:border-petrol-500 text-xs">${escapeHTML(tpl.text)}</textarea>
+                </div>`;
+            }).join('');
         }
         function updateWaTemplateTitle(idx, val) { if (appSettings.whatsappTemplates[idx]) appSettings.whatsappTemplates[idx].title = val; }
+        function updateWaTemplateLocation(idx, val) { if (appSettings.whatsappTemplates[idx]) appSettings.whatsappTemplates[idx].location = val; }
         function updateWaTemplateText(idx, val) { if (appSettings.whatsappTemplates[idx]) appSettings.whatsappTemplates[idx].text = val; }
-        function addNewWhatsAppTemplate() { appSettings.whatsappTemplates.push({ id: 'wa-' + Date.now(), title: '📌 Yeni Şablon', text: 'Sayın {MUSTERI}, ' }); renderWhatsAppTemplatesUI(); }
+        function addNewWhatsAppTemplate() {
+            if (!Array.isArray(appSettings.whatsappTemplates)) appSettings.whatsappTemplates = [];
+            appSettings.whatsappTemplates.push({ id: 'wa-' + Date.now(), location: 'all', title: '📌 Yeni Şablon', text: 'Sayın {MUSTERI}, ' });
+            StorageManager.save(appSettings);
+            renderWhatsAppTemplatesUI();
+        }
         function deleteWhatsAppTemplate(idx) {
             openConfirmDialog({
                 title: 'Şablonu Sil',
                 message: 'Bu WhatsApp şablonu silinsin mi?',
                 okText: 'Sil',
                 danger: true,
-                onConfirm: () => { appSettings.whatsappTemplates.splice(idx, 1); renderWhatsAppTemplatesUI(); }
+                onConfirm: () => { appSettings.whatsappTemplates.splice(idx, 1); StorageManager.save(appSettings); renderWhatsAppTemplatesUI(); }
             });
         }
         function saveWhatsAppTemplates(silent = false) { StorageManager.save(appSettings); if (!silent) showToast("WhatsApp şablonları kaydedildi.", "success"); }
 
-        function openWaSendModal(orderId) {
+        function openWaSendModal(orderId, contextLoc = null) {
             activeWaOrderId = orderId;
-            document.getElementById('waSendButtonsContainer').innerHTML = toSafeArray(appSettings.whatsappTemplates).map(tpl => `<button onclick="executeWaSend('${tpl.id}')" class="w-full text-left bg-slate-50 hover:bg-emerald-50 border border-slate-200 p-3 rounded-xl transition"><div class="font-bold text-slate-800">${escapeHTML(tpl.title)}</div><div class="text-[10px] text-slate-500 truncate mt-1">${escapeHTML(tpl.text)}</div></button>`).join('');
+            if (!Array.isArray(appSettings.whatsappTemplates) || appSettings.whatsappTemplates.length === 0) {
+                appSettings.whatsappTemplates = JSON.parse(JSON.stringify(DEFAULT_WHATSAPP_TEMPLATES));
+            }
+            const allTpls = appSettings.whatsappTemplates;
+            let filtered = contextLoc ? allTpls.filter(t => (t.location || 'all') === contextLoc || (t.location || 'all') === 'all') : allTpls;
+            if (!filtered.length) filtered = allTpls;
+
+            const locLabelMap = Object.fromEntries(WA_LOCATIONS.map(l => [l.value, l.label]));
+            document.getElementById('waSendButtonsContainer').innerHTML = filtered.map(tpl => `
+                <button onclick="executeWaSend('${tpl.id}')" class="w-full text-left bg-slate-50 hover:bg-emerald-50 border border-slate-200 p-3 rounded-xl transition">
+                    <div class="flex justify-between items-center gap-2">
+                        <span class="font-bold text-slate-800">${escapeHTML(tpl.title)}</span>
+                        <span class="text-[9px] font-bold bg-white border border-slate-200 px-2 py-0.5 rounded-full text-slate-500">${escapeHTML((locLabelMap[tpl.location || 'all'] || 'Genel').split('—').pop().trim())}</span>
+                    </div>
+                    <div class="text-[10px] text-slate-500 truncate mt-1">${escapeHTML(tpl.text)}</div>
+                </button>`).join('');
             document.getElementById('waSendModal').classList.remove('hidden');
         }
         function closeWaSendModal() { document.getElementById('waSendModal').classList.add('hidden'); activeWaOrderId = null; }
         function buildWaOrderMessage(o, tpl) {
             const fin = computeOrderFinancials(o);
             let pLines = toSafeArray(o.items).map(i => `• ${i.seq}) ${(i.pType || '').toUpperCase()} (${i.color}) - ${i.en}x${i.boy} cm [${i.qty} Adet]`).join('\n');
-            let msg = tpl.text.replace(/{MUSTERI}/g, o.customerName || 'Müşterimiz');
+            let msg = tpl.text
+                .replace(/{MUSTERI}/g, o.customerName || 'Müşterimiz')
+                .replace(/{TUTAR}/g, fin.netPayable.toFixed(2))
+                .replace(/{BAKIYE}/g, fin.balanceDue.toFixed(2));
             msg += `\n\n*Sipariş No:* #${o.id}\n*Tarih:* ${o.date}\n\n*Ürün Detayları:*\n${pLines}\n------------------------------\n*Liste Tutarı:* ${fin.listPrice.toFixed(2)} TL`;
             if (fin.discRate > 0) msg += `\n*İskonto:* %${fin.discRate} (-${fin.discountAmt.toFixed(2)} TL)`;
             if (fin.depositAmt > 0) msg += `\n*Alınan Kapora:* ${fin.depositAmt.toFixed(2)} TL`;
@@ -3101,6 +3511,28 @@
                         <tr><th>#</th><th>Adet</th><th>Ürün</th><th>Renk</th><th>Özellikler</th><th>EN</th><th>BOY</th><th>TAÇ</th><th>DİKME</th><th>KANAT</th><th>TÜL</th><th>TÜL KAT</th><th>İP</th><th>Not</th></tr>
                     </thead>
                     <tbody>${toSafeArray(o.items).map(i => {
+                        if (i.pType === 'plise-perde') {
+                            const sp = computeCurtainTechnicalSpecs(parseFloat(i.en) || 0, parseFloat(i.boy) || 0);
+                            const pleatC = i.pleatCount || sp.pleatCount;
+                            const holeC = i.holeCount || sp.holeCount;
+                            const holeT = i.holesText || sp.holesText;
+                            return `<tr style="background:#faf5ff; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
+                                <td>${i.seq}</td>
+                                <td><b>${i.qty}</b></td>
+                                <td style="font-weight:900; color:#6d28d9;">PLİSE PERDE</td>
+                                <td><b>${escapeHTML(i.color || '')}</b></td>
+                                <td style="font-size:7pt;"><b>${escapeHTML(i.fabricName || i.tulType || '')}</b><br>${escapeHTML(i.mechanismName || '')}</td>
+                                <td style="font-weight:900;">${i.en}</td>
+                                <td style="font-weight:900;">${i.boy}</td>
+                                <td style="background:#f8fafc;"><b>${i.tac || sp.profCut}</b> (Üst/Alt)</td>
+                                <td style="background:#f8fafc;">-</td>
+                                <td style="background:#f8fafc;"><b>${i.kanat || sp.profCut}</b></td>
+                                <td><b>${sp.fabCut}×${(parseFloat(i.boy)||0).toFixed(1)}</b></td>
+                                <td style="font-weight:900; background:#f3e8ff; -webkit-print-color-adjust:exact; print-color-adjust:exact;">${pleatC} Kat</td>
+                                <td style="font-size:7pt; font-weight:bold;">${holeC} Delik:<br>${escapeHTML(holeT)}</td>
+                                <td style="font-size:7pt; font-weight:bold; max-width:26mm; word-break:break-word;">${escapeHTML(i.note || '-')}</td>
+                            </tr>`;
+                        }
                         const isPlise = i.pType === 'plise';
                         const dirLower = (i.dir || '').toLowerCase();
                         const isDikey = isPlise && dirLower === 'dikey';
@@ -3143,6 +3575,41 @@
                 let q = i.qty || 1;
                 for (let n = 1; n <= q; n++) {
                     const bVal = `${safeCode}-${i.seq}-${n}`;
+                    if (i.pType === 'plise-perde') {
+                        const sp = computeCurtainTechnicalSpecs(parseFloat(i.en) || 0, parseFloat(i.boy) || 0);
+                        const pleatC = i.pleatCount || sp.pleatCount;
+                        const holeC = i.holeCount || sp.holeCount;
+                        const holeT = i.holesText || sp.holesText;
+                        const fabLabel = escapeHTML((i.fabricName || i.tulType || 'PLİSE PERDE').toUpperCase());
+                        html += `<div class="zebra-label">
+                            <div style="display:flex; justify-content:space-between; border-bottom:1.5px solid #000; padding-bottom:1px; line-height:1;">
+                                <div><span style="font-size:10pt; font-weight:900;">FİX HOUSE</span> <span style="font-size:7.5pt; font-weight:900; border:1px solid #000; padding:0 3px;">PLİSE PERDE</span></div>
+                                <span style="font-size:8pt; font-weight:900; background:#000; color:#fff; padding:1px 4px; -webkit-print-color-adjust:exact;">#${escapeHTML(o.id)} (${n}/${q})</span>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin:1.5px 0;">
+                                <div style="font-size:9.5pt; font-weight:900; text-transform:uppercase; max-width:44mm; overflow:hidden; white-space:nowrap;">${escapeHTML(o.customerName)}</div>
+                                <div style="display:flex; gap:3px; align-items:center;"><span style="font-size:7.5pt; font-weight:900;">${fabLabel}</span> ${getColorBadgeSVG(i.color || '')}</div>
+                            </div>
+                            <div style="display:grid; grid-template-columns:34mm 1fr; gap:2mm; border:1.5px solid #000; padding:1.5px; background:#fafafa; -webkit-print-color-adjust:exact;">
+                                <div style="text-align:center; border-right:1px solid #000;">
+                                    <div style="font-size:5.5pt; font-weight:900;">PERDE ÖLÇÜSÜ</div>
+                                    <div style="font-size:12pt; font-weight:900;">${i.en} × ${i.boy}</div>
+                                </div>
+                                <div style="display:grid; grid-template-columns:repeat(4, 1fr); text-align:center;">
+                                    <div><span style="font-size:5.5pt; font-weight:bold;">PROFİL</span><b style="font-size:9pt; font-weight:900; display:block;">${i.tac || sp.profCut}</b></div>
+                                    <div><span style="font-size:5.5pt; font-weight:bold;">KUMAŞ</span><b style="font-size:9pt; font-weight:900; display:block;">${sp.fabCut}</b></div>
+                                    <div><span style="font-size:5.5pt; font-weight:bold;">KAT</span><b style="font-size:9pt; font-weight:900; display:block;">${pleatC}</b></div>
+                                    <div><span style="font-size:5.5pt; font-weight:bold;">DELİK</span><b style="font-size:9pt; font-weight:900; display:block;">${holeC} Ad</b></div>
+                                </div>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; min-height:14px; margin:1px 0; font-size:6.8pt; font-weight:bold;">
+                                <span>DELİK (cm): <b>${escapeHTML(holeT)}</b></span>
+                                <span>${escapeHTML(i.mechanismName || '')} ${i.note ? '[' + escapeHTML(i.note) + ']' : ''}</span>
+                            </div>
+                            <div style="text-align:center; display:flex; flex-direction:column; align-items:center;">${generateCode128SVG(bVal, 26)}<div style="font-family:monospace; font-size:6.5pt; font-weight:bold;">*${bVal}*</div></div>
+                        </div>`;
+                        continue;
+                    }
                     html += `<div class="zebra-label"><div style="display:flex; justify-content:space-between; border-bottom:1.5px solid #000; padding-bottom:1px; line-height:1;"><div><span style="font-size:10pt; font-weight:900;">FİX HOUSE</span></div><span style="font-size:8pt; font-weight:900; background:#000; color:#fff; padding:1px 4px; -webkit-print-color-adjust:exact;">#${escapeHTML(o.id)}</span></div><div style="display:flex; justify-content:space-between; margin:1.5px 0;"><div style="font-size:9.5pt; font-weight:900; text-transform:uppercase; max-width:44mm; overflow:hidden;">${escapeHTML(o.customerName)}</div><div style="display:flex; gap:3px;">${getDoubleWingBadge(i)} <span style="font-size:8pt; font-weight:900;">${(i.pType || '').toUpperCase()}</span> ${getColorBadgeSVG(i.color)}</div></div><div style="display:grid; grid-template-columns:36mm 1fr; gap:2mm; border:1.5px solid #000; padding:1.5px; background:#fafafa; -webkit-print-color-adjust:exact;"><div style="text-align:center; border-right:1px solid #000;"><div style="font-size:5.5pt; font-weight:900;">KASA ÖLÇÜSÜ</div><div style="font-size:12pt; font-weight:900;">${i.en} × ${i.boy}</div></div><div style="display:grid; grid-template-columns:repeat(4, 1fr); text-align:center;"><div><span style="font-size:5.5pt; font-weight:bold;">TAÇ</span><b style="font-size:9.5pt; font-weight:900; display:block;">${i.tac}</b></div><div><span style="font-size:5.5pt; font-weight:bold;">DİKME</span><b style="font-size:9.5pt; font-weight:900; display:block;">${i.dikme}</b></div><div><span style="font-size:5.5pt; font-weight:bold;">KANAT</span><b style="font-size:9.5pt; font-weight:900; display:block;">${i.kanat}</b></div><div><span style="font-size:5.5pt; font-weight:bold;">TÜL</span><b style="font-size:9.5pt; font-weight:900; display:block;">${i.tul}</b></div></div></div><div style="display:flex; justify-content:space-between; min-height:15px; margin:1px 0;"><div>${getSpecialMeshBadge(i.tulType) || `<span style="font-size:7pt; font-weight:bold;">İP: <b>${i.ip}</b></span>`}</div><div style="font-size:7pt; font-weight:bold;">${i.note ? '[' + escapeHTML(i.note) + ']' : ''}</div></div><div style="text-align:center; display:flex; flex-direction:column; align-items:center;">${generateCode128SVG(bVal, 28)}<div style="font-family:monospace; font-size:6.5pt; font-weight:bold;">*${bVal}*</div></div></div>`;
                 }
             });
@@ -3158,7 +3625,7 @@
             const c = (appSettings.customers || []).find(x => x.id === activeCustomerStatementId); if (!c) return;
             const { balance } = getCustomerLedgerTotals(c);
             document.getElementById('printContainerZebra').innerHTML = ''; document.getElementById('printContainerA5Receipt').innerHTML = '';
-            document.getElementById('printContainerA4').innerHTML = `<div class="a4-print-container" style="padding:10mm;"><div class="print-header" style="display:flex; justify-content:space-between; align-items:flex-end;"><div><div style="font-size:14pt; font-weight:900; color:#0f766e;">FIX HOUSE - CARİ EKSTRE</div><p style="font-size:8.5pt; margin:4px 0 0 0;">Cari Kod: <b>${c.code}</b></p></div><div style="text-align:right;"><h2 style="font-size:11pt; font-weight:bold; margin:0;">${escapeHTML(c.name)}</h2><p style="font-size:8pt; margin:0; font-weight:bold; color:#b91c1c;">Vade: ${c.dueDate || '-'}</p></div></div><table class="print-table" style="margin-top:15px;"><thead><tr><th>Tarih</th><th>İşlem Türü</th><th>Açıklama</th><th style="text-align:right;">Borç</th><th style="text-align:right;">Tahsilat</th></tr></thead><tbody>${toSafeArray(c.transactions).map(t => `<tr><td>${t.date}</td><td style="font-weight:bold;">${escapeHTML(t.type)}</td><td style="text-align:left;">${escapeHTML(t.desc)}</td><td style="text-align:right; font-weight:bold;">${t.debit > 0 ? t.debit.toFixed(2) + ' ₺' : '-'}</td><td style="text-align:right; font-weight:bold; color:#047857;">${t.credit > 0 ? t.credit.toFixed(2) + ' ₺' : '-'}</td></tr>`).join('')}</tbody></table><div style="display:flex; justify-content:flex-end; margin-top:15px;"><table style="width:260px; font-size:8.5pt; border-collapse:collapse; text-align:right;"><tr style="background:#f1f5f9;"><td style="padding:5px; border:1px solid #334155; font-weight:900;">Kalan Borç:</td><td style="padding:5px; border:1px solid #334155; font-weight:900; color:#b91c1c; font-size:10pt;">${balance.toFixed(2)} ₺</td></tr></table></div></div>`;
+            document.getElementById('printContainerA4').innerHTML = `<div class="a4-print-container" style="padding:10mm;"><div class="print-header" style="display:flex; justify-content:space-between; align-items:flex-end;"><div><div style="font-size:14pt; font-weight:900; color:#0f766e;">FIX HOUSE - CARİ EKSTRE</div><p style="font-size:8.5pt; margin:4px 0 0 0;">Cari Kod: <b>${c.code}</b></p></div><div style="text-align:right;"><h2 style="font-size:11pt; font-weight:bold; margin:0;">${escapeHTML(c.name)}</h2><p style="font-size:8pt; margin:0; font-weight:bold; color:#b91c1c;">Vade: ${c.dueDate || '-'}</p></div></div><table class="print-table" style="margin-top:15px;"><thead><tr><th>Tarih</th><th>İşlem Türü</th><th>Açıklama</th><th style="text-align:right;">Borç</th><th style="text-align:right;">Tahsilat</th></tr></thead><tbody>${toSafeArray(c.transactions).map(t => `<tr><td>${t.date}</td><td style="font-weight:bold;">${escapeHTML(t.type)}</td><td style="text-align:left;">${escapeHTML(t.desc)}</td><td style="text-align:right; font-weight:bold;">${roundMoney(t.debit) > 0 ? roundMoney(t.debit).toFixed(2) + ' ₺' : '-'}</td><td style="text-align:right; font-weight:bold; color:#047857;">${roundMoney(t.credit) > 0 ? roundMoney(t.credit).toFixed(2) + ' ₺' : '-'}</td></tr>`).join('')}</tbody></table><div style="display:flex; justify-content:flex-end; margin-top:15px;"><table style="width:260px; font-size:8.5pt; border-collapse:collapse; text-align:right;"><tr style="background:#f1f5f9;"><td style="padding:5px; border:1px solid #334155; font-weight:900;">Kalan Borç:</td><td style="padding:5px; border:1px solid #334155; font-weight:900; color:#b91c1c; font-size:10pt;">${balance.toFixed(2)} ₺</td></tr></table></div></div>`;
             window.print();
         }
         function printReceiptDirect(custId, amt, pType, desc) {
@@ -3181,6 +3648,775 @@
             const { debit, credit, balance } = getCustomerLedgerTotals(c);
             rows.push({ "Tarih": "GENEL TOPLAM", "İşlem Türü": "-", "Açıklama": "-", "Borç (TL)": debit, "Tahsilat (TL)": credit }, { "Tarih": "KALAN BAKİYE", "İşlem Türü": "-", "Açıklama": "-", "Borç (TL)": balance, "Tahsilat (TL)": "" });
             if (window.XLSX) { const ws = XLSX.utils.json_to_sheet(rows), wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Müşteri Ekstresi"); XLSX.writeFile(wb, `FixHouse_Ekstre_${c.name.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.xlsx`); showToast('Ekstre Excel olarak indirildi.', 'success'); }
+        }
+
+        // ================= SESLİ ÖLÇÜ GİRİŞİ (WEB SPEECH API) =================
+        let activeSpeechRec = null;
+        function startVoiceMeasurement() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                return showToast('Tarayıcınız sesli ölçü girişini desteklemiyor (Chrome/Edge kullanabilirsiniz).', 'warning');
+            }
+            if (activeSpeechRec) {
+                try { activeSpeechRec.stop(); } catch (e) {}
+                return;
+            }
+            const btn = document.getElementById('btnVoiceMeasure');
+            const lbl = document.getElementById('voiceMeasureLabel');
+            const rec = new SpeechRecognition();
+            rec.lang = 'tr-TR';
+            rec.interimResults = false;
+            rec.maxAlternatives = 1;
+            activeSpeechRec = rec;
+
+            if (btn) btn.classList.add('animate-pulse', 'bg-rose-100', 'text-rose-700', 'border-rose-300');
+            if (lbl) lbl.textContent = 'Dinleniyor...';
+
+            rec.onresult = (event) => {
+                const transcript = (event.results[0]?.[0]?.transcript || '').toLowerCase();
+                if (!transcript) return;
+                applyVoiceTranscriptToMeasureRow(transcript);
+            };
+            rec.onerror = (err) => {
+                showToast('Ses algılanamadı: ' + (err.error || 'tekrar deneyin'), 'warning');
+            };
+            rec.onend = () => {
+                activeSpeechRec = null;
+                if (btn) btn.classList.remove('animate-pulse', 'bg-rose-100', 'text-rose-700', 'border-rose-300');
+                if (lbl) lbl.textContent = 'Sesli Ölçü';
+            };
+            rec.start();
+        }
+
+        function applyVoiceTranscriptToMeasureRow(text) {
+            const pType = text.includes('menteşe') ? 'menteseli' : 'plise';
+            const mType = text.includes('iç') ? 'ic' : 'dis';
+            let color = 'Beyaz';
+            if (text.includes('antrasit') || text.includes('gri') || text.includes('siyah')) color = 'Antrasit';
+            else if (text.includes('kahve')) color = 'Kahverengi';
+
+            let en = '', boy = '';
+            const enMatch = text.match(/en[i]?\s*(\d+(?:[.,]\d+)?)/);
+            const boyMatch = text.match(/boy[u]?\s*(\d+(?:[.,]\d+)?)/);
+            if (enMatch) en = enMatch[1].replace(',', '.');
+            if (boyMatch) boy = boyMatch[1].replace(',', '.');
+            if (!en || !boy) {
+                const nums = text.match(/\d+(?:[.,]\d+)?/g) || [];
+                if (!en && nums[0]) en = nums[0].replace(',', '.');
+                if (!boy && nums[1]) boy = nums[1].replace(',', '.');
+            }
+
+            const rows = document.querySelectorAll('#measureRowsContainer > div');
+            let targetCard = rows[rows.length - 1];
+            if (!targetCard || (targetCard.querySelector('.inp-en')?.value && targetCard.querySelector('.inp-boy')?.value)) {
+                addMeasureRow();
+                const updatedRows = document.querySelectorAll('#measureRowsContainer > div');
+                targetCard = updatedRows[updatedRows.length - 1];
+            }
+            const rowId = targetCard.id.split('-')[1];
+            targetCard.querySelector('.product-type').value = pType; stepSelect(rowId, 1);
+            targetCard.querySelector('.measure-type').value = mType; stepSelect(rowId, 2);
+            targetCard.querySelector('.color-type').value = color; stepSelect(rowId, 3);
+            if (en) targetCard.querySelector('.inp-en').value = en;
+            if (boy) targetCard.querySelector('.inp-boy').value = boy;
+            calculateRow(rowId);
+            saveFormDraft();
+            showToast(`Sesli algılandı: "${text}"`, 'success');
+        }
+
+        // ================= KAMERA İLE BARKOD TARAMA =================
+        let scannerStream = null;
+        let scannerAnimId = null;
+
+        function openBarcodeScannerModal() {
+            const modal = document.getElementById('barcodeScannerModal');
+            const statusEl = document.getElementById('barcodeScannerStatus');
+            const video = document.getElementById('barcodeVideoPreview');
+            document.getElementById('manualBarcodeInput').value = '';
+            modal.classList.remove('hidden');
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                statusEl.textContent = 'Kamera erişimi bu tarayıcıda desteklenmiyor. Kodu aşağıya elle girebilirsiniz.';
+                return;
+            }
+            statusEl.textContent = 'Kamera başlatılıyor...';
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(stream => {
+                scannerStream = stream;
+                video.srcObject = stream;
+                if (!('BarcodeDetector' in window)) {
+                    statusEl.textContent = 'Canlı barkod algılama bu tarayıcıda desteklenmiyor. Kodu elle girebilirsiniz.';
+                    return;
+                }
+                statusEl.textContent = 'Zebra etiket barkodunu kameraya tutun...';
+                const detector = new BarcodeDetector({ formats: ['code_128', 'ean_13', 'qr_code'] });
+                const scanFrame = () => {
+                    if (!scannerStream) return;
+                    if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                        detector.detect(video).then(codes => {
+                            if (codes && codes.length > 0 && codes[0].rawValue) {
+                                applyScannedBarcode(codes[0].rawValue);
+                                return;
+                            }
+                            scannerAnimId = requestAnimationFrame(scanFrame);
+                        }).catch(() => {
+                            scannerAnimId = requestAnimationFrame(scanFrame);
+                        });
+                    } else {
+                        scannerAnimId = requestAnimationFrame(scanFrame);
+                    }
+                };
+                scannerAnimId = requestAnimationFrame(scanFrame);
+            }).catch(() => {
+                statusEl.textContent = 'Kamera izni alınamadı. Barkod numarasını aşağıya elle yazabilirsiniz.';
+            });
+        }
+
+        function closeBarcodeScannerModal() {
+            if (scannerAnimId) { cancelAnimationFrame(scannerAnimId); scannerAnimId = null; }
+            if (scannerStream) { scannerStream.getTracks().forEach(t => t.stop()); scannerStream = null; }
+            const video = document.getElementById('barcodeVideoPreview');
+            if (video) video.srcObject = null;
+            document.getElementById('barcodeScannerModal').classList.add('hidden');
+        }
+
+        function applyScannedBarcode(rawVal) {
+            const clean = sanitizeText(rawVal).replace(/\*/g, '');
+            if (!clean) return showToast('Geçerli bir barkod kodu giriniz.', 'warning');
+            const ordMatch = clean.match(/ORD-\d+/i);
+            const searchVal = ordMatch ? ordMatch[0] : clean;
+            closeBarcodeScannerModal();
+            const inp = document.getElementById('archiveSearchInput');
+            if (inp) { inp.value = searchVal; renderArchiveUI(); }
+            showToast(`Barkod okundu: ${searchVal}`, 'success');
+        }
+
+        // ================= MÜŞTERİYE ÖZEL SADE TEKLİF ÖZETİ PAYLAŞIMI =================
+        async function copyCurrentQuoteSummary() {
+            const ord = getOrderData();
+            if (!ord.items.length) return showToast('Paylaşılacak en az 1 ölçü satırı giriniz.', 'warning');
+            const fin = computeOrderFinancials(ord);
+            const lines = ord.items.map(i => `• ${i.seq}) ${(i.pType || '').toUpperCase()} (${i.color}) — ${i.en}×${i.boy} cm [${i.qty} Adet] : ${i.price}`).join('\n');
+            const text = `FİX HOUSE SİNEKLİK TEKLİFİ\nSayın ${ord.customerName},\nTarih: ${ord.date}\n\n${lines}\n------------------------------\nGenel Toplam: ${fin.listPrice.toFixed(2)} TL\nİletişim: 0533 443 32 23`;
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: 'Fix House Teklif Özeti', text });
+                    return;
+                } catch (e) {}
+            }
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    ta.remove();
+                }
+                showToast('Müşteri teklif özeti panoya kopyalandı!', 'success');
+            } catch (e) {
+                showToast('Kopyalama başarısız oldu.', 'error');
+            }
+        }
+
+        // ================= PLİSE PERDE MODÜLÜ & AYARLARI =================
+        let currentCurtainRowId = 0;
+
+        function getCurtainCfg() {
+            return appSettings.curtainConfig || DEFAULT_SETTINGS.curtainConfig;
+        }
+
+        function renderCurtainSettingsUI() {
+            const cfg = getCurtainCfg();
+            const fEl = document.getElementById('settingCurtainFixedM2');
+            const mEl = document.getElementById('settingCurtainRetailMult');
+            const pEl = document.getElementById('settingCurtainPleatMm');
+            const eEl = document.getElementById('settingCurtainEdgeMargin');
+            const sEl = document.getElementById('settingCurtainMaxHoleSpace');
+            if (fEl) fEl.value = safeNumber(cfg.fixedM2Cost, 120);
+            if (mEl) mEl.value = safeNumber(cfg.retailMultiplier, 3);
+            if (pEl) pEl.value = safeNumber(cfg.pleatWidthMm, 20);
+            if (eEl) eEl.value = safeNumber(cfg.edgeHoleMarginCm, 3.5);
+            if (sEl) sEl.value = safeNumber(cfg.maxHoleSpacingCm, 35);
+
+            const fabCont = document.getElementById('curtainFabricsSettingsList');
+            if (fabCont) {
+                fabCont.innerHTML = toSafeArray(cfg.fabrics).map((f, idx) => `
+                    <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-2.5 shadow-xs">
+                        <div class="flex items-center gap-2 border-b border-slate-100 pb-2">
+                            <span class="font-black text-petrol-950 flex-1 truncate">${escapeHTML(f.name)}</span>
+                            <input type="number" step="1" min="0" value="${safeNumber(f.m2Cost, 0)}" onchange="updateCurtainFabricCost(${idx}, this.value)" class="w-20 border border-slate-200 rounded-lg px-2 py-1 text-right font-bold tabular-nums">
+                            <span class="text-[10px] text-slate-400">₺/m²</span>
+                            <button onclick="deleteCurtainFabric(${idx})" class="text-rose-500 hover:bg-rose-50 p-1 rounded"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            ${toSafeArray(f.colors).map((fc, cIdx) => `
+                                <span class="inline-flex items-center gap-1 bg-violet-50 border border-violet-200 text-violet-900 px-2 py-0.5 rounded-full text-[11px] font-bold">
+                                    ${escapeHTML(fc)}
+                                    <button onclick="deleteFabricColor(${idx}, ${cIdx})" class="text-violet-400 hover:text-rose-600"><i class="fa-solid fa-xmark text-[10px]"></i></button>
+                                </span>`).join('')}
+                            <button onclick="addFabricColorPrompt(${idx})" class="text-[10px] bg-slate-100 hover:bg-violet-100 text-slate-700 hover:text-violet-800 border border-slate-200 px-2 py-0.5 rounded-full font-bold">+ Renk</button>
+                        </div>
+                    </div>`).join('');
+            }
+
+            const colCont = document.getElementById('curtainColorsSettingsList');
+            if (colCont) {
+                colCont.innerHTML = toSafeArray(cfg.colors).map((col, idx) => `
+                    <span class="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-2.5 py-1 rounded-full font-bold text-slate-700">
+                        ${escapeHTML(col)}
+                        <button onclick="deleteCurtainColor(${idx})" class="text-rose-400 hover:text-rose-600"><i class="fa-solid fa-xmark"></i></button>
+                    </span>`).join('');
+            }
+
+            const mechCont = document.getElementById('curtainMechsSettingsList');
+            if (mechCont) {
+                mechCont.innerHTML = toSafeArray(cfg.mechanisms).map((m, idx) => `
+                    <div class="flex items-center gap-2 bg-white p-2 rounded-lg border border-slate-200">
+                        <span class="font-bold text-slate-800 flex-1 truncate">${escapeHTML(m.name)}</span>
+                        <input type="number" step="1" min="0" value="${safeNumber(m.extraCost, 0)}" onchange="updateCurtainMechCost(${idx}, this.value)" class="w-20 border border-slate-200 rounded px-2 py-1 text-right font-bold tabular-nums">
+                        <span class="text-[10px] text-slate-400">₺</span>
+                        <button onclick="deleteCurtainMech(${idx})" class="text-rose-500 hover:bg-rose-50 p-1 rounded"><i class="fa-solid fa-xmark"></i></button>
+                    </div>`).join('');
+            }
+        }
+
+        function updateCurtainFabricCost(idx, val) {
+            const cfg = getCurtainCfg();
+            if (cfg.fabrics[idx]) cfg.fabrics[idx].m2Cost = roundMoney(val);
+        }
+        function addFabricColorPrompt(fabIdx) {
+            const cfg = getCurtainCfg();
+            const fab = cfg.fabrics[fabIdx]; if (!fab) return;
+            openPromptDialog({
+                title: `${fab.name} — Renk Ekle`,
+                message: `${fab.name} kumaşı için yeni renk adını giriniz:`,
+                placeholder: 'Örn: Antrasit, Krem, Vizon',
+                onConfirm: (col) => {
+                    if (!col || !col.trim()) return;
+                    if (!Array.isArray(fab.colors)) fab.colors = [];
+                    if (!fab.colors.includes(col.trim())) fab.colors.push(col.trim());
+                    StorageManager.save(appSettings); renderCurtainSettingsUI(); refreshCurtainRowDropdowns();
+                    showToast(`${fab.name} için "${col.trim()}" rengi eklendi.`, 'success');
+                }
+            });
+        }
+        function deleteFabricColor(fabIdx, colIdx) {
+            const cfg = getCurtainCfg();
+            const fab = cfg.fabrics[fabIdx]; if (!fab || !Array.isArray(fab.colors)) return;
+            if (fab.colors.length <= 1) return showToast('Her kumaşta en az 1 renk kalmalıdır.', 'warning');
+            fab.colors.splice(colIdx, 1);
+            StorageManager.save(appSettings); renderCurtainSettingsUI(); refreshCurtainRowDropdowns();
+        }
+
+        function deleteCurtainFabric(idx) {
+            const cfg = getCurtainCfg();
+            if (cfg.fabrics.length <= 1) return showToast('En az 1 kumaş çeşidi kalmalıdır.', 'warning');
+            cfg.fabrics.splice(idx, 1);
+            StorageManager.save(appSettings); renderCurtainSettingsUI(); refreshCurtainRowDropdowns();
+        }
+        function addCurtainFabricPrompt() {
+            openPromptDialog({
+                title: 'Yeni Kumaş Çeşidi',
+                message: 'Kumaş adını giriniz (Örn: Termal Plise):',
+                onConfirm: (name) => {
+                    if (!name || !name.trim()) return;
+                    openPromptDialog({
+                        title: 'Kumaş m² Maliyeti',
+                        message: `${name.trim()} için m² maliyetini (₺) giriniz:`,
+                        defaultValue: '220',
+                        onConfirm: (costStr) => {
+                            const cfg = getCurtainCfg();
+                            cfg.fabrics.push({ id: 'cf-' + Date.now(), name: name.trim().toUpperCase(), m2Cost: roundMoney(costStr), colors: ['Beyaz', 'Krem', 'Antrasit'] });
+                            StorageManager.save(appSettings); renderCurtainSettingsUI(); refreshCurtainRowDropdowns();
+                            showToast('Kumaş çeşidi eklendi.', 'success');
+                        }
+                    });
+                }
+            });
+        }
+
+        function addCurtainColorPrompt() {
+            openPromptDialog({
+                title: 'Yeni Renk Ekle',
+                message: 'Profil / Kumaş rengi adını giriniz (Örn: Füme):',
+                onConfirm: (col) => {
+                    if (!col || !col.trim()) return;
+                    const cfg = getCurtainCfg();
+                    if (!cfg.colors.includes(col.trim())) cfg.colors.push(col.trim());
+                    StorageManager.save(appSettings); renderCurtainSettingsUI(); refreshCurtainRowDropdowns();
+                    showToast('Renk eklendi.', 'success');
+                }
+            });
+        }
+        function deleteCurtainColor(idx) {
+            const cfg = getCurtainCfg();
+            if (cfg.colors.length <= 1) return showToast('En az 1 renk kalmalıdır.', 'warning');
+            cfg.colors.splice(idx, 1);
+            StorageManager.save(appSettings); renderCurtainSettingsUI(); refreshCurtainRowDropdowns();
+        }
+
+        function updateCurtainMechCost(idx, val) {
+            const cfg = getCurtainCfg();
+            if (cfg.mechanisms[idx]) cfg.mechanisms[idx].extraCost = roundMoney(val);
+        }
+        function deleteCurtainMech(idx) {
+            const cfg = getCurtainCfg();
+            if (cfg.mechanisms.length <= 1) return showToast('En az 1 mekanizma kalmalıdır.', 'warning');
+            cfg.mechanisms.splice(idx, 1);
+            StorageManager.save(appSettings); renderCurtainSettingsUI(); refreshCurtainRowDropdowns();
+        }
+        function addCurtainMechPrompt() {
+            openPromptDialog({
+                title: 'Yeni Mekanizma',
+                message: 'Mekanizma adını giriniz (Örn: Motorlu):',
+                onConfirm: (name) => {
+                    if (!name || !name.trim()) return;
+                    openPromptDialog({
+                        title: 'Ekstra Maliyet',
+                        message: `${name.trim()} için adet başı ek maliyeti (₺) giriniz:`,
+                        defaultValue: '0',
+                        onConfirm: (costStr) => {
+                            const cfg = getCurtainCfg();
+                            cfg.mechanisms.push({ id: 'cm-' + Date.now(), name: name.trim(), extraCost: roundMoney(costStr) });
+                            StorageManager.save(appSettings); renderCurtainSettingsUI(); refreshCurtainRowDropdowns();
+                            showToast('Mekanizma eklendi.', 'success');
+                        }
+                    });
+                }
+            });
+        }
+
+        function saveCurtainSettings(silent = false) {
+            const cfg = getCurtainCfg();
+            cfg.fixedM2Cost = roundMoney(document.getElementById('settingCurtainFixedM2')?.value);
+            cfg.retailMultiplier = Math.max(1, safeNumber(document.getElementById('settingCurtainRetailMult')?.value, 3));
+            cfg.pleatWidthMm = Math.max(10, safeNumber(document.getElementById('settingCurtainPleatMm')?.value, 20));
+            cfg.edgeHoleMarginCm = Math.max(1, safeNumber(document.getElementById('settingCurtainEdgeMargin')?.value, 3.5));
+            cfg.maxHoleSpacingCm = Math.max(15, safeNumber(document.getElementById('settingCurtainMaxHoleSpace')?.value, 35));
+            appSettings.curtainConfig = cfg;
+            StorageManager.save(appSettings);
+            refreshCurtainRowDropdowns();
+            calculateAllCurtainRows();
+            if (!silent) showToast('Plise Perde ayarları kaydedildi!', 'success');
+        }
+
+        function buildCurtainSelectOptions(selectedFabricName = null) {
+            const cfg = getCurtainCfg();
+            const fabrics = toSafeArray(cfg.fabrics);
+            const fabOpts = fabrics.map(f => `<option value="${escapeHTML(f.name)}" data-cost="${safeNumber(f.m2Cost, 0)}">${escapeHTML(f.name)} (${safeNumber(f.m2Cost, 0)} ₺/m²)</option>`).join('');
+            const mechOpts = toSafeArray(cfg.mechanisms).map(m => `<option value="${escapeHTML(m.name)}" data-extra="${safeNumber(m.extraCost, 0)}">${escapeHTML(m.name)}${safeNumber(m.extraCost, 0) > 0 ? ` (+${safeNumber(m.extraCost, 0)}₺)` : ''}</option>`).join('');
+            const profColOpts = toSafeArray(cfg.colors).map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+
+            const activeFab = fabrics.find(f => f.name === selectedFabricName) || fabrics[0];
+            const fabColors = activeFab && toSafeArray(activeFab.colors).length ? toSafeArray(activeFab.colors) : ['Standart'];
+            const fabColOpts = fabColors.map(fc => `<option value="${escapeHTML(fc)}">${escapeHTML(fc)}</option>`).join('');
+            return { fabOpts, mechOpts, profColOpts, fabColOpts };
+        }
+
+        function onCurtainFabricChange(rid) {
+            const c = document.getElementById(`curt-row-${rid}`);
+            if (!c) return;
+            const fSel = c.querySelector('.curt-fabric');
+            const fcSel = c.querySelector('.curt-fab-color');
+            if (fSel && fcSel) {
+                const { fabColOpts } = buildCurtainSelectOptions(fSel.value);
+                const prev = fcSel.value;
+                fcSel.innerHTML = fabColOpts;
+                if (prev && Array.from(fcSel.options).some(o => o.value === prev)) fcSel.value = prev;
+            }
+            calculateCurtainRow(rid);
+        }
+
+        function refreshCurtainRowDropdowns() {
+            document.querySelectorAll('#curtainRowsContainer > div').forEach(c => {
+                const fSel = c.querySelector('.curt-fabric');
+                const mSel = c.querySelector('.curt-mech');
+                const cSel = c.querySelector('.curt-color');
+                const fcSel = c.querySelector('.curt-fab-color');
+                const prevFab = fSel?.value;
+                const { fabOpts, mechOpts, profColOpts } = buildCurtainSelectOptions(prevFab);
+                if (fSel) { fSel.innerHTML = fabOpts; if (prevFab && Array.from(fSel.options).some(o => o.value === prevFab)) fSel.value = prevFab; }
+                if (mSel) { const prev = mSel.value; mSel.innerHTML = mechOpts; if (prev) mSel.value = prev; }
+                if (cSel) { const prev = cSel.value; cSel.innerHTML = profColOpts; if (prev) cSel.value = prev; }
+                if (fcSel && fSel) {
+                    const prevFc = fcSel.value;
+                    const { fabColOpts } = buildCurtainSelectOptions(fSel.value);
+                    fcSel.innerHTML = fabColOpts;
+                    if (prevFc && Array.from(fcSel.options).some(o => o.value === prevFc)) fcSel.value = prevFc;
+                }
+            });
+            calculateAllCurtainRows();
+        }
+
+        function addCurtainRow() {
+            currentCurtainRowId++;
+            const rid = currentCurtainRowId;
+            const { fabOpts, mechOpts, profColOpts, fabColOpts } = buildCurtainSelectOptions();
+            const div = document.createElement('div');
+            div.id = `curt-row-${rid}`;
+            div.className = "bg-slate-50/70 border border-slate-200 rounded-2xl p-3.5 md:p-5 relative transition-all hover:border-violet-300";
+            div.innerHTML = `
+                <div class="flex justify-between items-center border-b border-slate-200/80 pb-3 mb-3.5">
+                    <span class="font-extrabold text-xs md:text-sm text-petrol-950 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-violet-700 text-white text-[11px] font-black flex items-center justify-center curt-seq tabular-nums">1</span>
+                        Plise Perde Satırı
+                    </span>
+                    <button type="button" onclick="removeCurtainRow(${rid})" class="text-rose-600 hover:bg-rose-50 bg-white border border-slate-200 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition flex items-center gap-1.5"><i class="fa-solid fa-trash"></i> Sil</button>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-3 text-sm">
+                    <div>
+                        <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase tracking-wider">Adet</label>
+                        <input type="number" min="1" value="1" oninput="calculateCurtainRow(${rid})" class="curt-qty w-full border border-slate-200 bg-white rounded-xl px-3 py-2 font-black text-center text-petrol-800 outline-none tabular-nums">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase tracking-wider">Kumaş Çeşidi</label>
+                        <select onchange="onCurtainFabricChange(${rid})" class="curt-fabric w-full border border-slate-200 bg-white rounded-xl px-2.5 py-2 font-bold outline-none">${fabOpts}</select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-violet-700 mb-1 text-[10px] uppercase tracking-wider">Kumaş Rengi</label>
+                        <select onchange="calculateCurtainRow(${rid})" class="curt-fab-color w-full border border-violet-200 bg-white rounded-xl px-2.5 py-2 font-bold outline-none">${fabColOpts}</select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase tracking-wider">Mekanizma</label>
+                        <select onchange="calculateCurtainRow(${rid})" class="curt-mech w-full border border-slate-200 bg-white rounded-xl px-2.5 py-2 font-bold outline-none">${mechOpts}</select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase tracking-wider">Profil Rengi</label>
+                        <select onchange="calculateCurtainRow(${rid})" class="curt-color w-full border border-slate-200 bg-white rounded-xl px-2.5 py-2 font-bold outline-none">${profColOpts}</select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+                    <div>
+                        <label class="block font-bold text-petrol-700 mb-1 text-[10px] uppercase tracking-wider">EN (cm)</label>
+                        <input type="number" step="0.1" placeholder="0.0" oninput="calculateCurtainRow(${rid})" class="curt-en w-full border border-petrol-300 bg-white rounded-xl px-3 py-2 font-black text-center text-base outline-none tabular-nums">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-petrol-700 mb-1 text-[10px] uppercase tracking-wider">BOY (cm)</label>
+                        <input type="number" step="0.1" placeholder="0.0" oninput="calculateCurtainRow(${rid})" class="curt-boy w-full border border-petrol-300 bg-white rounded-xl px-3 py-2 font-black text-center text-base outline-none tabular-nums">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase tracking-wider">Özel Not</label>
+                        <input type="text" placeholder="Örn: Cam Balkon Sol Kanat" class="curt-note w-full border border-slate-200 bg-white rounded-xl px-3 py-2 font-medium outline-none">
+                    </div>
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-slate-200 text-[11px] grid grid-cols-2 md:grid-cols-7 gap-2 text-center mt-3.5 shadow-xs tabular-nums">
+                    <div class="bg-slate-50 p-2 rounded-lg"><span class="block text-slate-400 font-bold text-[9px] uppercase mb-0.5">PROFİL KESİM</span><b class="curt-out-prof text-slate-800">-</b></div>
+                    <div class="bg-slate-50 p-2 rounded-lg"><span class="block text-slate-400 font-bold text-[9px] uppercase mb-0.5">KUMAŞ KESİM</span><b class="curt-out-fab text-slate-800">-</b></div>
+                    <div class="bg-slate-50 p-2 rounded-lg"><span class="block text-slate-400 font-bold text-[9px] uppercase mb-0.5">KUMAŞ KAT</span><b class="curt-out-pleats text-slate-800">-</b></div>
+                    <div class="bg-sky-50 p-2 rounded-lg border border-sky-100"><span class="block text-sky-700 font-bold text-[9px] uppercase mb-0.5">DELİK YERLERİ (CM)</span><b class="curt-out-holes text-sky-900 text-[10px]">-</b></div>
+                    <div class="bg-violet-50 p-2 rounded-lg border border-violet-100"><span class="block text-violet-600 font-bold text-[9px] uppercase mb-0.5">ALAN (M²)</span><b class="curt-out-m2 text-violet-900 font-black">0.00</b></div>
+                    <div class="bg-rose-50 p-2 rounded-lg border border-rose-100"><span class="block text-rose-600 font-bold text-[9px] uppercase mb-0.5">MALİYET</span><b class="curt-out-cost text-rose-700 font-black">0.00 ₺</b></div>
+                    <div class="bg-emerald-50 p-2 rounded-lg border border-emerald-200 col-span-2 md:col-span-1"><span class="block text-emerald-600 font-bold text-[9px] uppercase mb-0.5">PERAKENDE SATIŞ</span><b class="curt-out-price text-emerald-700 font-black text-sm">0.00 ₺</b></div>
+                </div>`;
+            document.getElementById('curtainRowsContainer').appendChild(div);
+            resequenceCurtainRows();
+        }
+
+        function removeCurtainRow(rid) {
+            document.getElementById(`curt-row-${rid}`)?.remove();
+            resequenceCurtainRows();
+            calculateCurtainGrandTotal();
+        }
+
+        function resequenceCurtainRows() {
+            document.querySelectorAll('#curtainRowsContainer > div').forEach((c, i) => {
+                const sq = c.querySelector('.curt-seq');
+                if (sq) sq.innerText = i + 1;
+            });
+        }
+
+        function computeCurtainTechnicalSpecs(en, boy) {
+            const cfg = getCurtainCfg();
+            const pleatMm = Math.max(10, safeNumber(cfg.pleatWidthMm, 20));
+            const edgeCm = Math.max(1, safeNumber(cfg.edgeHoleMarginCm, 3.5));
+            const maxSpaceCm = Math.max(15, safeNumber(cfg.maxHoleSpacingCm, 35));
+
+            const profCut = Math.max(0, en - 0.4).toFixed(1);
+            const fabCutW = Math.max(0, en);
+            const fabCut = fabCutW.toFixed(1);
+            const pleatCount = Math.max(4, Math.ceil((boy * 10) / pleatMm) + 2);
+
+            let holes = [];
+            if (fabCutW <= edgeCm * 2 + 2) {
+                holes = [roundMoney(fabCutW / 2)];
+            } else {
+                const innerSpan = fabCutW - (edgeCm * 2);
+                const intervals = Math.max(1, Math.ceil(innerSpan / maxSpaceCm));
+                const step = innerSpan / intervals;
+                for (let k = 0; k <= intervals; k++) {
+                    holes.push((edgeCm + (k * step)).toFixed(1));
+                }
+            }
+            return {
+                profCut,
+                fabCut,
+                pleatCount,
+                holeCount: holes.length,
+                holesText: holes.join(' | ')
+            };
+        }
+
+        function calculateCurtainRow(rid) {
+            const c = document.getElementById(`curt-row-${rid}`);
+            if (!c) return;
+            const qty = Math.max(1, parseInt(c.querySelector('.curt-qty').value) || 1);
+            const fSel = c.querySelector('.curt-fabric');
+            const mSel = c.querySelector('.curt-mech');
+            const en = parseFloat(c.querySelector('.curt-en').value) || 0;
+            const boy = parseFloat(c.querySelector('.curt-boy').value) || 0;
+
+            if (en <= 0 || boy <= 0) {
+                c.querySelector('.curt-out-prof').innerText = '-';
+                c.querySelector('.curt-out-fab').innerText = '-';
+                c.querySelector('.curt-out-pleats').innerText = '-';
+                c.querySelector('.curt-out-holes').innerText = '-';
+                c.querySelector('.curt-out-m2').innerText = '0.00';
+                c.querySelector('.curt-out-cost').innerText = '0.00 ₺';
+                c.querySelector('.curt-out-price').innerText = '0.00 ₺';
+                calculateCurtainGrandTotal();
+                return;
+            }
+
+            const cfg = getCurtainCfg();
+            const fabM2Cost = safeNumber(fSel?.selectedOptions[0]?.getAttribute('data-cost'), 200);
+            const mechExtra = safeNumber(mSel?.selectedOptions[0]?.getAttribute('data-extra'), 0);
+            const fixedM2Cost = safeNumber(cfg.fixedM2Cost, 120);
+            const retailMult = Math.max(1, safeNumber(cfg.retailMultiplier, 3));
+
+            const specs = computeCurtainTechnicalSpecs(en, boy);
+            const minArea = safeNumber(appSettings.minM2, 1.0);
+            const unitM2 = Math.max((en * boy) / 10000, minArea);
+            const totalM2 = unitM2 * qty;
+
+            const rowCost = roundMoney((totalM2 * (fabM2Cost + fixedM2Cost)) + (mechExtra * qty));
+            const rowRetail = roundMoney(rowCost * retailMult);
+
+            c.querySelector('.curt-out-prof').innerText = `${specs.profCut} cm`;
+            c.querySelector('.curt-out-fab').innerText = `${specs.fabCut} × ${boy.toFixed(1)}`;
+            c.querySelector('.curt-out-pleats').innerText = `${specs.pleatCount} Kat`;
+            c.querySelector('.curt-out-holes').innerText = `${specs.holeCount}D: ${specs.holesText}`;
+            c.querySelector('.curt-out-m2').innerText = totalM2.toFixed(2);
+            c.querySelector('.curt-out-cost').innerText = `${rowCost.toFixed(2)} ₺`;
+            c.querySelector('.curt-out-price').innerText = `${rowRetail.toFixed(2)} ₺`;
+            calculateCurtainGrandTotal();
+        }
+
+        function calculateAllCurtainRows() {
+            document.querySelectorAll('#curtainRowsContainer > div').forEach(c => calculateCurtainRow(c.id.replace('curt-row-', '')));
+        }
+
+        function calculateCurtainGrandTotal() {
+            const cfg = getCurtainCfg();
+            const mult = Math.max(1, safeNumber(cfg.retailMultiplier, 3));
+            const badgeEl = document.getElementById('curtMultBadge');
+            if (badgeEl) badgeEl.innerText = mult;
+
+            let totalCost = 0, totalRetail = 0;
+            document.querySelectorAll('#curtainRowsContainer > div').forEach(c => {
+                totalCost += roundMoney(c.querySelector('.curt-out-cost')?.innerText);
+                totalRetail += roundMoney(c.querySelector('.curt-out-price')?.innerText);
+            });
+            totalRetail += roundMoney(document.getElementById('curtExtraLabor')?.value);
+            if (document.getElementById('curtKdvStatus')?.value === 'dahil') {
+                totalRetail = roundMoney(totalRetail * (1 + (safeNumber(appSettings.kdvRate, 20) / 100)));
+            }
+            const costEl = document.getElementById('curtainTotalCostDisplay');
+            if (costEl) costEl.innerText = `${totalCost.toFixed(2)} ₺`;
+            const el = document.getElementById('curtainGrandTotalDisplay');
+            if (el) el.innerText = `${totalRetail.toFixed(2)} ₺`;
+        }
+
+        let activeCurtainSpeechRec = null;
+        function startCurtainVoiceMeasurement() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                return showToast('Tarayıcınız sesli ölçü girişini desteklemiyor (Chrome/Edge kullanabilirsiniz).', 'warning');
+            }
+            if (activeCurtainSpeechRec) { try { activeCurtainSpeechRec.stop(); } catch (e) {} return; }
+            const btn = document.getElementById('btnCurtainVoiceMeasure');
+            const lbl = document.getElementById('curtainVoiceLabel');
+            const rec = new SpeechRecognition();
+            rec.lang = 'tr-TR'; rec.interimResults = false; rec.maxAlternatives = 1;
+            activeCurtainSpeechRec = rec;
+
+            if (btn) btn.classList.add('animate-pulse', 'bg-rose-100', 'text-rose-700', 'border-rose-300');
+            if (lbl) lbl.textContent = 'Dinleniyor...';
+
+            rec.onresult = (event) => {
+                const transcript = (event.results[0]?.[0]?.transcript || '').toLowerCase();
+                if (!transcript) return;
+                applyVoiceTranscriptToCurtainRow(transcript);
+            };
+            rec.onerror = (err) => showToast('Ses algılanamadı: ' + (err.error || 'tekrar deneyin'), 'warning');
+            rec.onend = () => {
+                activeCurtainSpeechRec = null;
+                if (btn) btn.classList.remove('animate-pulse', 'bg-rose-100', 'text-rose-700', 'border-rose-300');
+                if (lbl) lbl.textContent = 'Sesli Ölçü';
+            };
+            rec.start();
+        }
+
+        function applyVoiceTranscriptToCurtainRow(text) {
+            const cfg = getCurtainCfg();
+            let en = '', boy = '';
+            const enMatch = text.match(/en[i]?\s*(\d+(?:[.,]\d+)?)/);
+            const boyMatch = text.match(/boy[u]?\s*(\d+(?:[.,]\d+)?)/);
+            if (enMatch) en = enMatch[1].replace(',', '.');
+            if (boyMatch) boy = boyMatch[1].replace(',', '.');
+            if (!en || !boy) {
+                const nums = text.match(/\d+(?:[.,]\d+)?/g) || [];
+                if (!en && nums[0]) en = nums[0].replace(',', '.');
+                if (!boy && nums[1]) boy = nums[1].replace(',', '.');
+            }
+
+            const rows = document.querySelectorAll('#curtainRowsContainer > div');
+            let targetCard = rows[rows.length - 1];
+            if (!targetCard || (targetCard.querySelector('.curt-en')?.value && targetCard.querySelector('.curt-boy')?.value)) {
+                addCurtainRow();
+                const updatedRows = document.querySelectorAll('#curtainRowsContainer > div');
+                targetCard = updatedRows[updatedRows.length - 1];
+            }
+            const rid = targetCard.id.replace('curt-row-', '');
+
+            const matchedFab = toSafeArray(cfg.fabrics).find(f => text.includes(f.name.toLowerCase().split(' ')[0]));
+            if (matchedFab && targetCard.querySelector('.curt-fabric')) {
+                targetCard.querySelector('.curt-fabric').value = matchedFab.name;
+                onCurtainFabricChange(rid);
+            }
+            const activeFabObj = toSafeArray(cfg.fabrics).find(f => f.name === targetCard.querySelector('.curt-fabric')?.value);
+            const matchedFabCol = activeFabObj && toSafeArray(activeFabObj.colors).find(fc => text.includes(fc.toLowerCase()));
+            if (matchedFabCol && targetCard.querySelector('.curt-fab-color')) targetCard.querySelector('.curt-fab-color').value = matchedFabCol;
+
+            const matchedCol = toSafeArray(cfg.colors).find(c => text.includes(c.toLowerCase()));
+            if (matchedCol && targetCard.querySelector('.curt-color')) targetCard.querySelector('.curt-color').value = matchedCol;
+
+            const matchedMech = toSafeArray(cfg.mechanisms).find(m => text.includes(m.name.toLowerCase().split(' ')[0]));
+            if (matchedMech && targetCard.querySelector('.curt-mech')) targetCard.querySelector('.curt-mech').value = matchedMech.name;
+
+            if (en) targetCard.querySelector('.curt-en').value = en;
+            if (boy) targetCard.querySelector('.curt-boy').value = boy;
+            calculateCurtainRow(rid);
+            showToast(`Plise Perde sesli algılandı: "${text}"`, 'success');
+        }
+
+        function getCurtainOrderData() {
+            const items = [];
+            document.querySelectorAll('#curtainRowsContainer > div').forEach((c, i) => {
+                const en = safeNumber(c.querySelector('.curt-en').value, 0);
+                const boy = safeNumber(c.querySelector('.curt-boy').value, 0);
+                if (en > 0 && boy > 0) {
+                    const fabric = c.querySelector('.curt-fabric').value;
+                    const mech = c.querySelector('.curt-mech').value;
+                    const code = sanitizeText(c.querySelector('.curt-fab-color')?.value || '');
+                    const note = sanitizeText(c.querySelector('.curt-note').value);
+                    const specs = computeCurtainTechnicalSpecs(en, boy);
+                    items.push({
+                        seq: i + 1,
+                        qty: Math.max(1, parseInt(c.querySelector('.curt-qty').value) || 1),
+                        pType: 'plise-perde',
+                        mType: 'ic',
+                        color: sanitizeText(c.querySelector('.curt-color').value),
+                        fabricName: fabric,
+                        mechanismName: mech,
+                        fabricCode: code,
+                        dir: `${fabric} / ${mech}`,
+                        tulType: code ? `${fabric} (${code})` : fabric,
+                        en,
+                        boy,
+                        note: [code ? `Kod:${code}` : '', note].filter(Boolean).join(' • '),
+                        tac: specs.profCut,
+                        dikme: boy.toFixed(1),
+                        kanat: specs.profCut,
+                        tul: `${specs.fabCut}×${boy.toFixed(1)}`,
+                        pleatCount: specs.pleatCount,
+                        holeCount: specs.holeCount,
+                        holesText: specs.holesText,
+                        ip: `${specs.holeCount} Delik (${specs.holesText})`,
+                        m2: c.querySelector('.curt-out-m2').innerText,
+                        price: c.querySelector('.curt-out-price').innerText
+                    });
+                }
+            });
+            const nowMs = Date.now();
+            return {
+                id: 'ORD-' + nowMs.toString().slice(-6),
+                createdAtMs: nowMs,
+                updatedAtMs: nowMs,
+                date: new Date().toLocaleDateString('tr-TR'),
+                customerName: sanitizeText(document.getElementById('curtCustName').value || 'İsimsiz Müşteri'),
+                customerPhone: sanitizePhone(document.getElementById('curtCustPhone').value || ''),
+                customerAddress: sanitizeText(document.getElementById('curtCustAddress').value || 'Elazığ Atölye Teslim'),
+                tariff: 'plise-perde',
+                extraLabor: safeNumber(document.getElementById('curtExtraLabor').value, 0),
+                kdvStatus: sanitizeText(document.getElementById('curtKdvStatus').value),
+                totalAmount: safeNumber(document.getElementById('curtainGrandTotalDisplay').innerText.replace(/[^\d,.-]/g, '').replace(',', '.'), 0),
+                discountRate: 0,
+                deposit: 0,
+                items
+            };
+        }
+
+        function addCurtainOrderToCart() {
+            const ord = getCurtainOrderData();
+            if (!ord.items.length) return showToast('En az 1 geçerli perde ölçüsü giriniz!', 'warning');
+            if (!ord.customerName || ord.customerName === 'İsimsiz Müşteri' || !ord.customerPhone) {
+                return showToast('Müşteri adı ve telefon numarası zorunludur.', 'warning');
+            }
+            if (!Array.isArray(appSettings.cart)) appSettings.cart = [];
+            appSettings.cart.unshift(ord);
+            StorageManager.save(appSettings);
+            renderCartUI();
+            showToast(`Plise Perde siparişi #${ord.id} sepete eklendi!`, 'success');
+            switchTab('cart');
+        }
+
+        function printCurtainA4Direct() {
+            const ord = getCurtainOrderData();
+            if (!ord.items.length) return showToast('Yazdırmak için en az 1 perde ölçüsü giriniz.', 'warning');
+            printDirectA4(ord);
+        }
+
+        async function copyCurtainQuoteSummary() {
+            const ord = getCurtainOrderData();
+            if (!ord.items.length) return showToast('Paylaşılacak en az 1 perde ölçüsü giriniz.', 'warning');
+            const fin = computeOrderFinancials(ord);
+            const lines = ord.items.map(i => `• ${i.seq}) PLİSE PERDE (${i.dir}, ${i.color}) — ${i.en}×${i.boy} cm [${i.qty} Adet] : ${i.price}`).join('\n');
+            const text = `FİX HOUSE PLİSE PERDE TEKLİFİ\nSayın ${ord.customerName},\nTarih: ${ord.date}\n\n${lines}\n------------------------------\nGenel Toplam: ${fin.listPrice.toFixed(2)} TL\nİletişim: 0533 443 32 23`;
+            if (navigator.share) {
+                try { await navigator.share({ title: 'Fix House Plise Perde Teklifi', text }); return; } catch (e) {}
+            }
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+                else {
+                    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+                }
+                showToast('Plise perde teklif özeti panoya kopyalandı!', 'success');
+            } catch (e) {
+                showToast('Kopyalama başarısız oldu.', 'error');
+            }
+        }
+
+        function resetCurtainForm() {
+            openConfirmDialog({
+                title: 'Perde Formunu Temizle',
+                message: 'Plise perde formundaki tüm satırlar temizlensin mi?',
+                okText: 'Temizle',
+                danger: true,
+                onConfirm: () => {
+                    document.getElementById('curtCustName').value = '';
+                    document.getElementById('curtCustPhone').value = '';
+                    document.getElementById('curtCustAddress').value = '';
+                    document.getElementById('curtExtraLabor').value = '0';
+                    document.getElementById('curtainRowsContainer').innerHTML = '';
+                    currentCurtainRowId = 0;
+                    addCurtainRow();
+                    calculateCurtainGrandTotal();
+                    showToast('Plise perde formu temizlendi.', 'info');
+                }
+            });
         }
     </script>
 </body>
