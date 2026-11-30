@@ -115,13 +115,15 @@
                 padding-bottom: env(safe-area-inset-bottom, 0px);
                 background: rgba(4, 47, 46, 0.96);
                 backdrop-filter: blur(12px);
-                display: flex; justify-content: space-around; align-items: center; z-index: 50;
+                display: flex; justify-content: flex-start; align-items: center; z-index: 50;
+                overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
                 border-top: 1px solid rgba(45, 212, 191, 0.2);
                 box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.18);
             }
+            .mobile-bottom-nav::-webkit-scrollbar { display: none; }
             .mobile-nav-btn {
                 display: flex; flex-direction: column; align-items: center; justify-content: center;
-                flex: 1; height: 100%; color: #99f6e4; font-size: 10px; font-weight: 600;
+                flex: 1 0 60px; min-width: 60px; height: 100%; color: #99f6e4; font-size: 10px; font-weight: 600;
                 gap: 4px; background: transparent; border: none; position: relative;
             }
             .mobile-nav-btn.active { color: #ffffff; font-weight: 800; }
@@ -2065,10 +2067,18 @@
             let pMeters = 0, pMesh = 0, sMesh = 0, cMeters = 0, mMeters = 0, cWedge = 0, hSet = 0, sLock = 0;
             const cProf = getRecipeCost('pg-plise', 'acc-profil') || 45, cPMesh = getRecipeCost('pg-plise', 'acc-plise-tul') || 35, cSMesh = getRecipeCost('pg-plise', 'acc-polen-tul') || 400, cCord = getRecipeCost('pg-plise', 'acc-ip') || 2, cMag = getRecipeCost('pg-plise', 'acc-serit-miknatis') || 60, cW = getRecipeCost('pg-plise', 'acc-takoz') || 5, cH = getRecipeCost('pg-mentese', 'acc-mentese') || 15, cSL = getRecipeCost('pg-mentese', 'acc-citcit') || 8;
 
+            let extraCurtainRawCost = 0;
+            const cCfg = getCurtainCfg();
             toSafeArray(items).forEach(i => {
                 const q = i.qty || 1, en = parseFloat(i.en) || 0, boy = parseFloat(i.boy) || 0;
                 const m2 = Math.max(((en * boy) / 10000) * q, appSettings.minM2 * q), isDikey = (i.pType === 'plise' && i.dir === 'dikey');
-                if (i.pType === 'plise') {
+                if (i.pType === 'plise-perde') {
+                    const fabObj = toSafeArray(cCfg.fabrics).find(f => f.name === i.fabricName);
+                    const fabCost = fabObj ? safeNumber(fabObj.m2Cost, 200) : 200;
+                    const mechObj = toSafeArray(cCfg.mechanisms).find(m => m.name === i.mechanismName);
+                    const mechCost = mechObj ? safeNumber(mechObj.extraCost, 0) : 0;
+                    extraCurtainRawCost += (m2 * (fabCost + safeNumber(cCfg.fixedM2Cost, 120))) + (mechCost * q);
+                } else if (i.pType === 'plise') {
                     pMeters += ((!isDikey ? ((en * 2) + (boy * 3)) : ((en * 3) + (boy * 2))) / 100) * q; cWedge += (4 * q);
                     if (i.magnetType === 'var') mMeters += (((isDikey ? ((en * 3) + (boy * 2)) : ((en * 2) + (boy * 3))) / 100)) * q;
                     if (i.tulType === 'polen') sMesh += m2; else pMesh += m2;
@@ -2078,7 +2088,7 @@
                     hSet += (isKapi ? 3 * q : 2 * q); sLock += (isKapi ? 2 * q : 1 * q); if (i.tulType === 'kedi') sMesh += m2; else pMesh += m2;
                 }
             });
-            return (pMeters * cProf) + (pMesh * cPMesh) + (sMesh * cSMesh) + (cMeters * cCord) + (mMeters * cMag) + (cWedge * cW) + (hSet * cH) + (sLock * cSL);
+            return (pMeters * cProf) + (pMesh * cPMesh) + (sMesh * cSMesh) + (cMeters * cCord) + (mMeters * cMag) + (cWedge * cW) + (hSet * cH) + (sLock * cSL) + extraCurtainRawCost;
         }
 
         function calculateGrandTotal() {
@@ -2241,7 +2251,14 @@
             const it = ord.items[itemIdx], pCut = appSettings.cutDeductions?.plise || DEFAULT_SETTINGS.cutDeductions.plise, mCut = appSettings.cutDeductions?.mentese || DEFAULT_SETTINGS.cutDeductions.mentese;
             const isDikey = (it.pType === 'plise' && it.dir === 'dikey'), enV = safeNumber(it.en, 0), boyV = safeNumber(it.boy, 0), qtyV = safeNumber(it.qty, 1);
 
-            if (it.pType === 'plise') {
+            if (it.pType === 'plise-perde') {
+                const sp = computeCurtainTechnicalSpecs(enV, boyV);
+                it.tac = sp.profCut; it.dikme = boyV.toFixed(1); it.kanat = sp.profCut;
+                it.tul = `${sp.fabCut}×${boyV.toFixed(1)}`;
+                it.pleatCount = sp.pleatCount; it.holeCount = sp.holeCount; it.holesText = sp.holesText;
+                it.ip = `${sp.holeCount} Delik (${sp.holesText})`;
+                it.m2 = (Math.max((enV * boyV) / 10000, safeNumber(appSettings.minM2, 1.0)) * qtyV).toFixed(2);
+            } else if (it.pType === 'plise') {
                 const mul = ((!isDikey ? ((enV * 2) + (boyV * 3)) : ((enV * 3) + (boyV * 2))) / 100) * qtyV;
                 const kat = isDikey ? Math.floor((boyV / 2.5) - 2) : Math.floor((enV / 2.5) - 2);
                 if (it.mType === 'ic') { it.tac = (enV + pCut.ic.tac).toFixed(1); it.dikme = (boyV + pCut.ic.dikme).toFixed(1); it.kanat = isDikey ? (enV - pCut.ic.kanat).toFixed(1) : (boyV - pCut.ic.kanat).toFixed(1); it.tul = isDikey ? (enV + pCut.ic.tul).toFixed(1) : (boyV + pCut.ic.tul).toFixed(1); it.ip = `${(enV + boyV + 26).toFixed(0)}cm / ${kat}k`; }
@@ -3037,10 +3054,16 @@
             let pMeters = 0, pMesh = 0, sMesh = 0, cMeters = 0, mMeters = 0, cWedge = 0, hSet = 0, sLock = 0;
             const cProf = getRecipeCost('pg-plise', 'acc-profil') || 45, cPMesh = getRecipeCost('pg-plise', 'acc-plise-tul') || 35, cSMesh = getRecipeCost('pg-plise', 'acc-polen-tul') || 400, cCord = getRecipeCost('pg-plise', 'acc-ip') || 2, cMag = getRecipeCost('pg-plise', 'acc-serit-miknatis') || 60, cW = getRecipeCost('pg-plise', 'acc-takoz') || 5, cH = getRecipeCost('pg-mentese', 'acc-mentese') || 15, cSL = getRecipeCost('pg-mentese', 'acc-citcit') || 8;
 
+            let curtainFabricM2 = 0, curtainCordM = 0;
             targetItems.forEach(i => {
                 const q = i.qty || 1, en = parseFloat(i.en) || 0, boy = parseFloat(i.boy) || 0;
                 const m2 = Math.max(((en * boy) / 10000) * q, appSettings.minM2 * q), isDikey = (i.pType === 'plise' && i.dir === 'dikey');
-                if (i.pType === 'plise') {
+                if (i.pType === 'plise-perde') {
+                    const sp = computeCurtainTechnicalSpecs(en, boy);
+                    pMeters += ((parseFloat(sp.profCut) * 2) / 100) * q;
+                    curtainFabricM2 += m2;
+                    curtainCordM += (((en + boy + 15) * sp.holeCount) / 100) * q;
+                } else if (i.pType === 'plise') {
                     pMeters += ((!isDikey ? ((en * 2) + (boy * 3)) : ((en * 3) + (boy * 2))) / 100) * q; cWedge += (4 * q);
                     if (i.magnetType === 'var') mMeters += (((isDikey ? ((en * 3) + (boy * 2)) : ((en * 2) + (boy * 3))) / 100)) * q;
                     if (i.tulType === 'polen') sMesh += m2; else pMesh += m2;
@@ -3051,8 +3074,8 @@
                 }
             });
 
-            const totCost = (pMeters * cProf) + (pMesh * cPMesh) + (sMesh * cSMesh) + (cMeters * cCord) + (mMeters * cMag) + (cWedge * cW) + (hSet * cH) + (sLock * cSL);
-            document.getElementById('conTotalProfileMeters').innerText = `${pMeters.toFixed(2)} m`; document.getElementById('conTotalProfileBars').innerText = `(${Math.ceil(pMeters / 6.0)} Boy 6m)`; document.getElementById('conTotalMeshM2').innerText = `${(pMesh + sMesh).toFixed(2)} m²`; document.getElementById('conTotalCordMeters').innerText = `${cMeters.toFixed(1)} m`; document.getElementById('conTotalCostEstimate').innerText = `${totCost.toFixed(2)} ₺`;
+            const totCost = (pMeters * cProf) + (pMesh * cPMesh) + (sMesh * cSMesh) + ((cMeters + curtainCordM) * cCord) + (mMeters * cMag) + (cWedge * cW) + (hSet * cH) + (sLock * cSL) + (curtainFabricM2 * 200);
+            document.getElementById('conTotalProfileMeters').innerText = `${pMeters.toFixed(2)} m`; document.getElementById('conTotalProfileBars').innerText = `(${Math.ceil(pMeters / 6.0)} Boy 6m)`; document.getElementById('conTotalMeshM2').innerText = `${(pMesh + sMesh + curtainFabricM2).toFixed(2)} m²`; document.getElementById('conTotalCordMeters').innerText = `${(cMeters + curtainCordM).toFixed(1)} m`; document.getElementById('conTotalCostEstimate').innerText = `${totCost.toFixed(2)} ₺`;
 
             tbody.innerHTML = `<tr class="hover:bg-slate-50"><td class="p-3.5 font-bold">Kasa Profili</td><td class="p-3.5 text-center">m</td><td class="p-3.5 text-center">${pMeters.toFixed(2)}</td><td class="p-3.5 text-right">${cProf.toFixed(2)} ₺</td><td class="p-3.5 text-right font-bold">${(pMeters * cProf).toFixed(2)} ₺</td></tr>
                 <tr class="hover:bg-slate-50"><td class="p-3.5 font-bold">Tül</td><td class="p-3.5 text-center">m²</td><td class="p-3.5 text-center">${pMesh.toFixed(2)}</td><td class="p-3.5 text-right">${cPMesh.toFixed(2)} ₺</td><td class="p-3.5 text-right font-bold">${(pMesh * cPMesh).toFixed(2)} ₺</td></tr>
@@ -3423,9 +3446,13 @@
                 const kanatCountPerUnit = (i.pType === 'plise') ? (isDuble ? 2 : 1) : 2;
 
                 for (let n = 0; n < q; n++) {
-                    if (tac > 0) { groups[key].push(tac, tac); }
-                    if (dikme > 0) { groups[key].push(dikme, dikme); }
-                    if (kanat > 0) { for (let k = 0; k < kanatCountPerUnit; k++) groups[key].push(kanat); }
+                    if (i.pType === 'plise-perde') {
+                        if (tac > 0) { groups[key].push(tac, tac); }
+                    } else {
+                        if (tac > 0) { groups[key].push(tac, tac); }
+                        if (dikme > 0) { groups[key].push(dikme, dikme); }
+                        if (kanat > 0) { for (let k = 0; k < kanatCountPerUnit; k++) groups[key].push(kanat); }
+                    }
                 }
             });
 
