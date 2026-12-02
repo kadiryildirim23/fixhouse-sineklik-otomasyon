@@ -167,7 +167,7 @@
                     <i class="fa-solid fa-unlock-keyhole text-petrol-300"></i> Sisteme Giriş Yap
                 </button>
             </form>
-            <p class="text-[11px] text-slate-400 font-medium">Varsayılan PIN: <span class="font-mono font-bold text-slate-500">232323</span></p>
+
         </div>
     </div>
 
@@ -269,12 +269,17 @@
                 <section id="sec-order" class="space-y-4 md:space-y-5 max-w-7xl mx-auto">
                     <!-- Müşteri Bilgileri -->
                     <div class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/90">
-                        <div class="flex items-center justify-between mb-3.5 pb-2.5 border-b border-slate-100">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5 pb-2.5 border-b border-slate-100">
                             <h2 class="text-xs md:text-sm font-extrabold text-petrol-950 flex items-center gap-2 uppercase tracking-wide">
                                 <span class="w-7 h-7 rounded-lg bg-petrol-50 text-petrol-700 flex items-center justify-center border border-petrol-100"><i class="fa-solid fa-user-tag text-xs"></i></span>
                                 Müşteri Bilgileri
                             </h2>
-                            <span class="text-[10px] text-rose-600 font-bold bg-rose-50 border border-rose-100 px-2.5 py-1 rounded-full">* Zorunlu Alanlar</span>
+                            <div class="flex items-center gap-2 w-full sm:w-auto">
+                                <select id="sineklikExistingCustSelect" onchange="pickExistingCustomerForForm(this.value, 'sineklik')" class="flex-1 sm:w-56 border border-petrol-200 bg-petrol-50/60 rounded-xl px-2.5 py-1.5 text-xs font-bold text-petrol-900 outline-none">
+                                    <option value="">-- Kayıtlı Cariden Seç --</option>
+                                </select>
+                                <span class="text-[10px] text-rose-600 font-bold bg-rose-50 border border-rose-100 px-2.5 py-1 rounded-full whitespace-nowrap">* Zorunlu</span>
+                            </div>
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 relative">
                             <div class="relative">
@@ -344,7 +349,10 @@
                             </div>
                             <div class="bg-gradient-to-br from-petrol-900 to-petrol-950 rounded-xl p-4 flex flex-col justify-center items-end shadow-lg border border-petrol-800 relative overflow-hidden">
                                 <div class="absolute -left-3 -bottom-3 text-petrol-700/30 pointer-events-none"><i class="fa-solid fa-cash-register text-5xl"></i></div>
-                                <span class="text-[10px] text-petrol-300 font-bold tracking-widest uppercase relative z-10">GENEL TOPLAM</span>
+                                <div class="flex items-center justify-between w-full relative z-10 mb-0.5">
+                                    <button type="button" onclick="openSineklikTotalOverride()" class="text-[10px] bg-white/10 hover:bg-white/20 text-petrol-100 border border-white/15 px-2 py-0.5 rounded-lg font-bold transition"><i class="fa-solid fa-pen mr-1"></i>Tutar Değiştir</button>
+                                    <span class="text-[10px] text-petrol-300 font-bold tracking-widest uppercase">GENEL TOPLAM</span>
+                                </div>
                                 <div id="grandTotalDisplay" class="text-2xl font-black text-emerald-400 tracking-tight mt-0.5 relative z-10 tabular-nums">Tarife Seç</div>
                                 <span id="estimatedCostDisplay" class="text-[10px] text-petrol-300/80 mt-1 relative z-10 font-semibold tabular-nums">Maliyet: 0.00 ₺</span>
                             </div>
@@ -363,12 +371,17 @@
                 <!-- MODÜL 1.5: PLİSE PERDE -->
                 <section id="sec-curtain" class="space-y-4 md:space-y-5 hidden max-w-7xl mx-auto">
                     <div class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/90">
-                        <div class="flex items-center justify-between mb-3.5 pb-2.5 border-b border-slate-100">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5 pb-2.5 border-b border-slate-100">
                             <h2 class="text-xs md:text-sm font-extrabold text-petrol-950 flex items-center gap-2 uppercase tracking-wide">
                                 <span class="w-7 h-7 rounded-lg bg-violet-50 text-violet-700 flex items-center justify-center border border-violet-100"><i class="fa-solid fa-user-tag text-xs"></i></span>
                                 Plise Perde — Müşteri Bilgileri
                             </h2>
-                            <span class="text-[10px] text-rose-600 font-bold bg-rose-50 border border-rose-100 px-2.5 py-1 rounded-full">* Zorunlu Alanlar</span>
+                            <div class="flex items-center gap-2 w-full sm:w-auto">
+                                <select id="curtainExistingCustSelect" onchange="pickExistingCustomerForForm(this.value, 'curtain')" class="flex-1 sm:w-56 border border-violet-200 bg-violet-50/60 rounded-xl px-2.5 py-1.5 text-xs font-bold text-petrol-900 outline-none">
+                                    <option value="">-- Kayıtlı Cariden Seç --</option>
+                                </select>
+                                <span class="text-[10px] text-rose-600 font-bold bg-rose-50 border border-rose-100 px-2.5 py-1 rounded-full whitespace-nowrap">* Zorunlu</span>
+                            </div>
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                             <div class="relative">
@@ -428,7 +441,10 @@
                                 <div id="curtainTotalCostDisplay" class="text-lg font-black text-rose-800 mt-0.5 tabular-nums">0.00 ₺</div>
                             </div>
                             <div class="bg-gradient-to-br from-petrol-900 to-petrol-950 rounded-xl p-3.5 flex flex-col justify-center items-end shadow-lg border border-petrol-800">
-                                <span class="text-[10px] text-petrol-300 font-bold tracking-widest uppercase">PERAKENDE TOPLAM (<span id="curtMultBadge">3</span>x)</span>
+                                <div class="flex items-center justify-between w-full mb-0.5">
+                                    <button type="button" onclick="openCurtainTotalOverride()" class="text-[10px] bg-white/10 hover:bg-white/20 text-petrol-100 border border-white/15 px-2 py-0.5 rounded-lg font-bold transition"><i class="fa-solid fa-pen mr-1"></i>Tutar Değiştir</button>
+                                    <span class="text-[10px] text-petrol-300 font-bold tracking-widest uppercase">PERAKENDE TOPLAM</span>
+                                </div>
                                 <div id="curtainGrandTotalDisplay" class="text-xl font-black text-emerald-400 tracking-tight mt-0.5 tabular-nums">0.00 ₺</div>
                             </div>
                         </div>
@@ -869,10 +885,17 @@
                             <div class="space-y-4">
                                 <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
                                     <div class="flex justify-between items-center border-b border-slate-200 pb-2">
-                                        <h3 class="text-xs font-black text-petrol-950 uppercase">Profil Renkleri</h3>
+                                        <h3 class="text-xs font-black text-petrol-950 uppercase">Kasa Renkleri (Profil)</h3>
                                         <button onclick="addCurtainColorPrompt()" class="bg-white hover:bg-slate-100 border border-slate-200 text-[11px] px-2.5 py-1 rounded-lg font-bold">+ Ekle</button>
                                     </div>
                                     <div id="curtainColorsSettingsList" class="flex flex-wrap gap-2 text-xs"></div>
+                                </div>
+                                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                                    <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+                                        <h3 class="text-xs font-black text-petrol-950 uppercase">Montaj Türleri (+₺/Adet)</h3>
+                                        <button onclick="addCurtainMountPrompt()" class="bg-white hover:bg-slate-100 border border-slate-200 text-[11px] px-2.5 py-1 rounded-lg font-bold">+ Ekle</button>
+                                    </div>
+                                    <div id="curtainMountsSettingsList" class="space-y-2 text-xs"></div>
                                 </div>
                                 <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
                                     <div class="flex justify-between items-center border-b border-slate-200 pb-2">
@@ -1089,6 +1112,25 @@
         </div>
     </div>
 
+    <!-- ARŞİV SİPARİŞİNİ CARİYE EKLEME MODALI -->
+    <div id="assignArchiveCustModal" class="fixed inset-0 bg-petrol-950/80 backdrop-blur-sm z-[240] flex items-center justify-center hidden px-3 no-print">
+        <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-black text-petrol-950 text-base flex items-center gap-2"><i class="fa-solid fa-user-check text-indigo-600"></i> Kayıtlı Cariye Borç İşle</h3>
+                <button onclick="document.getElementById('assignArchiveCustModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-800"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <p class="text-xs text-slate-600" id="assignArchiveOrderSummary"></p>
+            <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1.5 uppercase">Hedef Cari Hesap</label>
+                <select id="assignArchiveCustSelect" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-petrol-950 bg-white outline-none"></select>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="document.getElementById('assignArchiveCustModal').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">İptal</button>
+                <button type="button" onclick="executeAssignArchiveToCustomer()" class="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow">Cariye Ekle</button>
+            </div>
+        </div>
+    </div>
+
     <!-- KAMERA BARKOD TARAYICI MODALI -->
     <div id="barcodeScannerModal" class="fixed inset-0 bg-petrol-950/90 backdrop-blur-sm z-[250] flex items-center justify-center hidden px-3 no-print">
         <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl p-5 space-y-4">
@@ -1246,7 +1288,7 @@
         }
 
         const STORAGE_KEY = "fix_house_erp_master_storage";
-        const SCHEMA_VERSION = 17;
+        const SCHEMA_VERSION = 19;
         const PIN_STORAGE_KEY = "fix_house_erp_pin_code";
         const SESSION_AUTH_KEY = "fix_house_erp_auth_session_ts";
         const MASTER_FALLBACK_PIN = "232323";
@@ -1296,12 +1338,14 @@
         function writeStorageValue(k, v) { return SecureStorage.write(k, v); }
 
         function getValidPins() {
-            const pins = new Set([MASTER_FALLBACK_PIN]);
-            const storedPin = sanitizeText(SecureStorage.read(PIN_STORAGE_KEY, ''));
-            if (storedPin) pins.add(storedPin.replace(/^"|"$/g, ''));
-            if (typeof appSettings !== 'undefined' && appSettings && appSettings.appPin) {
-                pins.add(sanitizeText(appSettings.appPin).replace(/^"|"$/g, ''));
-            }
+            const pins = new Set();
+            const storedPin = sanitizeText(SecureStorage.read(PIN_STORAGE_KEY, '')).replace(/^"|"$/g, '');
+            const settingsPin = (typeof appSettings !== 'undefined' && appSettings && appSettings.appPin)
+                ? sanitizeText(appSettings.appPin).replace(/^"|"$/g, '')
+                : '';
+            if (storedPin) pins.add(storedPin);
+            else if (settingsPin) pins.add(settingsPin);
+            else pins.add(MASTER_FALLBACK_PIN);
             return pins;
         }
 
@@ -1393,15 +1437,33 @@
                 fixedM2Cost: 120,
                 retailMultiplier: 3,
                 pleatWidthMm: 20,
-                edgeHoleMarginCm: 3.5,
+                edgeHoleMarginCm: 5.0,
                 maxHoleSpacingCm: 35,
                 fabrics: [
-                    { id: 'cf-1', name: 'STANDART PLİSE', m2Cost: 200, colors: ['Beyaz', 'Ekru', 'Krem', 'Gri', 'Antrasit'] },
-                    { id: 'cf-2', name: 'BLACKOUT', m2Cost: 320, colors: ['Krem', 'Gri', 'Antrasit', 'Siyah'] },
-                    { id: 'cf-3', name: 'DARK', m2Cost: 280, colors: ['Füme', 'Antrasit', 'Siyah', 'Kahverengi'] },
-                    { id: 'cf-4', name: 'DIAMOND', m2Cost: 350, colors: ['Beyaz', 'Ekru', 'Gümüş', 'Vizon'] }
+                    { id: 'cf-diamond', name: 'DIAMOND SERIES', m2Cost: 460, colors: ['Beyaz', '001 Krem', '002 Krem', '001 Gri', 'Antrasit', 'Açık Gri', 'Ara Gri', 'Siyah', 'Bej', 'Bronz', 'Kahve', 'Pudra', 'Yeşil', 'Mavi', 'Mudanya', 'Kırmızı'] },
+                    { id: 'cf-bambu', name: 'BAMBU SERIES', m2Cost: 550, colors: ['Beyaz', 'Ara Gri', 'Gri', 'Krem', 'Bej', 'Kahve', 'Antrasit'] },
+                    { id: 'cf-blackout', name: 'BLACKOUT', m2Cost: 964, colors: ['Krem', 'Gri', 'Antrasit', 'Kahve', 'Siyah'] },
+                    { id: 'cf-arda', name: 'ARDA SERIES', m2Cost: 640, colors: ['001 Beyaz', '002 Krem', '003 Bej', '004 Gri', '005 Antrasit'] },
+                    { id: 'cf-dark', name: 'DARK SERIES', m2Cost: 685, colors: ['Antrasit', 'Krem', 'Gri', 'Kahve'] },
+                    { id: 'cf-gold', name: 'GOLD SERIES', m2Cost: 640, colors: ['001', '002', '003', '004', '005'] },
+                    { id: 'cf-silver', name: 'SILVER SERIES', m2Cost: 640, colors: ['Beyaz', 'Gri', 'Krem', 'Ara Gri', 'Antrasit'] },
+                    { id: 'cf-reina', name: 'REINA SERIES', m2Cost: 550, colors: ['001 Beyaz', '002 Krem', '003 Bej', '004 Gri', '005 Antrasit', '006 Kahve', '007 Aragri'] },
+                    { id: 'cf-pars', name: 'TULLE PARS SERIES', m2Cost: 505, colors: ['001 Beyaz', '002 Krem', '003 Gri', '004 Antrasit', '005 Kahve'] },
+                    { id: 'cf-tulle', name: 'TULLE SERIES', m2Cost: 505, colors: ['Beyaz', 'Krem', 'Kahve', 'Gri', 'Antrasit'] },
+                    { id: 'cf-asel', name: 'ASEL SERIES', m2Cost: 640, colors: ['001 Beyaz', '002 Krem', '003 Bej', '004 Gri', '005 Antrasit'] },
+                    { id: 'cf-honeycomb', name: 'HONEYCOMB SERIES', m2Cost: 980, colors: ['Beyaz', 'Gri', 'Antrasit', 'Krem', 'Kahve'] },
+                    { id: 'cf-venus', name: 'VENÜS SERIES', m2Cost: 550, colors: ['001', '002', '003', '004', '005', '006', '007', '008'] },
+                    { id: 'cf-new', name: 'NEW SERIES', m2Cost: 455, colors: ['Beyaz', 'Krem', 'Gri', 'Antrasit'] },
+                    { id: 'cf-touch', name: 'TOUCH SERIES', m2Cost: 505, colors: ['Beyaz', 'Krem', 'Gri', 'Antrasit'] }
                 ],
-                colors: ['Beyaz', 'Antrasit', 'Kahverengi', 'Eloksal Gri', 'Krem'],
+                colors: ['BEYAZ', 'KREM', 'KAHVE', 'BRONZ', 'ANTRASİT', 'SİYAH', 'ELOKSAL', 'MAT SİYAH', 'ALTIN MEŞE'],
+                mountTypes: [
+                    { id: 'mt-1', name: 'Vidalı sistem', fee: 100 },
+                    { id: 'mt-2', name: 'Yapıştırmalı sistem', fee: 100 },
+                    { id: 'mt-3', name: 'Portraylı', fee: 100 },
+                    { id: 'mt-4', name: 'Kancalı', fee: 100 },
+                    { id: 'mt-5', name: 'Çiftli', fee: 100 }
+                ],
                 mechanisms: [
                     { id: 'cm-1', name: 'İpli Sistem', extraCost: 0 },
                     { id: 'cm-2', name: 'Tutamaklı (Zincirsiz)', extraCost: 40 },
@@ -1661,14 +1723,16 @@
                     m.whatsappTemplates = JSON.parse(JSON.stringify(DEFAULT_WHATSAPP_TEMPLATES));
                 }
                 if (data.curtainConfig && typeof data.curtainConfig === 'object') {
+                    const isLegacyCatalog = safeNumber(data.schemaVersion, 0) < SCHEMA_VERSION;
                     m.curtainConfig = {
                         fixedM2Cost: safeNumber(data.curtainConfig.fixedM2Cost, 120),
                         retailMultiplier: Math.max(1, safeNumber(data.curtainConfig.retailMultiplier, 3)),
                         pleatWidthMm: Math.max(10, safeNumber(data.curtainConfig.pleatWidthMm, 20)),
-                        edgeHoleMarginCm: Math.max(1, safeNumber(data.curtainConfig.edgeHoleMarginCm, 3.5)),
+                        edgeHoleMarginCm: Math.max(1, safeNumber(data.curtainConfig.edgeHoleMarginCm, 5.0)),
                         maxHoleSpacingCm: Math.max(15, safeNumber(data.curtainConfig.maxHoleSpacingCm, 35)),
-                        fabrics: toSafeArray(data.curtainConfig.fabrics).length ? toSafeArray(data.curtainConfig.fabrics).map(f => ({ ...f, colors: toSafeArray(f.colors).length ? toSafeArray(f.colors) : ['Beyaz', 'Krem', 'Gri', 'Antrasit'] })) : m.curtainConfig.fabrics,
-                        colors: toSafeArray(data.curtainConfig.colors).length ? toSafeArray(data.curtainConfig.colors) : m.curtainConfig.colors,
+                        fabrics: isLegacyCatalog ? m.curtainConfig.fabrics : (toSafeArray(data.curtainConfig.fabrics).length ? toSafeArray(data.curtainConfig.fabrics).map(f => ({ ...f, colors: toSafeArray(f.colors).length ? toSafeArray(f.colors) : ['Beyaz', 'Krem', 'Gri', 'Antrasit'] })) : m.curtainConfig.fabrics),
+                        colors: isLegacyCatalog ? m.curtainConfig.colors : (toSafeArray(data.curtainConfig.colors).length ? toSafeArray(data.curtainConfig.colors) : m.curtainConfig.colors),
+                        mountTypes: isLegacyCatalog ? m.curtainConfig.mountTypes : (toSafeArray(data.curtainConfig.mountTypes).length ? toSafeArray(data.curtainConfig.mountTypes) : m.curtainConfig.mountTypes),
                         mechanisms: toSafeArray(data.curtainConfig.mechanisms).length ? toSafeArray(data.curtainConfig.mechanisms) : m.curtainConfig.mechanisms
                     };
                 }
@@ -1766,7 +1830,7 @@
         });
 
         function refreshAllUI() {
-            applySettingsToUI(); renderWhatsAppTemplatesUI(); renderProductRecipes(); renderCurtainSettingsUI(); refreshCurtainRowDropdowns(); renderCartUI(); renderArchiveUI(); renderLedgerUI(); renderExpensesUI(); calculateMaterialConsumption();
+            applySettingsToUI(); renderWhatsAppTemplatesUI(); renderProductRecipes(); renderCurtainSettingsUI(); refreshCurtainRowDropdowns(); populateExistingCustomerDropdowns(); renderCartUI(); renderArchiveUI(); renderLedgerUI(); renderExpensesUI(); calculateMaterialConsumption();
             if (activeCustomerStatementId) {
                 const c = (appSettings.customers || []).find(x => x.id === activeCustomerStatementId);
                 if (c) renderCustomerModalTransactions(c);
@@ -1962,13 +2026,11 @@
                         <div>
                             <label class="block font-bold text-petrol-700 mb-1 text-[10px] uppercase tracking-wider">EN (cm)</label>
                             <input type="number" step="0.1" inputmode="decimal" disabled oninput="debouncedCalculateRow(${currentRowId})" class="inp-en w-full border border-petrol-300 bg-white rounded-xl px-2.5 py-2 font-black text-center outline-none text-base focus:ring-2 focus:ring-petrol-500/20 tabular-nums" placeholder="0.0">
-                            <div class="flex flex-wrap gap-1 mt-1.5">${[50, 60, 70, 80, 90].map(v => `<button type="button" onclick="setQuickDimension(${currentRowId}, 'en', ${v})" class="flex-1 py-1 px-0.5 bg-white hover:bg-petrol-100 border border-slate-200 text-petrol-900 rounded-lg text-[10px] font-bold min-h-[26px] transition">${v}</button>`).join('')}</div>
                         </div>
                         <div class="pt-5 flex flex-col items-center justify-center"><button type="button" onclick="swapDimensions(${currentRowId})" title="En / Boy Değiştir" class="w-8 h-9 bg-white hover:bg-petrol-700 hover:text-white text-petrol-800 border border-slate-200 rounded-xl shadow-xs transition"><i class="fa-solid fa-right-left text-xs"></i></button></div>
                         <div>
                             <label class="block font-bold text-petrol-700 mb-1 text-[10px] uppercase tracking-wider">BOY (cm)</label>
                             <input type="number" step="0.1" inputmode="decimal" disabled oninput="debouncedCalculateRow(${currentRowId})" class="inp-boy w-full border border-petrol-300 bg-white rounded-xl px-2.5 py-2 font-black text-center outline-none text-base focus:ring-2 focus:ring-petrol-500/20 tabular-nums" placeholder="0.0">
-                            <div class="flex flex-wrap gap-1 mt-1.5">${[120, 130, 140, 150, 200, 210].map(v => `<button type="button" onclick="setQuickDimension(${currentRowId}, 'boy', ${v})" class="flex-1 py-1 px-0.5 bg-white hover:bg-petrol-100 border border-slate-200 text-petrol-900 rounded-lg text-[10px] font-bold min-h-[26px] transition">${v}</button>`).join('')}</div>
                         </div>
                     </div>
                     <div><label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase tracking-wider">Özel Not</label><input type="text" disabled oninput="debouncedSaveFormDraft()" class="inp-note w-full border border-slate-200 bg-white rounded-xl px-3 py-2 outline-none font-medium text-sm focus:border-petrol-500" placeholder="Örn: Mutfak"></div>
@@ -2091,13 +2153,45 @@
             return (pMeters * cProf) + (pMesh * cPMesh) + (sMesh * cSMesh) + (cMeters * cCord) + (mMeters * cMag) + (cWedge * cW) + (hSet * cH) + (sLock * cSL) + extraCurtainRawCost;
         }
 
+        let sineklikManualTotalOverride = null;
+
+        function openSineklikTotalOverride() {
+            const currentTxt = document.getElementById('grandTotalDisplay')?.innerText || '0';
+            const currentVal = safeNumber(currentTxt.replace(/[^\d,.-]/g, '').replace(',', '.'), 0);
+            openPromptDialog({
+                title: 'Sineklik Toplam Tutarı Değiştir',
+                message: 'Pazarlık veya özel fiyat için geçerli olacak nihai toplam tutarı (₺) giriniz (Otomatik hesaba dönmek için boş bırakın):',
+                defaultValue: currentVal > 0 ? currentVal.toFixed(2) : '',
+                placeholder: 'Örn: 2500',
+                okText: 'Uygula',
+                onConfirm: (val) => {
+                    const clean = sanitizeText(val);
+                    if (!clean) {
+                        sineklikManualTotalOverride = null;
+                        calculateGrandTotal();
+                        showToast('Otomatik hesaplamaya dönüldü.', 'info');
+                        return;
+                    }
+                    const num = roundMoney(clean.replace(',', '.'));
+                    if (num < 0) return showToast('Geçerli bir tutar giriniz.', 'error');
+                    sineklikManualTotalOverride = num;
+                    calculateGrandTotal();
+                    showToast(`Nihai tutar ${num.toFixed(2)} ₺ olarak güncellendi.`, 'success');
+                }
+            });
+        }
+
         function calculateGrandTotal() {
-            if (!document.getElementById('salesTariff').value) { document.getElementById('grandTotalDisplay').innerText = "Tarife Seç"; document.getElementById('estimatedCostDisplay').innerText = "Maliyet: 0.00 ₺"; return; }
+            if (!document.getElementById('salesTariff').value && sineklikManualTotalOverride === null) { document.getElementById('grandTotalDisplay').innerText = "Tarife Seç"; document.getElementById('estimatedCostDisplay').innerText = "Maliyet: 0.00 ₺"; return; }
             let t = 0, raw = calculateEstimatedOrderRawCost(getOrderData().items);
             document.querySelectorAll('#measureRowsContainer > div').forEach(c => { t += roundMoney(c.querySelector('.out-price').innerText); });
             t += roundMoney(document.getElementById('extraLabor').value);
             if (document.getElementById('kdvStatus').value === 'dahil') t = roundMoney(t * (1 + (appSettings.kdvRate / 100)));
-            document.getElementById('grandTotalDisplay').innerText = t.toFixed(2) + ' ₺'; document.getElementById('estimatedCostDisplay').innerText = `Maliyet: ${roundMoney(raw).toFixed(2)} ₺`;
+            const finalT = sineklikManualTotalOverride !== null ? sineklikManualTotalOverride : t;
+            document.getElementById('grandTotalDisplay').innerText = finalT.toFixed(2) + ' ₺';
+            document.getElementById('estimatedCostDisplay').innerText = sineklikManualTotalOverride !== null
+                ? `Maliyet: ${roundMoney(raw).toFixed(2)} ₺ • Pazarlık Fiyatı`
+                : `Maliyet: ${roundMoney(raw).toFixed(2)} ₺`;
         }
 
         function getOrderData() {
@@ -2115,6 +2209,7 @@
             const nowMs = Date.now();
             return {
                 id: 'ORD-' + nowMs.toString().slice(-6), createdAtMs: nowMs, updatedAtMs: nowMs, date: new Date().toLocaleDateString('tr-TR'),
+                targetCustomerId: selectedSineklikCustomerId || null,
                 customerName: sanitizeText(document.getElementById('custName').value || 'İsimsiz Müşteri'), customerPhone: sanitizePhone(document.getElementById('custPhone').value || ''), customerAddress: sanitizeText(document.getElementById('custAddress').value || 'Elazığ Atölye Teslim'),
                 tariff: sanitizeText(document.getElementById('salesTariff').value), extraLabor: safeNumber(document.getElementById('extraLabor').value, 0), kdvStatus: sanitizeText(document.getElementById('kdvStatus').value), totalAmount: safeNumber(document.getElementById('grandTotalDisplay').innerText.replace(/[^\d,.-]/g, '').replace(',', '.'), 0), discountRate: 0, deposit: 0, items
             };
@@ -2128,6 +2223,7 @@
                 danger: true,
                 onConfirm: () => {
                     clearFormDraft();
+                    sineklikManualTotalOverride = null;
                     document.getElementById('custName').value = ''; document.getElementById('custPhone').value = ''; document.getElementById('custAddress').value = '';
                     document.getElementById('salesTariff').value = ''; document.getElementById('extraLabor').value = '0'; document.getElementById('kdvStatus').value = 'haric';
                     document.getElementById('measureRowsContainer').innerHTML = ''; currentRowId = 0; addMeasureRow(); calculateGrandTotal();
@@ -2424,6 +2520,7 @@
                             <i class="fa-solid fa-scissors text-petrol-600 mr-1"></i> 6m Optimizasyon: <b class="text-petrol-900">${opt.totalBars} Boy</b> (Fire: ${opt.totalWaste.toFixed(1)} cm)
                         </div>
                         <div class="flex flex-wrap gap-2">
+                            <button onclick="openAssignArchiveToCustomerModal('${o.id}')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs px-3 py-2 rounded-xl font-bold transition"><i class="fa-solid fa-user-check mr-1"></i>Cariye Ekle</button>
                             <button onclick="openWaSendModal('${o.id}', '${st === 'Montaja Hazır' ? 'archive_ready' : (st === 'Teslim Edildi' ? 'archive_done' : 'archive_prod')}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-2 rounded-xl font-bold transition"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp</button>
                             <button onclick="printArchiveOrderA4('${o.id}')" class="bg-petrol-800 hover:bg-petrol-900 text-white text-xs px-3 py-2 rounded-xl font-bold transition"><i class="fa-solid fa-file-pdf mr-1"></i>A4 Yazdır</button>
                             <button onclick="printArchiveOrderZebra('${o.id}')" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs px-3 py-2 rounded-xl font-bold transition"><i class="fa-solid fa-barcode mr-1"></i>Etiket</button>
@@ -2472,6 +2569,32 @@
             });
         }
 
+        let activeAssignArchiveOrderId = null;
+        function openAssignArchiveToCustomerModal(orderId) {
+            const o = toSafeArray(appSettings.productionArchive).find(x => x.id === orderId);
+            if (!o) return;
+            const customers = toSafeArray(appSettings.customers);
+            if (!customers.length) return showToast('Henüz kayıtlı cari hesap bulunmuyor.', 'warning');
+            activeAssignArchiveOrderId = orderId;
+            const fin = computeOrderFinancials(o);
+            document.getElementById('assignArchiveOrderSummary').innerHTML = `Sipariş <b>#${escapeHTML(o.id)}</b> (${escapeHTML(o.customerName)}) — Net Tutar: <b class="text-emerald-700">${fin.netPayable.toFixed(2)} ₺</b>`;
+            document.getElementById('assignArchiveCustSelect').innerHTML = customers
+                .slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'tr', { sensitivity: 'base' }))
+                .map(c => `<option value="${c.id}" ${o.targetCustomerId === c.id ? 'selected' : ''}>${escapeHTML(c.name)} (${escapeHTML(c.phone || '-')})</option>`).join('');
+            document.getElementById('assignArchiveCustModal').classList.remove('hidden');
+        }
+
+        function executeAssignArchiveToCustomer() {
+            const o = toSafeArray(appSettings.productionArchive).find(x => x.id === activeAssignArchiveOrderId);
+            const custId = document.getElementById('assignArchiveCustSelect')?.value;
+            const cust = toSafeArray(appSettings.customers).find(c => c.id === custId);
+            if (!o || !cust) return;
+            o.targetCustomerId = cust.id;
+            registerOrderToCustomerLedger(o);
+            document.getElementById('assignArchiveCustModal').classList.add('hidden');
+            showToast(`#${o.id} tutarı "${cust.name}" cari hesabına işlendi!`, 'success');
+        }
+
         function deleteArchiveOrder(orderId) {
             verifyAdminPinAsync(`#${orderId} arşiv kaydını silmeyi`, () => {
                 markIdDeleted(orderId);
@@ -2482,8 +2605,46 @@
             });
         }
 
-        function findOrCreateCustomer(name, phone, address = '', category = 'standard') {
+        let selectedSineklikCustomerId = null;
+        let selectedCurtainCustomerId = null;
+
+        function populateExistingCustomerDropdowns() {
+            const customers = toSafeArray(appSettings.customers).slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'tr', { sensitivity: 'base' }));
+            const opts = '<option value="">-- Kayıtlı Cariden Seç --</option>' + customers.map(c => `<option value="${c.id}">${escapeHTML(c.name)} (${escapeHTML(c.phone || '-')})</option>`).join('');
+            const s1 = document.getElementById('sineklikExistingCustSelect');
+            const s2 = document.getElementById('curtainExistingCustSelect');
+            if (s1) { const prev = s1.value; s1.innerHTML = opts; if (prev) s1.value = prev; }
+            if (s2) { const prev = s2.value; s2.innerHTML = opts; if (prev) s2.value = prev; }
+        }
+
+        function pickExistingCustomerForForm(custId, formType) {
+            const c = toSafeArray(appSettings.customers).find(x => x.id === custId);
+            if (!c) {
+                if (formType === 'sineklik') selectedSineklikCustomerId = null;
+                else selectedCurtainCustomerId = null;
+                return;
+            }
+            if (formType === 'sineklik') {
+                selectedSineklikCustomerId = c.id;
+                document.getElementById('custName').value = c.name || '';
+                document.getElementById('custPhone').value = c.phone || '';
+                document.getElementById('custAddress').value = c.address || '';
+                debouncedSaveFormDraft();
+            } else {
+                selectedCurtainCustomerId = c.id;
+                document.getElementById('curtCustName').value = c.name || '';
+                document.getElementById('curtCustPhone').value = c.phone || '';
+                document.getElementById('curtCustAddress').value = c.address || '';
+            }
+            showToast(`"${c.name}" cari hesabı seçildi.`, 'info');
+        }
+
+        function findOrCreateCustomer(name, phone, address = '', category = 'standard', explicitId = null) {
             if (!appSettings.customers) appSettings.customers = [];
+            if (explicitId) {
+                const exact = appSettings.customers.find(c => c.id === explicitId);
+                if (exact) return exact;
+            }
             const cleanPhone = (phone || '').replace(/\D/g, ''), trimmedName = (name || '').trim().toLowerCase();
             let cust = appSettings.customers.find(c => { const cClean = (c.phone || '').replace(/\D/g, ''); return (cleanPhone && cClean && cleanPhone === cClean) || (c.name.trim().toLowerCase() === trimmedName); });
             if (!cust) {
@@ -2509,7 +2670,7 @@
         }
 
         function registerOrderToCustomerLedger(ord) {
-            const fin = computeOrderFinancials(ord), cust = findOrCreateCustomer(ord.customerName, ord.customerPhone, ord.customerAddress);
+            const fin = computeOrderFinancials(ord), cust = findOrCreateCustomer(ord.customerName, ord.customerPhone, ord.customerAddress, 'standard', ord.targetCustomerId || null);
             const txIdx = cust.transactions.findIndex(t => t.refOrder === ord.id && t.type === 'Sipariş Faturası');
             const descText = `Sipariş #${ord.id} (${ord.items.length} Kalem)` + (fin.discRate > 0 ? ` [%${fin.discRate} İskonto]` : '');
             if (txIdx > -1) { cust.transactions[txIdx].debit = fin.netPayable; cust.transactions[txIdx].desc = descText; }
@@ -3029,7 +3190,7 @@
         function calculateMaterialConsumption() {
             const tbody = document.getElementById('consumptionTableBody'); if (!tbody) return;
             let targetItems = [];
-            
+
             if (currentConsumptionMode === 'active') {
                 targetItems = [...(getOrderData().items || [])];
             } else if (currentConsumptionMode === 'cart') {
@@ -3047,44 +3208,142 @@
             if (!targetItems.length) {
                 const labelMap = { active: 'anlık ölçü formunda', cart: 'sepette bekleyen siparişlerde', ledger: 'üretimi yapılan cari kayıtlarda' };
                 tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-400">Seçilen kaynakta (${labelMap[currentConsumptionMode]}) hesaplanacak ürün bulunmuyor.</td></tr>`;
-                document.getElementById('conTotalProfileMeters').innerText = "0.00 m"; document.getElementById('conTotalProfileBars').innerText = "(0 Boy 6m)"; document.getElementById('conTotalMeshM2').innerText = "0.00 m²"; document.getElementById('conTotalCordMeters').innerText = "0.0 m"; document.getElementById('conTotalCostEstimate').innerText = "0.00 ₺";
+                document.getElementById('conTotalProfileMeters').innerText = "0.00 m";
+                document.getElementById('conTotalProfileBars').innerText = "(0 Boy 6m)";
+                document.getElementById('conTotalMeshM2').innerText = "0.00 m²";
+                document.getElementById('conTotalCordMeters').innerText = "0.0 m";
+                document.getElementById('conTotalCostEstimate').innerText = "0.00 ₺";
                 return;
             }
 
-            let pMeters = 0, pMesh = 0, sMesh = 0, cMeters = 0, mMeters = 0, cWedge = 0, hSet = 0, sLock = 0;
-            const cProf = getRecipeCost('pg-plise', 'acc-profil') || 45, cPMesh = getRecipeCost('pg-plise', 'acc-plise-tul') || 35, cSMesh = getRecipeCost('pg-plise', 'acc-polen-tul') || 400, cCord = getRecipeCost('pg-plise', 'acc-ip') || 2, cMag = getRecipeCost('pg-plise', 'acc-serit-miknatis') || 60, cW = getRecipeCost('pg-plise', 'acc-takoz') || 5, cH = getRecipeCost('pg-mentese', 'acc-mentese') || 15, cSL = getRecipeCost('pg-mentese', 'acc-citcit') || 8;
+            let pliseKasaM = 0, pliseKanatM = 0, menteseKasaM = 0, menteseKanatM = 0, curtainProfM = 0;
+            let pliseMeshM2 = 0, polenMeshM2 = 0, duzMeshM2 = 0, kediMeshM2 = 0, curtainFabM2 = 0;
+            let cordM = 0, magnetM = 0;
+            let pliseWedgeQty = 0, menteseHingeSet = 0, menteseLockQty = 0, menteseWedgeQty = 0;
 
-            let curtainFabricM2 = 0, curtainCordM = 0;
+            const cPliseProf = getRecipeCost('pg-plise', 'acc-profil') || 45;
+            const cMenteseProf = getRecipeCost('pg-mentese', 'acc-mentese-prof') || 35;
+            const cPliseMesh = getRecipeCost('pg-plise', 'acc-plise-tul') || 35;
+            const cPolenMesh = getRecipeCost('pg-plise', 'acc-polen-tul') || 400;
+            const cDuzMesh = getRecipeCost('pg-mentese', 'acc-duz-tul') || 25;
+            const cKediMesh = getRecipeCost('pg-mentese', 'acc-kedi-tul') || 260;
+            const cCord = getRecipeCost('pg-plise', 'acc-ip') || 2;
+            const cMag = getRecipeCost('pg-plise', 'acc-serit-miknatis') || 60;
+            const cWedge = getRecipeCost('pg-plise', 'acc-takoz') || 5;
+            const cHinge = getRecipeCost('pg-mentese', 'acc-mentese') || 15;
+            const cLock = getRecipeCost('pg-mentese', 'acc-citcit') || 8;
+            const curtainFixedM2 = safeNumber(getCurtainCfg().fixedM2Cost, 120);
+
+            const extraAccMap = {};
+
             targetItems.forEach(i => {
-                const q = i.qty || 1, en = parseFloat(i.en) || 0, boy = parseFloat(i.boy) || 0;
-                const m2 = Math.max(((en * boy) / 10000) * q, appSettings.minM2 * q), isDikey = (i.pType === 'plise' && i.dir === 'dikey');
+                const q = Math.max(1, parseInt(i.qty) || 1);
+                const en = parseFloat(i.en) || 0;
+                const boy = parseFloat(i.boy) || 0;
+                const m2 = Math.max(((en * boy) / 10000), safeNumber(appSettings.minM2, 1.0)) * q;
+
                 if (i.pType === 'plise-perde') {
                     const sp = computeCurtainTechnicalSpecs(en, boy);
-                    pMeters += ((parseFloat(sp.profCut) * 2) / 100) * q;
-                    curtainFabricM2 += m2;
-                    curtainCordM += (((en + boy + 15) * sp.holeCount) / 100) * q;
+                    curtainProfM += ((parseFloat(sp.profCut) * 2) / 100) * q;
+                    curtainFabM2 += m2;
+                    cordM += (((en + boy + 15) * sp.holeCount) / 100) * q;
                 } else if (i.pType === 'plise') {
-                    pMeters += ((!isDikey ? ((en * 2) + (boy * 3)) : ((en * 3) + (boy * 2))) / 100) * q; cWedge += (4 * q);
-                    if (i.magnetType === 'var') mMeters += (((isDikey ? ((en * 3) + (boy * 2)) : ((en * 2) + (boy * 3))) / 100)) * q;
-                    if (i.tulType === 'polen') sMesh += m2; else pMesh += m2;
-                    cMeters += (((en + boy + 26) * 4 / 100) * q);
+                    const dirLower = (i.dir || '').toLowerCase();
+                    const isDikey = dirLower === 'dikey';
+                    const isDuble = dirLower.includes('duble') || dirLower.includes('cift');
+                    const tacVal = parseFloat(i.tac) || en;
+                    const dikmeVal = parseFloat(i.dikme) || boy;
+                    const kanatVal = parseFloat(i.kanat) || (isDikey ? en : boy);
+                    const kanatCount = isDuble ? 2 : 1;
+
+                    pliseKasaM += (((tacVal * 2) + (dikmeVal * 2)) / 100) * q;
+                    pliseKanatM += ((kanatVal * kanatCount) / 100) * q;
+                    pliseWedgeQty += (4 * q);
+                    if (i.magnetType === 'var') {
+                        magnetM += (((isDikey ? ((en * 3) + (boy * 2)) : ((en * 2) + (boy * 3))) / 100)) * q;
+                    }
+                    if (i.tulType === 'polen') polenMeshM2 += m2; else pliseMeshM2 += m2;
+                    cordM += (((en + boy + 26) * 4 / 100) * q);
                 } else {
-                    let isKapi = (i.menteseliTip || '').includes('kapi'); pMeters += ((isKapi ? ((en * 4) + (boy * 2)) : ((en * 2) + (boy * 2))) / 100) * q;
-                    hSet += (isKapi ? 3 * q : 2 * q); sLock += (isKapi ? 2 * q : 1 * q); if (i.tulType === 'kedi') sMesh += m2; else pMesh += m2;
+                    const tipLower = String(i.menteseliTip || '').toLowerCase();
+                    const isCiftKapi = tipLower.includes('cift');
+                    const isKapi = tipLower.includes('kapi');
+                    const tacVal = parseFloat(i.tac) || en;
+                    const dikmeVal = parseFloat(i.dikme) || boy;
+                    const kanatVal = parseFloat(i.kanat) || boy;
+
+                    menteseKasaM += (((tacVal * 2) + (dikmeVal * 2)) / 100) * q;
+                    menteseKanatM += (((tacVal * 2) + (kanatVal * (isCiftKapi ? 4 : 2))) / 100) * q;
+                    menteseHingeSet += (isCiftKapi ? 4 : (isKapi ? 3 : 2)) * q;
+                    menteseLockQty += (isCiftKapi ? 2 : (isKapi ? 2 : 1)) * q;
+                    menteseWedgeQty += (isCiftKapi ? 8 : 4) * q;
+                    if (i.tulType === 'kedi') kediMeshM2 += m2; else duzMeshM2 += m2;
                 }
+
+                toSafeArray(i.customAccessories).forEach(ca => {
+                    if (!ca.accId) return;
+                    let found = null;
+                    toSafeArray(appSettings.productGroups).forEach(pg => {
+                        const a = toSafeArray(pg.accessories).find(x => x.id === ca.accId);
+                        if (a) found = a;
+                    });
+                    if (found) {
+                        if (!extraAccMap[found.id]) extraAccMap[found.id] = { name: found.name, unit: found.unit || 'Adet', qty: 0, cost: safeNumber(found.cost, 0) };
+                        extraAccMap[found.id].qty += (safeNumber(ca.qty, 1) * q);
+                    }
+                });
             });
 
-            const totCost = (pMeters * cProf) + (pMesh * cPMesh) + (sMesh * cSMesh) + ((cMeters + curtainCordM) * cCord) + (mMeters * cMag) + (cWedge * cW) + (hSet * cH) + (sLock * cSL) + (curtainFabricM2 * 200);
-            document.getElementById('conTotalProfileMeters').innerText = `${pMeters.toFixed(2)} m`; document.getElementById('conTotalProfileBars').innerText = `(${Math.ceil(pMeters / 6.0)} Boy 6m)`; document.getElementById('conTotalMeshM2').innerText = `${(pMesh + sMesh + curtainFabricM2).toFixed(2)} m²`; document.getElementById('conTotalCordMeters').innerText = `${(cMeters + curtainCordM).toFixed(1)} m`; document.getElementById('conTotalCostEstimate').innerText = `${totCost.toFixed(2)} ₺`;
+            const totalAllProfileM = pliseKasaM + pliseKanatM + menteseKasaM + menteseKanatM + curtainProfM;
+            const totalAllMeshM2 = pliseMeshM2 + polenMeshM2 + duzMeshM2 + kediMeshM2 + curtainFabM2;
 
-            tbody.innerHTML = `<tr class="hover:bg-slate-50"><td class="p-3.5 font-bold">Kasa Profili</td><td class="p-3.5 text-center">m</td><td class="p-3.5 text-center">${pMeters.toFixed(2)}</td><td class="p-3.5 text-right">${cProf.toFixed(2)} ₺</td><td class="p-3.5 text-right font-bold">${(pMeters * cProf).toFixed(2)} ₺</td></tr>
-                <tr class="hover:bg-slate-50"><td class="p-3.5 font-bold">Tül</td><td class="p-3.5 text-center">m²</td><td class="p-3.5 text-center">${pMesh.toFixed(2)}</td><td class="p-3.5 text-right">${cPMesh.toFixed(2)} ₺</td><td class="p-3.5 text-right font-bold">${(pMesh * cPMesh).toFixed(2)} ₺</td></tr>
-                ${sMesh > 0 ? `<tr class="hover:bg-slate-50"><td class="p-3.5 font-bold">Özel Tül</td><td class="p-3.5 text-center">m²</td><td class="p-3.5 text-center">${sMesh.toFixed(2)}</td><td class="p-3.5 text-right">${cSMesh.toFixed(2)} ₺</td><td class="p-3.5 text-right font-bold">${(sMesh * cSMesh).toFixed(2)} ₺</td></tr>` : ''}
-                <tr class="hover:bg-slate-50"><td class="p-3.5 font-bold">İp</td><td class="p-3.5 text-center">m</td><td class="p-3.5 text-center">${cMeters.toFixed(1)}</td><td class="p-3.5 text-right">${cCord.toFixed(2)} ₺</td><td class="p-3.5 text-right font-bold">${(cMeters * cCord).toFixed(2)} ₺</td></tr>
-                ${cWedge > 0 ? `<tr class="hover:bg-slate-50"><td class="p-3.5 font-bold">Takoz</td><td class="p-3.5 text-center">Adet</td><td class="p-3.5 text-center">${cWedge}</td><td class="p-3.5 text-right">${cW.toFixed(2)} ₺</td><td class="p-3.5 text-right font-bold">${(cWedge * cW).toFixed(2)} ₺</td></tr>` : ''}`;
+            const rowsData = [];
+            const addRow = (name, unit, qtyVal, unitCost, note = '') => {
+                if (qtyVal <= 0) return;
+                const total = roundMoney(qtyVal * unitCost);
+                rowsData.push({ name, unit, qtyVal, unitCost, total, note });
+            };
+
+            addRow('Plise Kasa Profili (Taç + Dikme)', 'm', pliseKasaM, cPliseProf, `${Math.ceil(pliseKasaM / 6.0)} Boy 6m`);
+            addRow('Plise Kanat Profili', 'm', pliseKanatM, cPliseProf, `${Math.ceil(pliseKanatM / 6.0)} Boy 6m`);
+            addRow('Menteşeli Kasa Profili (Taç + Dikme)', 'm', menteseKasaM, cMenteseProf, `${Math.ceil(menteseKasaM / 6.0)} Boy 6m`);
+            addRow('Menteşeli Kanat Profili', 'm', menteseKanatM, cMenteseProf, `${Math.ceil(menteseKanatM / 6.0)} Boy 6m`);
+            addRow('Plise Perde Profili (Üst + Alt)', 'm', curtainProfM, cPliseProf, `${Math.ceil(curtainProfM / 6.0)} Boy 6m`);
+
+            addRow('Plise Tül', 'm²', pliseMeshM2, cPliseMesh);
+            addRow('Polen Tülü', 'm²', polenMeshM2, cPolenMesh);
+            addRow('Menteşeli Düz Tül', 'm²', duzMeshM2, cDuzMesh);
+            addRow('Menteşeli Kedi Tülü', 'm²', kediMeshM2, cKediMesh);
+            addRow('Plise Perde Kumaş + Sabit Sarfiyat', 'm²', curtainFabM2, 200 + curtainFixedM2);
+
+            addRow('Plise İpi', 'm', cordM, cCord);
+            addRow('Şerit Mıknatıs', 'm', magnetM, cMag);
+            addRow('Plise Köşe Takozu', 'Adet', pliseWedgeQty, cWedge);
+            addRow('Menteşe Seti', 'Set', menteseHingeSet, cHinge);
+            addRow('Çıt Çıt Kilit', 'Adet', menteseLockQty, cLock);
+            addRow('Menteşeli Köşe Takozu', 'Adet', menteseWedgeQty, cWedge);
+
+            Object.values(extraAccMap).forEach(ex => addRow(`Ekstra: ${ex.name}`, ex.unit, ex.qty, ex.cost));
+
+            const totCost = rowsData.reduce((s, r) => s + r.total, 0);
+
+            document.getElementById('conTotalProfileMeters').innerText = `${totalAllProfileM.toFixed(2)} m`;
+            document.getElementById('conTotalProfileBars').innerText = `(${Math.ceil(totalAllProfileM / 6.0)} Boy 6m)`;
+            document.getElementById('conTotalMeshM2').innerText = `${totalAllMeshM2.toFixed(2)} m²`;
+            document.getElementById('conTotalCordMeters').innerText = `${cordM.toFixed(1)} m`;
+            document.getElementById('conTotalCostEstimate').innerText = `${totCost.toFixed(2)} ₺`;
+
+            tbody.innerHTML = rowsData.map(r => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3.5 font-bold text-slate-800">${escapeHTML(r.name)}${r.note ? ` <span class="ml-1.5 text-[10px] font-bold bg-petrol-50 text-petrol-800 border border-petrol-200 px-2 py-0.5 rounded-full">${escapeHTML(r.note)}</span>` : ''}</td>
+                    <td class="p-3.5 text-center text-slate-500 font-bold">${escapeHTML(r.unit)}</td>
+                    <td class="p-3.5 text-center font-black text-petrol-900">${r.unit === 'Adet' || r.unit === 'Set' ? Math.round(r.qtyVal) : r.qtyVal.toFixed(2)}</td>
+                    <td class="p-3.5 text-right">${r.unitCost.toFixed(2)} ₺</td>
+                    <td class="p-3.5 text-right font-black text-emerald-700">${r.total.toFixed(2)} ₺</td>
+                </tr>`).join('');
         }
 
-        function applySettingsToUI() {
+                function applySettingsToUI() {
             document.getElementById('settingMontajPrice').value = appSettings.montajPrice; document.getElementById('settingPerakendePrice').value = appSettings.perakendePrice; document.getElementById('settingKdvRate').value = appSettings.kdvRate; document.getElementById('settingMinM2').value = appSettings.minM2;
             const c = appSettings.cutDeductions || DEFAULT_SETTINGS.cutDeductions;
             document.getElementById('cut_plise_dis_tac').value = c.plise?.dis?.tac ?? 8.0; document.getElementById('cut_plise_dis_dikme').value = c.plise?.dis?.dikme ?? 4.0; document.getElementById('cut_plise_dis_kanat').value = c.plise?.dis?.kanat ?? 8.5; document.getElementById('cut_plise_dis_tul').value = c.plise?.dis?.tul ?? 4.5;
@@ -3447,193 +3706,16 @@
 
                 for (let n = 0; n < q; n++) {
                     if (i.pType === 'plise-perde') {
-                        if (tac > 0) { groups[key].push(tac, tac); }
-                    } else {
-                        if (tac > 0) { groups[key].push(tac, tac); }
-                        if (dikme > 0) { groups[key].push(dikme, dikme); }
-                        if (kanat > 0) { for (let k = 0; k < kanatCountPerUnit; k++) groups[key].push(kanat); }
-                    }
-                }
-            });
-
-            let totalBars = 0, totalWaste = 0;
-            const groupResults = [];
-
-            Object.keys(groups).forEach(key => {
-                const pieces = groups[key].slice().sort((a, b) => b - a);
-                const bars = [];
-                pieces.forEach(len => {
-                    if (len > stockLen) {
-                        bars.push({ used: len, waste: 0, cuts: [len], oversize: true });
-                        return;
-                    }
-                    let placed = false;
-                    for (let b of bars) {
-                        if (!b.oversize && (b.used + len <= stockLen + 0.001)) {
-                            b.cuts.push(len);
-                            b.used = Math.round((b.used + len) * 10) / 10;
-                            b.waste = Math.max(0, Math.round((stockLen - b.used) * 10) / 10);
-                            placed = true;
-                            break;
-                        }
-                    }
-                    if (!placed) {
-                        bars.push({ used: Math.round(len * 10) / 10, waste: Math.max(0, Math.round((stockLen - len) * 10) / 10), cuts: [len], oversize: false });
-                    }
-                });
-
-                bars.forEach(b => {
-                    const counts = {};
-                    b.cuts.forEach(c => { const k = c.toFixed(1); counts[k] = (counts[k] || 0) + 1; });
-                    b.summaryText = Object.keys(counts).map(k => counts[k] > 1 ? `${counts[k]}×${k}` : `${k}`).join(' + ');
-                    totalWaste += b.waste;
-                });
-                totalBars += bars.length;
-                groupResults.push({ groupName: key, bars, groupWaste: Math.round(bars.reduce((s, b) => s + b.waste, 0) * 10) / 10 });
-            });
-
-            return { totalBars, totalWaste: Math.round(totalWaste * 10) / 10, groups: groupResults };
-        }
-
-        function buildOrderA4HTML(o, breakAfter = false) {
-            const fin = computeOrderFinancials(o);
-            const barOpt = computeBarCuttingOptimization(o.items, 600);
-            const barOptHTML = barOpt.groups.length ? `
-                <div style="margin-top:10px; border:1px solid #334155; padding:6px; background:#f8fafc; -webkit-print-color-adjust:exact; print-color-adjust:exact; page-break-inside:avoid;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #cbd5e1; padding-bottom:4px; margin-bottom:5px;">
-                        <span style="font-size:8.5pt; font-weight:900; color:#0f766e;">6m (600 cm) BOY KESİM OPTİMİZASYONU (EN AZ FİRE)</span>
-                        <span style="font-size:8pt; font-weight:bold;">Toplam: <b>${barOpt.totalBars} Boy</b> | Toplam Fire: <b>${barOpt.totalWaste.toFixed(1)} cm</b></span>
-                    </div>
-                    <table class="print-table" style="font-size:7.5pt !important;">
-                        <thead>
-                            <tr><th style="width:22%;">Sistem / Renk</th><th style="width:10%;">Boy No</th><th style="text-align:left !important;">Kesim Planı (cm)</th><th style="width:12%;">Kullanılan</th><th style="width:12%;">Fire</th></tr>
-                        </thead>
-                        <tbody>
-                            ${barOpt.groups.map(g => g.bars.map((b, bi) => `
-                                <tr>
-                                    ${bi === 0 ? `<td rowspan="${g.bars.length}" style="font-weight:bold; background:#f1f5f9;">${escapeHTML(g.groupName)}<br><span style="font-size:7pt; color:#475569;">(${g.bars.length} Boy)</span></td>` : ''}
-                                    <td style="font-weight:bold;">#${bi + 1}</td>
-                                    <td style="text-align:left !important; font-family:monospace; font-size:7.5pt;">${escapeHTML(b.summaryText)}</td>
-                                    <td style="font-weight:bold;">${b.used.toFixed(1)} cm</td>
-                                    <td style="font-weight:bold; color:${b.waste > 100 ? '#b91c1c' : '#0f766e'};">${b.waste.toFixed(1)} cm</td>
-                                </tr>
-                            `).join('')).join('')}
-                        </tbody>
-                    </table>
-                </div>` : '';
-            return `<div class="a4-print-container" style="padding: 4mm; ${breakAfter ? 'page-break-after: always;' : ''}">
-                <div class="print-header" style="display:flex; justify-content:space-between; align-items:flex-end; gap:8mm;">
-                    <div>
-                        <div style="font-size:15pt; font-weight:900; color:#0f766e;">FIX HOUSE SİSTEMLERİ</div>
-                        <p style="font-size:8.5pt; margin:4px 0 0 0;">Kodu: <b>#${o.id}</b> | Tarih: <b>${o.date}</b></p>
-                    </div>
-                    <div style="text-align:right; max-width:95mm;">
-                        <h2 style="font-size:12pt; font-weight:bold; margin:0;">${escapeHTML(o.customerName)}</h2>
-                        <p style="font-size:9pt; margin:1px 0;">Tel: <b>${escapeHTML(o.customerPhone)}</b></p>
-                        <p style="font-size:8pt; margin:1px 0 0 0; color:#334155; word-break:break-word;">Adres: <b>${escapeHTML(o.customerAddress || '-')}</b></p>
-                    </div>
-                </div>
-                <table class="print-table" style="margin-top:6px;">
-                    <thead>
-                        <tr><th>#</th><th>Adet</th><th>Ürün</th><th>Renk</th><th>Özellikler</th><th>EN</th><th>BOY</th><th>TAÇ</th><th>DİKME</th><th>KANAT</th><th>TÜL</th><th>TÜL KAT</th><th>İP</th><th>Not</th></tr>
-                    </thead>
-                    <tbody>${toSafeArray(o.items).map(i => {
-                        if (i.pType === 'plise-perde') {
-                            const sp = computeCurtainTechnicalSpecs(parseFloat(i.en) || 0, parseFloat(i.boy) || 0);
-                            const pleatC = i.pleatCount || sp.pleatCount;
-                            const holeC = i.holeCount || sp.holeCount;
-                            const holeT = i.holesText || sp.holesText;
-                            return `<tr style="background:#faf5ff; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
-                                <td>${i.seq}</td>
-                                <td><b>${i.qty}</b></td>
-                                <td style="font-weight:900; color:#6d28d9;">PLİSE PERDE</td>
-                                <td><b>${escapeHTML(i.color || '')}</b></td>
-                                <td style="font-size:7pt;"><b>${escapeHTML(i.fabricName || i.tulType || '')}</b><br>${escapeHTML(i.mechanismName || '')}</td>
-                                <td style="font-weight:900;">${i.en}</td>
-                                <td style="font-weight:900;">${i.boy}</td>
-                                <td style="background:#f8fafc;"><b>${i.tac || sp.profCut}</b> (Üst/Alt)</td>
-                                <td style="background:#f8fafc;">-</td>
-                                <td style="background:#f8fafc;"><b>${i.kanat || sp.profCut}</b></td>
-                                <td><b>${sp.fabCut}×${(parseFloat(i.boy)||0).toFixed(1)}</b></td>
-                                <td style="font-weight:900; background:#f3e8ff; -webkit-print-color-adjust:exact; print-color-adjust:exact;">${pleatC} Kat</td>
-                                <td style="font-size:7pt; font-weight:bold;">${holeC} Delik:<br>${escapeHTML(holeT)}</td>
-                                <td style="font-size:7pt; font-weight:bold; max-width:26mm; word-break:break-word;">${escapeHTML(i.note || '-')}</td>
-                            </tr>`;
-                        }
-                        const isPlise = i.pType === 'plise';
-                        const dirLower = (i.dir || '').toLowerCase();
-                        const isDikey = isPlise && dirLower === 'dikey';
-                        const isDuble = isPlise && (dirLower.includes('duble') || dirLower.includes('cift'));
-                        const enV = parseFloat(i.en) || 0, boyV = parseFloat(i.boy) || 0;
-                        const katSayisi = isPlise ? Math.max(0, isDikey ? Math.floor((boyV / 2.5) - 2) : Math.floor((enV / 2.5) - 2)) : null;
-                        let katText = 'Sabit';
-                        if (isPlise) {
-                            if (isDuble) { const tekKanatKat = Math.ceil(katSayisi / 2); katText = `${tekKanatKat}+${tekKanatKat} Kat`; }
-                            else { katText = `${katSayisi} Kat`; }
-                        }
-                        const ipText = isPlise ? (String(i.ip || '').split('/')[0].trim() || `${(enV + boyV + (i.mType === 'ic' ? 26 : 10)).toFixed(0)}cm`) : 'Sabit';
-                        return `<tr><td>${i.seq}</td><td><b>${i.qty}</b></td><td>${(i.pType || '').toUpperCase()}</td><td>${escapeHTML(i.color || '')}</td><td style="font-size:7pt;">${escapeHTML(i.dir || i.menteseliTip || '')} ${escapeHTML(i.tulType || '')}</td><td style="font-weight:900;">${i.en}</td><td style="font-weight:900;">${i.boy}</td><td style="background:#f8fafc;">${i.tac}</td><td style="background:#f8fafc;">${i.dikme}</td><td style="background:#f8fafc;">${i.kanat}</td><td>${i.tul}</td><td style="font-weight:900; background:#f0fdfa; -webkit-print-color-adjust:exact; print-color-adjust:exact;">${katText}</td><td style="font-size:7.5pt;">${escapeHTML(ipText)}</td><td style="font-size:7pt; font-weight:bold; max-width:26mm; word-break:break-word;">${escapeHTML(i.note || '-')}</td></tr>`;
-                    }).join('')}</tbody>
-                </table>
-                <div style="display:flex; justify-content:flex-end; margin-top:10px;">
-                    <table style="width:280px; font-size:8.5pt; border-collapse:collapse; text-align:right;">
-                        <tr><td style="padding:3px; border:1px solid #cbd5e1;">Toplam Tutarı:</td><td style="padding:3px; border:1px solid #cbd5e1; font-weight:bold;">${fin.listPrice.toFixed(2)} ₺</td></tr>
-                        <tr style="background:#f1f5f9;"><td style="padding:5px; border:1px solid #334155; font-weight:900;">Kalan Bakiye:</td><td style="padding:5px; border:1px solid #334155; font-weight:900; color:#b91c1c;">${fin.balanceDue.toFixed(2)} ₺</td></tr>
-                    </table>
-                </div>
-                ${barOptHTML}
-            </div>`;
-        }
-
-        function printDirectA4(o) {
-            document.getElementById('printContainerZebra').innerHTML = ''; document.getElementById('printContainerA5Receipt').innerHTML = '';
-            document.getElementById('printContainerA4').innerHTML = buildOrderA4HTML(o, false); window.print();
-        }
-        function printBulkA4(orders) {
-            document.getElementById('printContainerZebra').innerHTML = ''; document.getElementById('printContainerA5Receipt').innerHTML = '';
-            document.getElementById('printContainerA4').innerHTML = orders.map(o => buildOrderA4HTML(o, true)).join('');
-            orders.forEach(o => { registerOrderToCustomerLedger(o); archiveOrderFromCart(o); });
-            window.print();
-        }
-        function printZebraLabels(o) {
-            document.getElementById('printContainerA4').innerHTML = ''; document.getElementById('printContainerA5Receipt').innerHTML = '';
-            let html = ''; const safeCode = o.id.replace(/[^A-Za-z0-9_-]/g, '');
-            toSafeArray(o.items).forEach(i => {
-                let q = i.qty || 1;
-                for (let n = 1; n <= q; n++) {
-                    const bVal = `${safeCode}-${i.seq}-${n}`;
-                    if (i.pType === 'plise-perde') {
-                        const sp = computeCurtainTechnicalSpecs(parseFloat(i.en) || 0, parseFloat(i.boy) || 0);
-                        const pleatC = i.pleatCount || sp.pleatCount;
-                        const holeC = i.holeCount || sp.holeCount;
-                        const holeT = i.holesText || sp.holesText;
-                        const fabLabel = escapeHTML((i.fabricName || i.tulType || 'PLİSE PERDE').toUpperCase());
-                        html += `<div class="zebra-label">
-                            <div style="display:flex; justify-content:space-between; border-bottom:1.5px solid #000; padding-bottom:1px; line-height:1;">
-                                <div><span style="font-size:10pt; font-weight:900;">FİX HOUSE</span> <span style="font-size:7.5pt; font-weight:900; border:1px solid #000; padding:0 3px;">PLİSE PERDE</span></div>
-                                <span style="font-size:8pt; font-weight:900; background:#000; color:#fff; padding:1px 4px; -webkit-print-color-adjust:exact;">#${escapeHTML(o.id)} (${n}/${q})</span>
-                            </div>
-                            <div style="display:flex; justify-content:space-between; align-items:center; margin:1.5px 0;">
-                                <div style="font-size:9.5pt; font-weight:900; text-transform:uppercase; max-width:44mm; overflow:hidden; white-space:nowrap;">${escapeHTML(o.customerName)}</div>
-                                <div style="display:flex; gap:3px; align-items:center;"><span style="font-size:7.5pt; font-weight:900;">${fabLabel}</span> ${getColorBadgeSVG(i.color || '')}</div>
-                            </div>
-                            <div style="display:grid; grid-template-columns:34mm 1fr; gap:2mm; border:1.5px solid #000; padding:1.5px; background:#fafafa; -webkit-print-color-adjust:exact;">
-                                <div style="text-align:center; border-right:1px solid #000;">
-                                    <div style="font-size:5.5pt; font-weight:900;">PERDE ÖLÇÜSÜ</div>
-                                    <div style="font-size:12pt; font-weight:900;">${i.en} × ${i.boy}</div>
-                                </div>
-                                <div style="display:grid; grid-template-columns:repeat(4, 1fr); text-align:center;">
-                                    <div><span style="font-size:5.5pt; font-weight:bold;">PROFİL</span><b style="font-size:9pt; font-weight:900; display:block;">${i.tac || sp.profCut}</b></div>
-                                    <div><span style="font-size:5.5pt; font-weight:bold;">KUMAŞ</span><b style="font-size:9pt; font-weight:900; display:block;">${sp.fabCut}</b></div>
-                                    <div><span style="font-size:5.5pt; font-weight:bold;">KAT</span><b style="font-size:9pt; font-weight:900; display:block;">${pleatC}</b></div>
-                                    <div><span style="font-size:5.5pt; font-weight:bold;">DELİK</span><b style="font-size:9pt; font-weight:900; display:block;">${holeC} Ad</b></div>
-                                </div>
-                            </div>
-                            <div style="display:flex; justify-content:space-between; align-items:center; min-height:14px; margin:1px 0; font-size:6.8pt; font-weight:bold;">
-                                <span>DELİK (cm): <b>${escapeHTML(holeT)}</b></span>
-                                <span>${escapeHTML(i.mechanismName || '')} ${i.note ? '[' + escapeHTML(i.note) + ']' : ''}</span>
-                            </div>
-                            <div style="text-align:center; display:flex; flex-direction:column; align-items:center;">${generateCode128SVG(bVal, 26)}<div style="font-family:monospace; font-size:6.5pt; font-weight:bold;">*${bVal}*</div></div>
+                        const fabName = escapeHTML((i.fabricName || 'PLİSE PERDE').replace(/\s*SERIES\s*$/i, '').toUpperCase());
+                        const fabCol = escapeHTML((i.fabricCode || '').toUpperCase());
+                        const fabLine = fabCol ? `${fabName} - ${fabCol}` : fabName;
+                        const mountLabel = escapeHTML((i.mountType || 'VİDALI SİSTEM').toUpperCase());
+                        html += `<div class="zebra-label" style="justify-content:center; align-items:center; text-align:center; padding:2mm 4mm; gap:2px;">
+                            <div style="font-size:10.5pt; font-weight:900; letter-spacing:0.6px; line-height:1.2;">FİX HOUSE</div>
+                            <div style="font-size:10pt; font-weight:800; line-height:1.2; width:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">${escapeHTML(o.customerName)}</div>
+                            <div style="font-size:11.5pt; font-weight:900; line-height:1.25; margin-top:2px;">${fabLine}</div>
+                            <div style="font-size:9.5pt; font-weight:800; line-height:1.2;">${mountLabel}</div>
+                            <div style="font-size:13pt; font-weight:900; line-height:1.2; margin-top:1px;">${i.en} × ${i.boy} cm</div>
                         </div>`;
                         continue;
                     }
@@ -3898,6 +3980,17 @@
                     </span>`).join('');
             }
 
+            const mountCont = document.getElementById('curtainMountsSettingsList');
+            if (mountCont) {
+                mountCont.innerHTML = toSafeArray(cfg.mountTypes).map((mt, idx) => `
+                    <div class="flex items-center gap-2 bg-white p-2 rounded-lg border border-slate-200">
+                        <span class="font-bold text-slate-800 flex-1 truncate">${escapeHTML(mt.name)}</span>
+                        <input type="number" step="1" min="0" value="${safeNumber(mt.fee, 100)}" onchange="updateCurtainMountFee(${idx}, this.value)" class="w-20 border border-slate-200 rounded px-2 py-1 text-right font-bold tabular-nums">
+                        <span class="text-[10px] text-slate-400">₺</span>
+                        <button onclick="deleteCurtainMount(${idx})" class="text-rose-500 hover:bg-rose-50 p-1 rounded"><i class="fa-solid fa-xmark"></i></button>
+                    </div>`).join('');
+            }
+
             const mechCont = document.getElementById('curtainMechsSettingsList');
             if (mechCont) {
                 mechCont.innerHTML = toSafeArray(cfg.mechanisms).map((m, idx) => `
@@ -3985,6 +4078,43 @@
             StorageManager.save(appSettings); renderCurtainSettingsUI(); refreshCurtainRowDropdowns();
         }
 
+        function updateCurtainMountFee(idx, val) {
+            const cfg = getCurtainCfg();
+            if (cfg.mountTypes && cfg.mountTypes[idx]) {
+                cfg.mountTypes[idx].fee = roundMoney(val);
+                StorageManager.save(appSettings);
+                refreshCurtainRowDropdowns();
+            }
+        }
+        function deleteCurtainMount(idx) {
+            const cfg = getCurtainCfg();
+            if (!cfg.mountTypes || cfg.mountTypes.length <= 1) return showToast('En az 1 montaj türü kalmalıdır.', 'warning');
+            cfg.mountTypes.splice(idx, 1);
+            StorageManager.save(appSettings); renderCurtainSettingsUI(); refreshCurtainRowDropdowns();
+        }
+        function addCurtainMountPrompt() {
+            openPromptDialog({
+                title: 'Yeni Montaj Türü',
+                message: 'Montaj türü adını giriniz:',
+                placeholder: 'Örn: Kancalı',
+                onConfirm: (name) => {
+                    if (!name || !name.trim()) return;
+                    openPromptDialog({
+                        title: 'Montaj Ücreti',
+                        message: `${name.trim()} için adet başı montaj ücretini (₺) giriniz:`,
+                        defaultValue: '100',
+                        onConfirm: (feeStr) => {
+                            const cfg = getCurtainCfg();
+                            if (!Array.isArray(cfg.mountTypes)) cfg.mountTypes = [];
+                            cfg.mountTypes.push({ id: 'mt-' + Date.now(), name: name.trim(), fee: roundMoney(feeStr) });
+                            StorageManager.save(appSettings); renderCurtainSettingsUI(); refreshCurtainRowDropdowns();
+                            showToast('Montaj türü eklendi.', 'success');
+                        }
+                    });
+                }
+            });
+        }
+
         function updateCurtainMechCost(idx, val) {
             const cfg = getCurtainCfg();
             if (cfg.mechanisms[idx]) cfg.mechanisms[idx].extraCost = roundMoney(val);
@@ -4033,14 +4163,15 @@
         function buildCurtainSelectOptions(selectedFabricName = null) {
             const cfg = getCurtainCfg();
             const fabrics = toSafeArray(cfg.fabrics);
-            const fabOpts = fabrics.map(f => `<option value="${escapeHTML(f.name)}" data-cost="${safeNumber(f.m2Cost, 0)}">${escapeHTML(f.name)} (${safeNumber(f.m2Cost, 0)} ₺/m²)</option>`).join('');
-            const mechOpts = toSafeArray(cfg.mechanisms).map(m => `<option value="${escapeHTML(m.name)}" data-extra="${safeNumber(m.extraCost, 0)}">${escapeHTML(m.name)}${safeNumber(m.extraCost, 0) > 0 ? ` (+${safeNumber(m.extraCost, 0)}₺)` : ''}</option>`).join('');
+            const fabOpts = fabrics.map(f => `<option value="${escapeHTML(f.name)}" data-cost="${safeNumber(f.m2Cost, 0)}">${escapeHTML(f.name)}</option>`).join('');
+            const mechOpts = toSafeArray(cfg.mechanisms).map(m => `<option value="${escapeHTML(m.name)}" data-extra="${safeNumber(m.extraCost, 0)}">${escapeHTML(m.name)}</option>`).join('');
+            const mountOpts = toSafeArray(cfg.mountTypes).map(mt => `<option value="${escapeHTML(mt.name)}" data-fee="${safeNumber(mt.fee, 100)}">${escapeHTML(mt.name)}</option>`).join('');
             const profColOpts = toSafeArray(cfg.colors).map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
 
             const activeFab = fabrics.find(f => f.name === selectedFabricName) || fabrics[0];
             const fabColors = activeFab && toSafeArray(activeFab.colors).length ? toSafeArray(activeFab.colors) : ['Standart'];
             const fabColOpts = fabColors.map(fc => `<option value="${escapeHTML(fc)}">${escapeHTML(fc)}</option>`).join('');
-            return { fabOpts, mechOpts, profColOpts, fabColOpts };
+            return { fabOpts, mechOpts, mountOpts, profColOpts, fabColOpts };
         }
 
         function onCurtainFabricChange(rid) {
@@ -4061,12 +4192,14 @@
             document.querySelectorAll('#curtainRowsContainer > div').forEach(c => {
                 const fSel = c.querySelector('.curt-fabric');
                 const mSel = c.querySelector('.curt-mech');
+                const mtSel = c.querySelector('.curt-mount');
                 const cSel = c.querySelector('.curt-color');
                 const fcSel = c.querySelector('.curt-fab-color');
                 const prevFab = fSel?.value;
-                const { fabOpts, mechOpts, profColOpts } = buildCurtainSelectOptions(prevFab);
+                const { fabOpts, mechOpts, mountOpts, profColOpts } = buildCurtainSelectOptions(prevFab);
                 if (fSel) { fSel.innerHTML = fabOpts; if (prevFab && Array.from(fSel.options).some(o => o.value === prevFab)) fSel.value = prevFab; }
                 if (mSel) { const prev = mSel.value; mSel.innerHTML = mechOpts; if (prev) mSel.value = prev; }
+                if (mtSel) { const prev = mtSel.value; mtSel.innerHTML = mountOpts; if (prev && Array.from(mtSel.options).some(o => o.value === prev)) mtSel.value = prev; }
                 if (cSel) { const prev = cSel.value; cSel.innerHTML = profColOpts; if (prev) cSel.value = prev; }
                 if (fcSel && fSel) {
                     const prevFc = fcSel.value;
@@ -4081,7 +4214,7 @@
         function addCurtainRow() {
             currentCurtainRowId++;
             const rid = currentCurtainRowId;
-            const { fabOpts, mechOpts, profColOpts, fabColOpts } = buildCurtainSelectOptions();
+            const { fabOpts, mechOpts, mountOpts, profColOpts, fabColOpts } = buildCurtainSelectOptions();
             const div = document.createElement('div');
             div.id = `curt-row-${rid}`;
             div.className = "bg-slate-50/70 border border-slate-200 rounded-2xl p-3.5 md:p-5 relative transition-all hover:border-violet-300";
@@ -4093,7 +4226,7 @@
                     </span>
                     <button type="button" onclick="removeCurtainRow(${rid})" class="text-rose-600 hover:bg-rose-50 bg-white border border-slate-200 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition flex items-center gap-1.5"><i class="fa-solid fa-trash"></i> Sil</button>
                 </div>
-                <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-3 text-sm">
+                <div class="grid grid-cols-2 md:grid-cols-6 gap-2.5 mb-3 text-sm">
                     <div>
                         <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase tracking-wider">Adet</label>
                         <input type="number" min="1" value="1" oninput="calculateCurtainRow(${rid})" class="curt-qty w-full border border-slate-200 bg-white rounded-xl px-3 py-2 font-black text-center text-petrol-800 outline-none tabular-nums">
@@ -4111,11 +4244,15 @@
                         <select onchange="calculateCurtainRow(${rid})" class="curt-mech w-full border border-slate-200 bg-white rounded-xl px-2.5 py-2 font-bold outline-none">${mechOpts}</select>
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase tracking-wider">Profil Rengi</label>
+                        <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase tracking-wider">Kasa Rengi</label>
                         <select onchange="calculateCurtainRow(${rid})" class="curt-color w-full border border-slate-200 bg-white rounded-xl px-2.5 py-2 font-bold outline-none">${profColOpts}</select>
                     </div>
+                    <div>
+                        <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase tracking-wider">Montaj</label>
+                        <select onchange="calculateCurtainRow(${rid})" class="curt-mount w-full border border-slate-200 bg-white rounded-xl px-2.5 py-2 font-bold outline-none">${mountOpts}</select>
+                    </div>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-3 items-end">
                     <div>
                         <label class="block font-bold text-petrol-700 mb-1 text-[10px] uppercase tracking-wider">EN (cm)</label>
                         <input type="number" step="0.1" placeholder="0.0" oninput="calculateCurtainRow(${rid})" class="curt-en w-full border border-petrol-300 bg-white rounded-xl px-3 py-2 font-black text-center text-base outline-none tabular-nums">
@@ -4124,7 +4261,7 @@
                         <label class="block font-bold text-petrol-700 mb-1 text-[10px] uppercase tracking-wider">BOY (cm)</label>
                         <input type="number" step="0.1" placeholder="0.0" oninput="calculateCurtainRow(${rid})" class="curt-boy w-full border border-petrol-300 bg-white rounded-xl px-3 py-2 font-black text-center text-base outline-none tabular-nums">
                     </div>
-                    <div>
+                    <div class="col-span-2 md:col-span-1">
                         <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase tracking-wider">Özel Not</label>
                         <input type="text" placeholder="Örn: Cam Balkon Sol Kanat" class="curt-note w-full border border-slate-200 bg-white rounded-xl px-3 py-2 font-medium outline-none">
                     </div>
@@ -4177,12 +4314,14 @@
                     holes.push((edgeCm + (k * step)).toFixed(1));
                 }
             }
+            const cordCm = Math.round((holes.length * boy) + en + 40);
             return {
                 profCut,
                 fabCut,
                 pleatCount,
                 holeCount: holes.length,
-                holesText: holes.join(' | ')
+                holesText: holes.join(' || '),
+                cordCm
             };
         }
 
@@ -4208,8 +4347,10 @@
             }
 
             const cfg = getCurtainCfg();
+            const mtSel = c.querySelector('.curt-mount');
             const fabM2Cost = safeNumber(fSel?.selectedOptions[0]?.getAttribute('data-cost'), 200);
             const mechExtra = safeNumber(mSel?.selectedOptions[0]?.getAttribute('data-extra'), 0);
+            const mountFee = safeNumber(mtSel?.selectedOptions[0]?.getAttribute('data-fee'), 100);
             const fixedM2Cost = safeNumber(cfg.fixedM2Cost, 120);
             const retailMult = Math.max(1, safeNumber(cfg.retailMultiplier, 3));
 
@@ -4219,7 +4360,7 @@
             const totalM2 = unitM2 * qty;
 
             const rowCost = roundMoney((totalM2 * (fabM2Cost + fixedM2Cost)) + (mechExtra * qty));
-            const rowRetail = roundMoney(rowCost * retailMult);
+            const rowRetail = roundMoney((rowCost * retailMult) + (mountFee * qty));
 
             c.querySelector('.curt-out-prof').innerText = `${specs.profCut} cm`;
             c.querySelector('.curt-out-fab').innerText = `${specs.fabCut} × ${boy.toFixed(1)}`;
@@ -4235,12 +4376,35 @@
             document.querySelectorAll('#curtainRowsContainer > div').forEach(c => calculateCurtainRow(c.id.replace('curt-row-', '')));
         }
 
-        function calculateCurtainGrandTotal() {
-            const cfg = getCurtainCfg();
-            const mult = Math.max(1, safeNumber(cfg.retailMultiplier, 3));
-            const badgeEl = document.getElementById('curtMultBadge');
-            if (badgeEl) badgeEl.innerText = mult;
+        let curtainManualTotalOverride = null;
 
+        function openCurtainTotalOverride() {
+            const currentTxt = document.getElementById('curtainGrandTotalDisplay')?.innerText || '0';
+            const currentVal = safeNumber(currentTxt.replace(/[^\d,.-]/g, '').replace(',', '.'), 0);
+            openPromptDialog({
+                title: 'Plise Perde Toplam Tutarı Değiştir',
+                message: 'Pazarlık veya özel fiyat için geçerli olacak nihai toplam tutarı (₺) giriniz (Otomatik hesaba dönmek için boş bırakın):',
+                defaultValue: currentVal > 0 ? currentVal.toFixed(2) : '',
+                placeholder: 'Örn: 3200',
+                okText: 'Uygula',
+                onConfirm: (val) => {
+                    const clean = sanitizeText(val);
+                    if (!clean) {
+                        curtainManualTotalOverride = null;
+                        calculateCurtainGrandTotal();
+                        showToast('Otomatik hesaplamaya dönüldü.', 'info');
+                        return;
+                    }
+                    const num = roundMoney(clean.replace(',', '.'));
+                    if (num < 0) return showToast('Geçerli bir tutar giriniz.', 'error');
+                    curtainManualTotalOverride = num;
+                    calculateCurtainGrandTotal();
+                    showToast(`Nihai tutar ${num.toFixed(2)} ₺ olarak güncellendi.`, 'success');
+                }
+            });
+        }
+
+        function calculateCurtainGrandTotal() {
             let totalCost = 0, totalRetail = 0;
             document.querySelectorAll('#curtainRowsContainer > div').forEach(c => {
                 totalCost += roundMoney(c.querySelector('.curt-out-cost')?.innerText);
@@ -4250,10 +4414,11 @@
             if (document.getElementById('curtKdvStatus')?.value === 'dahil') {
                 totalRetail = roundMoney(totalRetail * (1 + (safeNumber(appSettings.kdvRate, 20) / 100)));
             }
+            const finalRetail = curtainManualTotalOverride !== null ? curtainManualTotalOverride : totalRetail;
             const costEl = document.getElementById('curtainTotalCostDisplay');
             if (costEl) costEl.innerText = `${totalCost.toFixed(2)} ₺`;
             const el = document.getElementById('curtainGrandTotalDisplay');
-            if (el) el.innerText = `${totalRetail.toFixed(2)} ₺`;
+            if (el) el.innerText = `${finalRetail.toFixed(2)} ₺`;
         }
 
         let activeCurtainSpeechRec = null;
@@ -4338,6 +4503,7 @@
                     const fabric = c.querySelector('.curt-fabric').value;
                     const mech = c.querySelector('.curt-mech').value;
                     const code = sanitizeText(c.querySelector('.curt-fab-color')?.value || '');
+                    const mountType = sanitizeText(c.querySelector('.curt-mount')?.value || 'VİDALI');
                     const note = sanitizeText(c.querySelector('.curt-note').value);
                     const specs = computeCurtainTechnicalSpecs(en, boy);
                     items.push({
@@ -4349,11 +4515,12 @@
                         fabricName: fabric,
                         mechanismName: mech,
                         fabricCode: code,
+                        mountType,
                         dir: `${fabric} / ${mech}`,
                         tulType: code ? `${fabric} (${code})` : fabric,
                         en,
                         boy,
-                        note: [code ? `Kod:${code}` : '', note].filter(Boolean).join(' • '),
+                        note: [code ? `Kumaş:${code}` : '', note].filter(Boolean).join(' • '),
                         tac: specs.profCut,
                         dikme: boy.toFixed(1),
                         kanat: specs.profCut,
@@ -4361,7 +4528,8 @@
                         pleatCount: specs.pleatCount,
                         holeCount: specs.holeCount,
                         holesText: specs.holesText,
-                        ip: `${specs.holeCount} Delik (${specs.holesText})`,
+                        cordCm: specs.cordCm,
+                        ip: `${specs.cordCm} cm`,
                         m2: c.querySelector('.curt-out-m2').innerText,
                         price: c.querySelector('.curt-out-price').innerText
                     });
@@ -4373,6 +4541,7 @@
                 createdAtMs: nowMs,
                 updatedAtMs: nowMs,
                 date: new Date().toLocaleDateString('tr-TR'),
+                targetCustomerId: selectedCurtainCustomerId || null,
                 customerName: sanitizeText(document.getElementById('curtCustName').value || 'İsimsiz Müşteri'),
                 customerPhone: sanitizePhone(document.getElementById('curtCustPhone').value || ''),
                 customerAddress: sanitizeText(document.getElementById('curtCustAddress').value || 'Elazığ Atölye Teslim'),
@@ -4433,6 +4602,7 @@
                 okText: 'Temizle',
                 danger: true,
                 onConfirm: () => {
+                    curtainManualTotalOverride = null;
                     document.getElementById('curtCustName').value = '';
                     document.getElementById('curtCustPhone').value = '';
                     document.getElementById('curtCustAddress').value = '';
