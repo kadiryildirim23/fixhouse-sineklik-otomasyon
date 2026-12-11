@@ -3,6 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+        <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#042f2e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
     <title>Fix House - İleri Ölçü, Tüketim Analizi, Finans & Cari Yönetim Sistemi</title>
     
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -133,6 +138,7 @@
             .mobile-nav-btn i { font-size: 17px; }
             #mainScrollArea { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
         }
+            .hidden { display: none !important; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col text-slate-800 overflow-hidden bg-slate-100">
@@ -141,32 +147,176 @@
     <div id="toastContainer" class="fixed top-4 right-4 z-[99999] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none no-print"></div>
 
     <!-- GÜVENLİK VE PIN GİRİŞ EKRANI -->
-    <div id="authLockScreen" class="fixed inset-0 auth-bg z-[9999] flex items-center justify-center p-4 no-print">
-        <div class="bg-white/95 backdrop-blur-md rounded-3xl w-full max-w-sm shadow-2xl p-7 text-center space-y-6 border border-petrol-400/30">
-            <div class="relative mx-auto w-16 h-16">
+    <div id="authLockScreen" class="fixed inset-0 auth-bg z-[9999] flex items-center justify-center p-4 overflow-y-auto no-print">
+        <div class="bg-white/95 backdrop-blur-md rounded-3xl w-full max-w-md shadow-2xl p-6 md:p-7 text-center space-y-5 border border-petrol-400/30 my-auto">
+            <div class="relative mx-auto w-14 h-14">
                 <div class="absolute inset-0 bg-petrol-400 rounded-2xl blur-md opacity-30"></div>
-                <div class="relative w-16 h-16 bg-gradient-to-br from-petrol-700 to-petrol-950 text-white rounded-2xl flex items-center justify-center shadow-lg border border-petrol-500/40">
+                <div class="relative w-14 h-14 bg-gradient-to-br from-petrol-700 to-petrol-950 text-white rounded-2xl flex items-center justify-center shadow-lg border border-petrol-500/40">
                     <i class="fa-solid fa-shield-halved text-2xl text-petrol-200"></i>
                 </div>
             </div>
             <div>
-                <span class="inline-block text-[10px] font-extrabold tracking-widest uppercase text-petrol-700 bg-petrol-50 border border-petrol-200 px-2.5 py-0.5 rounded-full mb-2">Atölye & Finans</span>
+                <span class="inline-block text-[10px] font-extrabold tracking-widest uppercase text-petrol-700 bg-petrol-50 border border-petrol-200 px-2.5 py-0.5 rounded-full mb-1.5">Atölye & Alt Bayi Portalı</span>
                 <h2 class="font-black text-petrol-950 text-2xl tracking-tight">FİX HOUSE ERP</h2>
-                <p class="text-xs text-slate-500 font-medium mt-1">Devam etmek için yetkili PIN kodunu giriniz</p>
+                <p class="text-xs text-slate-500 font-medium mt-1">Alt bayiler şifresiz fiyat alıp sipariş oluşturabilir</p>
             </div>
-            <form onsubmit="handlePinLoginSubmit(event)" class="space-y-4">
+
+            <!-- ALT BAYİ ŞİFRESİZ HIZLI FİYAT & SİPARİŞ BUTONLARI -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left">
+                <button type="button" onclick="openDealerPortal('sineklik')" class="group bg-gradient-to-br from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white p-3.5 rounded-2xl shadow-md shadow-emerald-900/15 transition flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0 group-hover:scale-105 transition"><i class="fa-solid fa-ruler-combined text-lg"></i></span>
+                    <span>
+                        <span class="block font-black text-xs leading-tight">Sineklik Fiyatı Al</span>
+                        <span class="block text-[10px] text-emerald-100 font-semibold mt-0.5">Montajlı Satış &amp; Sipariş</span>
+                    </span>
+                </button>
+                <button type="button" onclick="openDealerPortal('curtain')" class="group bg-gradient-to-br from-violet-600 to-indigo-700 hover:from-violet-500 hover:to-indigo-600 text-white p-3.5 rounded-2xl shadow-md shadow-violet-900/15 transition flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0 group-hover:scale-105 transition"><i class="fa-solid fa-bars-staggered text-lg"></i></span>
+                    <span>
+                        <span class="block font-black text-xs leading-tight">Plise Perde Fiyatı Al</span>
+                        <span class="block text-[10px] text-violet-100 font-semibold mt-0.5">Perakende Fiyat &amp; Sipariş</span>
+                    </span>
+                </button>
+            </div>
+
+            <div class="relative flex items-center py-0.5">
+                <div class="flex-grow border-t border-slate-200"></div>
+                <span class="shrink mx-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Yetkili ERP Girişi</span>
+                <div class="flex-grow border-t border-slate-200"></div>
+            </div>
+
+            <form onsubmit="handlePinLoginSubmit(event)" class="space-y-3.5">
                 <div>
                     <input type="password" id="loginPinInput" inputmode="numeric" placeholder="••••••" autocomplete="off"
-                           class="w-full px-4 py-3.5 bg-slate-50 border-2 border-slate-200 rounded-xl text-center font-black tracking-[0.35em] text-lg text-petrol-950 focus:bg-white focus:border-petrol-600 focus:ring-4 focus:ring-petrol-500/15 outline-none transition">
+                           class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-200 rounded-xl text-center font-black tracking-[0.35em] text-lg text-petrol-950 focus:bg-white focus:border-petrol-600 focus:ring-4 focus:ring-petrol-500/15 outline-none transition">
                 </div>
                 <div id="loginErrorMsg" class="hidden text-xs font-bold text-red-600 bg-red-50 p-2.5 rounded-xl border border-red-200 flex items-center justify-center gap-1.5">
                     <i class="fa-solid fa-circle-exclamation"></i> Hatalı PIN kodu! Lütfen tekrar deneyin.
                 </div>
-                <button type="submit" class="w-full bg-gradient-to-r from-petrol-800 to-petrol-950 hover:from-petrol-700 hover:to-petrol-900 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-petrol-950/25 transition flex items-center justify-center gap-2 text-sm">
+                <button type="submit" class="w-full bg-gradient-to-r from-petrol-800 to-petrol-950 hover:from-petrol-700 hover:to-petrol-900 text-white font-bold py-3 rounded-xl shadow-lg shadow-petrol-950/25 transition flex items-center justify-center gap-2 text-sm">
                     <i class="fa-solid fa-unlock-keyhole text-petrol-300"></i> Sisteme Giriş Yap
                 </button>
             </form>
+        </div>
+    </div>
 
+    <!-- ALT BAYİ ŞİFRESİZ FİYAT & SİPARİŞ PORTALI -->
+    <div id="dealerPortalOverlay" class="hidden fixed inset-0 z-[10000] bg-slate-100 overflow-y-auto no-print">
+        <div class="sticky top-0 z-20 bg-petrol-950 text-white border-b border-petrol-800 shadow-md">
+            <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-petrol-800 border border-petrol-700 flex items-center justify-center text-emerald-400">
+                        <i class="fa-solid fa-calculator"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-black text-sm md:text-base tracking-tight leading-none">FİX HOUSE — Alt Bayi Fiyat &amp; Sipariş</h1>
+                        <p class="text-[11px] text-petrol-300 font-medium mt-1">Canlı sistem fiyatları üzerinden anlık teklif ve sipariş</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="dealerCloudStatusBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-petrol-900 border border-petrol-700 text-emerald-300 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Canlı Fiyat
+                    </span>
+                    <button type="button" onclick="closeDealerPortal()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrow-left"></i> Girişe Dön
+                    </button>
+                </div>
+            </div>
+            <div class="max-w-5xl mx-auto px-4 pb-2.5 flex gap-2">
+                <button type="button" id="dealerTabBtnSineklik" onclick="switchDealerPortalTab('sineklik')" class="px-4 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-2 bg-emerald-600 text-white shadow-sm">
+                    <i class="fa-solid fa-ruler-combined"></i> Sineklik Hesapla
+                </button>
+                <button type="button" id="dealerTabBtnCurtain" onclick="switchDealerPortalTab('curtain')" class="px-4 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-2 bg-petrol-900 text-petrol-200 hover:bg-petrol-800">
+                    <i class="fa-solid fa-bars-staggered"></i> Plise Perde Hesapla
+                </button>
+            </div>
+        </div>
+
+        <div class="max-w-5xl mx-auto p-4 md:p-6 space-y-5 pb-16">
+            <!-- BAYİ / MÜŞTERİ BİLGİLERİ -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 md:p-5 space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                    <h2 class="text-xs md:text-sm font-black text-petrol-950 uppercase tracking-wide flex items-center gap-2">
+                        <i class="fa-solid fa-building-user text-petrol-600"></i> Bayi / Müşteri Bilgileri
+                    </h2>
+                    <span class="text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200">* Zorunlu</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+                    <input type="text" id="dealerCustomerName" placeholder="Bayi / Müşteri Adı Soyadı *" class="w-full border border-slate-200 bg-slate-50 focus:bg-white rounded-xl px-3.5 py-2.5 font-bold outline-none focus:border-petrol-500">
+                    <input type="tel" id="dealerCustomerPhone" placeholder="Telefon Numarası *" class="w-full border border-slate-200 bg-slate-50 focus:bg-white rounded-xl px-3.5 py-2.5 font-bold outline-none focus:border-petrol-500">
+                    <input type="text" id="dealerCustomerAddress" placeholder="Teslimat / Montaj Adresi veya Not" class="w-full border border-slate-200 bg-slate-50 focus:bg-white rounded-xl px-3.5 py-2.5 font-medium outline-none focus:border-petrol-500">
+                </div>
+            </div>
+
+            <!-- SİNEKLİK ALT BAYİ PANELİ -->
+            <div id="dealerPaneSineklik" class="space-y-4">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 md:p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                        <div>
+                            <h2 class="text-sm font-black text-petrol-950 flex items-center gap-2">
+                                <i class="fa-solid fa-ruler-combined text-emerald-600"></i> Sineklik Ölçü &amp; Fiyat Hesaplama
+                            </h2>
+                            <p class="text-[11px] text-slate-500 font-medium mt-0.5">Fiyatlar doğrudan güncel <b>Montajlı Satış</b> tarifesinden hesaplanır.</p>
+                        </div>
+                        <button type="button" onclick="addDealerSineklikRow()" class="bg-petrol-800 hover:bg-petrol-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 shadow-xs">
+                            <i class="fa-solid fa-plus"></i> Yeni Ölçü Satırı
+                        </button>
+                    </div>
+                    <div id="dealerSineklikRows" class="space-y-3.5"></div>
+                </div>
+
+                <div class="bg-gradient-to-r from-petrol-900 to-petrol-950 text-white rounded-2xl p-5 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex flex-wrap items-center gap-6">
+                        <div>
+                            <span class="block text-[10px] font-extrabold uppercase tracking-widest text-petrol-300">Toplam Hacim / m²</span>
+                            <div id="dealerSineklikTotalM2" class="text-2xl font-black tabular-nums mt-0.5 text-white">0.00 m²</div>
+                        </div>
+                        <div class="h-10 w-px bg-petrol-700 hidden sm:block"></div>
+                        <div>
+                            <span class="block text-[10px] font-extrabold uppercase tracking-widest text-emerald-300">Montajlı Satış Toplamı (KDV Hariç)</span>
+                            <div id="dealerSineklikGrandTotal" class="text-3xl font-black tabular-nums mt-0.5">0.00 ₺</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="submitDealerOrder('sineklik')" class="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 text-petrol-950 font-black px-6 py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-sm">
+                        <i class="fa-solid fa-paper-plane"></i> Sisteme Sipariş Oluştur
+                    </button>
+                </div>
+            </div>
+
+            <!-- PLİSE PERDE ALT BAYİ PANELİ -->
+            <div id="dealerPaneCurtain" class="hidden space-y-4">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 md:p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                        <div>
+                            <h2 class="text-sm font-black text-petrol-950 flex items-center gap-2">
+                                <i class="fa-solid fa-bars-staggered text-violet-600"></i> Plise Perde Ölçü &amp; Fiyat Hesaplama
+                            </h2>
+                            <p class="text-[11px] text-slate-500 font-medium mt-0.5">Fiyatlar doğrudan güncel <b>Perakende Toplam</b> tarifesinden hesaplanır.</p>
+                        </div>
+                        <button type="button" onclick="addDealerCurtainRow()" class="bg-violet-700 hover:bg-violet-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 shadow-xs">
+                            <i class="fa-solid fa-plus"></i> Yeni Perde Satırı
+                        </button>
+                    </div>
+                    <div id="dealerCurtainRows" class="space-y-3.5"></div>
+                </div>
+
+                <div class="bg-gradient-to-r from-violet-900 to-indigo-950 text-white rounded-2xl p-5 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex flex-wrap items-center gap-6">
+                        <div>
+                            <span class="block text-[10px] font-extrabold uppercase tracking-widest text-violet-300">Toplam Alan (m²)</span>
+                            <div id="dealerCurtainTotalM2" class="text-2xl font-black tabular-nums mt-0.5 text-white">0.00 m²</div>
+                        </div>
+                        <div class="h-10 w-px bg-violet-700 hidden sm:block"></div>
+                        <div>
+                            <span class="block text-[10px] font-extrabold uppercase tracking-widest text-violet-200">Perakende Toplam (KDV Hariç)</span>
+                            <div id="dealerCurtainGrandTotal" class="text-3xl font-black tabular-nums mt-0.5">0.00 ₺</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="submitDealerOrder('curtain')" class="w-full sm:w-auto bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black px-6 py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-sm">
+                        <i class="fa-solid fa-paper-plane"></i> Sisteme Sipariş Oluştur
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1262,7 +1412,7 @@
         }
         // =========================================================================
 
-        window.addEventListener('error', e => showErrorBanner('Sistem hatası: ' + (e.message || 'Bilinmeyen arayüz hatası.')));
+        window.addEventListener('error', e => { if (!e.message || (e.message === 'Script error.' && !e.lineno)) { console.warn('Ignored opaque script error'); return; } showErrorBanner('Sistem hatası: ' + e.message); });
         window.addEventListener('unhandledrejection', e => showErrorBanner('İşlem hatası: ' + (e.reason ? e.reason.message || e.reason : 'Asenkron işlem başarısız.')));
         function showErrorBanner(msg) { const b = document.getElementById('globalErrorBanner'), m = document.getElementById('globalErrorMessage'); if (b && m) { m.textContent = msg; b.classList.remove('hidden'); } }
         function dismissErrorBanner() { const b = document.getElementById('globalErrorBanner'); if (b) b.classList.add('hidden'); }
@@ -1375,6 +1525,7 @@
             const val = inp ? inp.value : '';
             if (isPinValid(val)) {
                 try { localStorage.setItem(SESSION_AUTH_KEY, String(Date.now())); } catch (err) {}
+                document.getElementById('dealerPortalOverlay')?.classList.add('hidden');
                 document.getElementById('authLockScreen').classList.add('hidden');
                 if (errEl) errEl.classList.add('hidden');
                 if (inp) inp.value = '';
@@ -1829,7 +1980,7 @@
         });
 
         function refreshAllUI() {
-            applySettingsToUI(); renderWhatsAppTemplatesUI(); renderProductRecipes(); renderCurtainSettingsUI(); refreshCurtainRowDropdowns(); populateExistingCustomerDropdowns(); renderCartUI(); renderArchiveUI(); renderLedgerUI(); renderExpensesUI(); calculateMaterialConsumption();
+            applySettingsToUI(); renderWhatsAppTemplatesUI(); renderProductRecipes(); renderCurtainSettingsUI(); refreshCurtainRowDropdowns(); if (!document.getElementById('dealerPortalOverlay')?.classList.contains('hidden')) recalculateDealerAll(); populateExistingCustomerDropdowns(); renderCartUI(); renderArchiveUI(); renderLedgerUI(); renderExpensesUI(); calculateMaterialConsumption();
             if (activeCustomerStatementId) {
                 const c = (appSettings.customers || []).find(x => x.id === activeCustomerStatementId);
                 if (c) renderCustomerModalTransactions(c);
@@ -2256,10 +2407,18 @@
 
         function clearCartDateFilter() { document.getElementById('cartFilterStartDate').value = ''; document.getElementById('cartFilterEndDate').value = ''; renderCartUI(); }
 
+        function sortOrdersNewestFirst(list) {
+            return [...toSafeArray(list)].sort((a, b) => {
+                const ta = Number(a?.updatedAtMs || a?.createdAtMs || (typeof parseTurkishDate === 'function' ? (parseTurkishDate(a?.date)?.getTime() || 0) : 0) || parseInt(String(a?.id || '').replace(/\D/g, ''), 10) || 0);
+                const tb = Number(b?.updatedAtMs || b?.createdAtMs || (typeof parseTurkishDate === 'function' ? (parseTurkishDate(b?.date)?.getTime() || 0) : 0) || parseInt(String(b?.id || '').replace(/\D/g, ''), 10) || 0);
+                return tb - ta;
+            });
+        }
+
         function renderCartUI() {
             const cnt = document.getElementById('cartItemsContainer'), badge = document.getElementById('cartCountBadge'), mobBadge = document.getElementById('mobCartBadge'), sumBadge = document.getElementById('cartSummaryBadge');
             if (!cnt) return;
-            let cart = toSafeArray(appSettings.cart);
+            let cart = sortOrdersNewestFirst(appSettings.cart);
             if (badge) badge.innerText = cart.length;
             if (mobBadge) { mobBadge.innerText = cart.length; mobBadge.classList.toggle('hidden', cart.length === 0); }
             const sStr = document.getElementById('cartFilterStartDate')?.value, eStr = document.getElementById('cartFilterEndDate')?.value;
@@ -2439,7 +2598,7 @@
             const cnt = document.getElementById('archiveItemsContainer');
             const badge = document.getElementById('archiveCountBadge');
             const sumBadge = document.getElementById('archiveSummaryBadge');
-            let list = toSafeArray(appSettings.productionArchive);
+            let list = sortOrdersNewestFirst(appSettings.productionArchive);
             if (badge) badge.innerText = list.length;
             if (!cnt) return;
 
@@ -3704,6 +3863,152 @@
                 const kanatCountPerUnit = (i.pType === 'plise') ? (isDuble ? 2 : 1) : 2;
 
                 for (let n = 0; n < q; n++) {
+                    if (tac > 0) { groups[key].push(tac); groups[key].push(tac); }
+                    if (dikme > 0) { groups[key].push(dikme); groups[key].push(dikme); }
+                    if (kanat > 0) {
+                        for (let k = 0; k < kanatCountPerUnit; k++) groups[key].push(kanat);
+                    }
+                }
+            });
+
+            let totalBars = 0;
+            let totalWaste = 0;
+            const barDetails = {};
+            Object.keys(groups).forEach(key => {
+                const cuts = groups[key].filter(c => c > 0 && c <= stockLen).sort((a, b) => b - a);
+                const bars = [];
+                const barCuts = [];
+                cuts.forEach(c => {
+                    let placed = false;
+                    for (let b = 0; b < bars.length; b++) {
+                        if (bars[b] >= c) {
+                            bars[b] -= c;
+                            barCuts[b].push(c);
+                            placed = true;
+                            break;
+                        }
+                    }
+                    if (!placed) {
+                        bars.push(stockLen - c);
+                        barCuts.push([c]);
+                    }
+                });
+                totalBars += bars.length;
+                totalWaste += bars.reduce((sum, rem) => sum + rem, 0);
+                if (bars.length) {
+                    barDetails[key] = bars.map((rem, idx) => ({ cuts: barCuts[idx], waste: rem }));
+                }
+            });
+            return { totalBars, totalWaste, groups, barDetails };
+        }
+
+        function printDirectA4(o) {
+            if (!o) return;
+            document.getElementById('printContainerZebra').innerHTML = '';
+            document.getElementById('printContainerA5Receipt').innerHTML = '';
+
+            const items = toSafeArray(o.items);
+            const sineklikItems = items.filter(i => i.pType !== 'plise-perde');
+            const curtainItems = items.filter(i => i.pType === 'plise-perde');
+            const fin = computeOrderFinancials(o);
+            const opt = computeBarCuttingOptimization(sineklikItems, 600);
+
+            let html = `<div class="a4-print-container" style="padding:8mm; font-family:Inter,Arial,sans-serif; color:#0f172a;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #0f766e; padding-bottom:8px; margin-bottom:10px;">
+                    <div>
+                        <div style="font-size:15pt; font-weight:900; color:#0f766e; letter-spacing:0.5px;">FİX HOUSE — ${curtainItems.length && !sineklikItems.length ? 'PLİSE PERDE ÜRETİM FÖYÜ' : 'ÜRETİM & KESİM FÖYÜ'}</div>
+                        <div style="font-size:8.5pt; color:#475569; margin-top:2px;">Sipariş No: <b>#${escapeHTML(o.id || '')}</b> • Tarih: <b>${escapeHTML(o.date || '')}</b></div>
+                    </div>
+                    <div style="text-align:right; font-size:8.5pt;">
+                        <div style="font-size:10.5pt; font-weight:900;">${escapeHTML(o.customerName || '')}</div>
+                        <div>Tel: <b>${escapeHTML(o.customerPhone || '-')}</b></div>
+                        <div style="color:#475569;">${escapeHTML(o.customerAddress || '')}</div>
+                    </div>
+                </div>`;
+
+            if (sineklikItems.length) {
+                html += `<table class="print-table" style="width:100%; border-collapse:collapse; font-size:8pt; margin-bottom:10px;">
+                    <thead>
+                        <tr style="background:#f1f5f9;">
+                            <th>#</th><th>Adet</th><th>Ürün</th><th>Ölçü Tipi</th><th>Renk</th><th>Ölçü (EN×BOY)</th>
+                            <th>Taç</th><th>Dikme</th><th>Kanat</th><th>Tül</th><th>İp / Kat</th><th>Not</th><th style="text-align:right;">Tutar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${sineklikItems.map((it, idx) => `<tr>
+                            <td>${idx + 1}</td>
+                            <td style="font-weight:900;">${it.qty}</td>
+                            <td style="font-weight:bold;">${escapeHTML((it.pType || '').toUpperCase())}</td>
+                            <td>${it.mType === 'ic' ? 'İÇ ÖLÇÜ' : (it.mType === 'dis' ? 'DIŞ ÖLÇÜ' : '-')}</td>
+                            <td>${escapeHTML(it.color || '-')}</td>
+                            <td style="font-weight:900;">${it.en} × ${it.boy}</td>
+                            <td>${escapeHTML(it.tac || '-')}</td>
+                            <td>${escapeHTML(it.dikme || '-')}</td>
+                            <td>${escapeHTML(it.kanat || '-')}</td>
+                            <td>${escapeHTML(it.tul || '-')}</td>
+                            <td>${escapeHTML(it.ip || '-')}</td>
+                            <td style="text-align:left;">${escapeHTML(it.note || '-')}</td>
+                            <td style="text-align:right; font-weight:900;">${escapeHTML(it.price || '0.00 ₺')}</td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>`;
+
+                const barGroups = Object.keys(opt.barDetails || {});
+                if (barGroups.length) {
+                    html += `<div style="border:1.5px solid #334155; border-radius:6px; padding:7px 9px; margin-bottom:10px; background:#f8fafc;">
+                        <div style="font-size:8.5pt; font-weight:900; color:#0f766e; margin-bottom:4px;">6 METRELİK (600 CM) PROFİL KESİM ŞABLONU — Toplam: ${opt.totalBars} Boy (Fire: ${opt.totalWaste.toFixed(1)} cm)</div>
+                        ${barGroups.map(gKey => `<div style="font-size:7.5pt; margin-top:3px;"><b>${escapeHTML(gKey)}:</b> ${opt.barDetails[gKey].map((b, bi) => `<span style="display:inline-block; background:#fff; border:1px solid #cbd5e1; border-radius:4px; padding:1px 5px; margin:1px 3px 1px 0;">${bi + 1}. Boy: [${b.cuts.map(c => c.toFixed(1)).join(' + ')}] (Fire: ${b.waste.toFixed(1)} cm)</span>`).join('')}</div>`).join('')}
+                    </div>`;
+                }
+            }
+
+            if (curtainItems.length) {
+                html += `<table class="print-table" style="width:100%; border-collapse:collapse; font-size:8pt; margin-bottom:10px;">
+                    <thead>
+                        <tr style="background:#f5f3ff;">
+                            <th>#</th><th>Adet</th><th>Kumaş / Renk</th><th>Kasa Rengi</th><th>Montaj</th><th>Mekanizma</th><th>Ölçü (EN×BOY)</th>
+                            <th>Profil Kesim</th><th>Kumaş Kesim</th><th>Kat / Delik</th><th>Not</th><th style="text-align:right;">Tutar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${curtainItems.map((it, idx) => `<tr>
+                            <td>${idx + 1}</td>
+                            <td style="font-weight:900;">${it.qty}</td>
+                            <td style="font-weight:bold;">${escapeHTML((it.fabricName || 'PLİSE PERDE').toUpperCase())}${it.fabricCode ? ' - ' + escapeHTML(it.fabricCode) : ''}</td>
+                            <td>${escapeHTML(it.color || '-')}</td>
+                            <td>${escapeHTML(it.mountType || '-')}</td>
+                            <td>${escapeHTML(it.mechType || '-')}</td>
+                            <td style="font-weight:900;">${it.en} × ${it.boy}</td>
+                            <td>${escapeHTML(it.tac || '-')}</td>
+                            <td>${escapeHTML(it.kanat || '-')}</td>
+                            <td>${escapeHTML(it.tul || '-')} / ${escapeHTML(it.ip || '-')}</td>
+                            <td style="text-align:left;">${escapeHTML(it.note || '-')}</td>
+                            <td style="text-align:right; font-weight:900;">${escapeHTML(it.price || '0.00 ₺')}</td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>`;
+            }
+
+            html += `<div style="display:flex; justify-content:flex-end; margin-top:6px;">
+                <table style="width:260px; font-size:8.5pt; border-collapse:collapse; text-align:right;">
+                    <tr><td style="padding:4px 6px; border:1px solid #cbd5e1;">Toplam Tutar:</td><td style="padding:4px 6px; border:1px solid #cbd5e1; font-weight:bold;">${fin.listPrice.toFixed(2)} ₺</td></tr>
+                    ${fin.discRate > 0 ? `<tr><td style="padding:4px 6px; border:1px solid #cbd5e1;">İskonto (%${fin.discRate}):</td><td style="padding:4px 6px; border:1px solid #cbd5e1; color:#b91c1c;">-${fin.discountAmt.toFixed(2)} ₺</td></tr>` : ''}
+                    <tr style="background:#f1f5f9;"><td style="padding:5px 6px; border:1px solid #334155; font-weight:900;">NET TOPLAM:</td><td style="padding:5px 6px; border:1px solid #334155; font-weight:900; color:#0f766e; font-size:10pt;">${fin.netPayable.toFixed(2)} ₺</td></tr>
+                    ${fin.depositAmt > 0 ? `<tr><td style="padding:4px 6px; border:1px solid #cbd5e1;">Alınan Kapora:</td><td style="padding:4px 6px; border:1px solid #cbd5e1; color:#047857;">${fin.depositAmt.toFixed(2)} ₺</td></tr><tr><td style="padding:4px 6px; border:1px solid #cbd5e1; font-weight:bold;">Kalan Bakiye:</td><td style="padding:4px 6px; border:1px solid #cbd5e1; font-weight:bold; color:#b91c1c;">${fin.balanceDue.toFixed(2)} ₺</td></tr>` : ''}
+                </table>
+            </div></div>`;
+
+            document.getElementById('printContainerA4').innerHTML = html;
+            window.print();
+        }
+
+        function printZebraLabels(o) {
+            if (!o) return;
+            let html = '';
+            toSafeArray(o.items).forEach((i, idx) => {
+                const q = Math.max(1, parseInt(i.qty) || 1);
+                const bVal = String(o.id || '0000').replace(/[^A-Za-z0-9]/g, '') + '-' + (idx + 1);
+                for (let n = 0; n < q; n++) {
                     if (i.pType === 'plise-perde') {
                         const fabName = escapeHTML((i.fabricName || 'PLİSE PERDE').replace(/\s*SERIES\s*$/i, '').toUpperCase());
                         const fabCol = escapeHTML((i.fabricCode || '').toUpperCase());
@@ -4614,6 +4919,624 @@
                 }
             });
         }
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+            });
+        }
+
+        // ==================== ALT BAYİ ŞİFRESİZ PORTAL ====================
+        let dealerSineklikSeq = 0;
+        let dealerCurtainSeq = 0;
+        let activeDealerTab = 'sineklik';
+
+        function openDealerPortal(mode = 'sineklik') {
+            const ov = document.getElementById('dealerPortalOverlay');
+            if (!ov) return;
+            ov.classList.remove('hidden');
+            switchDealerPortalTab(mode);
+            if (!document.querySelectorAll('#dealerSineklikRows > div').length) addDealerSineklikRow();
+            if (!document.querySelectorAll('#dealerCurtainRows > div').length) addDealerCurtainRow();
+            recalculateDealerAll();
+        }
+
+        function closeDealerPortal() {
+            document.getElementById('dealerPortalOverlay')?.classList.add('hidden');
+            document.getElementById('authLockScreen')?.classList.remove('hidden');
+        }
+
+        function switchDealerPortalTab(mode) {
+            activeDealerTab = mode === 'curtain' ? 'curtain' : 'sineklik';
+            const pS = document.getElementById('dealerPaneSineklik');
+            const pC = document.getElementById('dealerPaneCurtain');
+            const bS = document.getElementById('dealerTabBtnSineklik');
+            const bC = document.getElementById('dealerTabBtnCurtain');
+            if (activeDealerTab === 'sineklik') {
+                pS?.classList.remove('hidden'); pC?.classList.add('hidden');
+                if (bS) bS.className = 'px-4 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-2 bg-emerald-600 text-white shadow-sm';
+                if (bC) bC.className = 'px-4 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-2 bg-petrol-900 text-petrol-200 hover:bg-petrol-800';
+            } else {
+                pC?.classList.remove('hidden'); pS?.classList.add('hidden');
+                if (bC) bC.className = 'px-4 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-2 bg-violet-600 text-white shadow-sm';
+                if (bS) bS.className = 'px-4 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-2 bg-petrol-900 text-petrol-200 hover:bg-petrol-800';
+            }
+        }
+
+        function addDealerSineklikRow(copyData = null) {
+            const cnt = document.getElementById('dealerSineklikRows');
+            if (!cnt) return;
+            let inherited = copyData;
+            if (!inherited && cnt.children.length > 0) {
+                const last = cnt.lastElementChild;
+                inherited = {
+                    pType: last.querySelector('.d-prod')?.value || '',
+                    mType: last.querySelector('.d-mtype')?.value || '',
+                    color: last.querySelector('.d-color')?.value || ''
+                };
+            }
+            dealerSineklikSeq++;
+            const rid = dealerSineklikSeq;
+            const div = document.createElement('div');
+            div.id = `d-sin-row-${rid}`;
+            div.className = 'bg-slate-50/80 border border-slate-200 rounded-2xl p-3.5 md:p-4 space-y-3';
+            div.innerHTML = `
+                <div class="flex justify-between items-center border-b border-slate-200/80 pb-2.5">
+                    <span class="font-extrabold text-xs text-petrol-950 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white text-[11px] font-black flex items-center justify-center d-sin-seq">1</span>
+                        Ölçü Satırı
+                    </span>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="copyDealerSineklikPrev(${rid})" class="bg-white hover:bg-petrol-50 text-petrol-800 border border-slate-200 px-2.5 py-1 rounded-lg text-[11px] font-bold transition"><i class="fa-solid fa-copy mr-1"></i>Üstten Kopyala</button>
+                        <button type="button" onclick="removeDealerSineklikRow(${rid})" class="text-rose-600 hover:bg-rose-50 bg-white border border-slate-200 px-2.5 py-1 rounded-lg text-[11px] font-bold transition"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 text-sm">
+                    <div>
+                        <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase">Adet</label>
+                        <input type="number" min="1" value="1" inputmode="numeric" oninput="calculateDealerSineklikRow(${rid})" class="d-qty w-full border border-slate-200 bg-white rounded-xl px-3 py-2 font-black text-center text-petrol-800 outline-none focus:border-petrol-500 tabular-nums">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase">Ürün Tipi</label>
+                        <select onchange="dealerSinStep(${rid}, 1)" class="d-prod w-full border border-slate-200 bg-white rounded-xl px-3 py-2 font-bold outline-none focus:border-petrol-500">
+                            <option value="">-- Seçiniz --</option>
+                            <option value="plise">Plise Sineklik</option>
+                            <option value="menteseli">Menteşeli</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase">Ölçü Tipi</label>
+                        <select disabled onchange="dealerSinStep(${rid}, 2)" class="d-mtype w-full border border-slate-200 bg-white rounded-xl px-3 py-2 font-bold outline-none focus:border-petrol-500">
+                            <option value="">-</option>
+                            <option value="ic">İç Ölçü</option>
+                            <option value="dis">Dış Ölçü</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase">Profil Renk</label>
+                        <select disabled onchange="dealerSinStep(${rid}, 3)" class="d-color w-full border border-slate-200 bg-white rounded-xl px-3 py-2 font-bold outline-none focus:border-petrol-500">
+                            <option value="">-</option>
+                            <option value="Beyaz">Beyaz</option>
+                            <option value="Kahverengi">Kahverengi</option>
+                            <option value="Antrasit">Antrasit</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5 text-sm items-start">
+                    <div id="d-sin-opts-${rid}">
+                        <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase">Opsiyonlar</label>
+                        <select disabled class="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-100 font-bold"><option>-</option></select>
+                    </div>
+                    <div class="md:col-span-2 grid grid-cols-[1fr_auto_1fr] gap-2 items-start">
+                        <div>
+                            <label class="block font-bold text-petrol-700 mb-1 text-[10px] uppercase">EN (cm)</label>
+                            <input type="number" step="0.1" inputmode="decimal" disabled oninput="calculateDealerSineklikRow(${rid})" class="d-en w-full border border-petrol-300 bg-white rounded-xl px-2.5 py-2 font-black text-center outline-none focus:ring-2 focus:ring-petrol-500/20 tabular-nums" placeholder="0.0">
+                        </div>
+                        <div class="pt-5 flex items-center justify-center">
+                            <button type="button" onclick="swapDealerSineklikDims(${rid})" title="En / Boy Değiştir" class="w-8 h-9 bg-white hover:bg-petrol-700 hover:text-white text-petrol-800 border border-slate-200 rounded-xl shadow-xs transition"><i class="fa-solid fa-right-left text-xs"></i></button>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-petrol-700 mb-1 text-[10px] uppercase">BOY (cm)</label>
+                            <input type="number" step="0.1" inputmode="decimal" disabled oninput="calculateDealerSineklikRow(${rid})" class="d-boy w-full border border-petrol-300 bg-white rounded-xl px-2.5 py-2 font-black text-center outline-none focus:ring-2 focus:ring-petrol-500/20 tabular-nums" placeholder="0.0">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase">Özel Not</label>
+                        <input type="text" disabled class="d-note w-full border border-slate-200 bg-white rounded-xl px-3 py-2 outline-none font-medium text-sm" placeholder="Örn: Mutfak">
+                    </div>
+                </div>
+                <div class="border-t border-slate-200/80 pt-2.5">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider"><i class="fa-solid fa-puzzle-piece text-petrol-500 mr-1"></i> Ekstra Aksesuar</span>
+                        <button type="button" onclick="addDealerRowAccessory(${rid})" class="bg-petrol-50 hover:bg-petrol-100 text-petrol-800 border border-petrol-200 text-[11px] px-2.5 py-1 rounded-lg font-bold transition">+ Aksesuar Ekle</button>
+                    </div>
+                    <div id="d-sin-acc-${rid}" class="space-y-1.5"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1 tabular-nums">
+                    <div class="bg-white p-2.5 rounded-xl border border-slate-200 flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-slate-500 uppercase">Hacim (Metre)</span>
+                        <b class="d-out-m2 text-xs font-black text-petrol-900">0.00</b>
+                    </div>
+                    <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-emerald-700 uppercase">Montajlı Satış Tutarı</span>
+                        <b class="d-out-price text-sm font-black text-emerald-700">0.00 ₺</b>
+                    </div>
+                </div>`;
+            cnt.appendChild(div);
+            resequenceDealerRows();
+
+            if (inherited && inherited.pType) {
+                div.querySelector('.d-prod').value = inherited.pType; dealerSinStep(rid, 1);
+                if (inherited.mType) { div.querySelector('.d-mtype').value = inherited.mType; dealerSinStep(rid, 2); }
+                if (inherited.color) { div.querySelector('.d-color').value = inherited.color; dealerSinStep(rid, 3); }
+                if (copyData) {
+                    div.querySelector('.d-qty').value = copyData.qty || 1;
+                    if (copyData.dir && div.querySelector('.d-opt-dir')) div.querySelector('.d-opt-dir').value = copyData.dir;
+                    if (copyData.menteseliTip && div.querySelector('.d-opt-menteseli')) div.querySelector('.d-opt-menteseli').value = copyData.menteseliTip;
+                    if (copyData.tulType && div.querySelector('.d-opt-tul')) div.querySelector('.d-opt-tul').value = copyData.tulType;
+                    if (copyData.caseType && div.querySelector('.d-opt-case')) div.querySelector('.d-opt-case').value = copyData.caseType;
+                    if (copyData.magnetType && div.querySelector('.d-opt-magnet')) div.querySelector('.d-opt-magnet').value = copyData.magnetType;
+                    if (copyData.en) div.querySelector('.d-en').value = copyData.en;
+                    if (copyData.boy) div.querySelector('.d-boy').value = copyData.boy;
+                    if (copyData.note) div.querySelector('.d-note').value = copyData.note;
+                    calculateDealerSineklikRow(rid);
+                }
+            }
+        }
+
+        function dealerSinStep(rid, step) {
+            const card = document.getElementById(`d-sin-row-${rid}`); if (!card) return;
+            const pT = card.querySelector('.d-prod'), mT = card.querySelector('.d-mtype'), cT = card.querySelector('.d-color');
+            const opts = document.getElementById(`d-sin-opts-${rid}`);
+            const en = card.querySelector('.d-en'), boy = card.querySelector('.d-boy'), note = card.querySelector('.d-note');
+            if (step === 1) {
+                mT.value = ''; mT.disabled = !pT.value; cT.value = ''; cT.disabled = true;
+                opts.innerHTML = `<label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase">Opsiyonlar</label><select disabled class="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-100 font-bold"><option>-</option></select>`;
+                en.disabled = boy.disabled = note.disabled = true;
+            }
+            if (step === 2) {
+                cT.value = ''; cT.disabled = !mT.value;
+                opts.innerHTML = `<label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase">Opsiyonlar</label><select disabled class="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-100 font-bold"><option>-</option></select>`;
+                en.disabled = boy.disabled = note.disabled = true;
+            }
+            if (step === 3 && cT.value) {
+                if (pT.value === 'plise') {
+                    opts.innerHTML = `<label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase">Opsiyonlar</label><div class="grid grid-cols-4 gap-1"><select onchange="calculateDealerSineklikRow(${rid})" class="d-opt-dir border border-slate-200 rounded-lg px-1 py-2 bg-white text-[11px] font-bold"><option value="yatay">Yatay</option><option value="dikey">Dikey</option><option value="duble">Duble</option></select><select onchange="calculateDealerSineklikRow(${rid})" class="d-opt-tul border border-slate-200 rounded-lg px-1 py-2 bg-white text-[11px] font-bold"><option value="plise">P.Tül</option><option value="polen">Polen</option></select><select onchange="calculateDealerSineklikRow(${rid})" class="d-opt-case border border-slate-200 rounded-lg px-1 py-2 bg-white text-[11px] font-bold"><option value="kasasiz">K.Yok</option><option value="kasali">Kasalı</option></select><select onchange="calculateDealerSineklikRow(${rid})" class="d-opt-magnet border border-slate-200 rounded-lg px-1 py-2 bg-white text-[11px] font-bold"><option value="yok">M.Yok</option><option value="var">Mıknatıs</option></select></div>`;
+                } else {
+                    opts.innerHTML = `<label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase">Opsiyonlar</label><div class="grid grid-cols-3 gap-1"><select onchange="calculateDealerSineklikRow(${rid})" class="d-opt-menteseli border border-slate-200 rounded-lg px-1 py-2 bg-white text-[11px] font-bold"><option value="pencere">Pencere</option><option value="kapi">Kapı</option><option value="cift-kapi">Çift Kapı</option></select><select onchange="calculateDealerSineklikRow(${rid})" class="d-opt-tul border border-slate-200 rounded-lg px-1 py-2 bg-white text-[11px] font-bold"><option value="duz">D.Tül</option><option value="kedi">Kedi</option></select><select onchange="calculateDealerSineklikRow(${rid})" class="d-opt-case border border-slate-200 rounded-lg px-1 py-2 bg-white text-[11px] font-bold"><option value="kasasiz">K.Yok</option><option value="kasali">Kasalı</option></select></div>`;
+                }
+                en.disabled = boy.disabled = note.disabled = false;
+            } else if (step === 3) {
+                en.disabled = boy.disabled = note.disabled = true;
+            }
+            calculateDealerSineklikRow(rid);
+        }
+
+        function copyDealerSineklikPrev(rid) {
+            const card = document.getElementById(`d-sin-row-${rid}`); if (!card) return;
+            const prev = card.previousElementSibling;
+            if (!prev) return showToast('Kopyalanacak üst satır yok.', 'warning');
+            const pType = prev.querySelector('.d-prod')?.value || '';
+            if (!pType) return showToast('Üst satır henüz seçilmemiş.', 'warning');
+            card.querySelector('.d-qty').value = prev.querySelector('.d-qty')?.value || 1;
+            card.querySelector('.d-prod').value = pType; dealerSinStep(rid, 1);
+            card.querySelector('.d-mtype').value = prev.querySelector('.d-mtype')?.value || ''; dealerSinStep(rid, 2);
+            card.querySelector('.d-color').value = prev.querySelector('.d-color')?.value || ''; dealerSinStep(rid, 3);
+            if (prev.querySelector('.d-opt-dir') && card.querySelector('.d-opt-dir')) card.querySelector('.d-opt-dir').value = prev.querySelector('.d-opt-dir').value;
+            if (prev.querySelector('.d-opt-menteseli') && card.querySelector('.d-opt-menteseli')) card.querySelector('.d-opt-menteseli').value = prev.querySelector('.d-opt-menteseli').value;
+            if (prev.querySelector('.d-opt-tul') && card.querySelector('.d-opt-tul')) card.querySelector('.d-opt-tul').value = prev.querySelector('.d-opt-tul').value;
+            if (prev.querySelector('.d-opt-case') && card.querySelector('.d-opt-case')) card.querySelector('.d-opt-case').value = prev.querySelector('.d-opt-case').value;
+            if (prev.querySelector('.d-opt-magnet') && card.querySelector('.d-opt-magnet')) card.querySelector('.d-opt-magnet').value = prev.querySelector('.d-opt-magnet').value;
+            card.querySelector('.d-en').value = prev.querySelector('.d-en')?.value || '';
+            card.querySelector('.d-boy').value = prev.querySelector('.d-boy')?.value || '';
+            calculateDealerSineklikRow(rid);
+        }
+
+        function removeDealerSineklikRow(rid) {
+            const cnt = document.getElementById('dealerSineklikRows');
+            if (cnt && cnt.children.length <= 1) return showToast('En az bir ölçü satırı kalmalıdır.', 'warning');
+            document.getElementById(`d-sin-row-${rid}`)?.remove();
+            resequenceDealerRows();
+            calculateDealerSineklikGrandTotal();
+        }
+
+        function swapDealerSineklikDims(rid) {
+            const c = document.getElementById(`d-sin-row-${rid}`); if (!c) return;
+            const en = c.querySelector('.d-en'), boy = c.querySelector('.d-boy');
+            if (!en || !boy || en.disabled || boy.disabled) return;
+            const tmp = en.value; en.value = boy.value; boy.value = tmp;
+            calculateDealerSineklikRow(rid);
+        }
+
+        function addDealerRowAccessory(rid, preAccId = '', preQty = 1) {
+            const cnt = document.getElementById(`d-sin-acc-${rid}`); if (!cnt) return;
+            let opts = '<option value="">-- Aksesuar Seçiniz --</option>';
+            toSafeArray(appSettings.productGroups).forEach(g => {
+                toSafeArray(g.accessories).forEach(a => {
+                    opts += `<option value="${a.id}" data-cost="${a.cost}" ${a.id === preAccId ? 'selected' : ''}>${escapeHTML(g.name)} - ${escapeHTML(a.name)}</option>`;
+                });
+            });
+            const div = document.createElement('div');
+            div.className = 'd-acc-item flex items-center gap-2 bg-white p-1.5 rounded-lg border border-slate-200';
+            div.innerHTML = `<select onchange="calculateDealerSineklikRow(${rid})" class="d-acc-select flex-grow text-xs font-bold border-0 bg-transparent outline-none">${opts}</select><input type="number" min="1" value="${preQty}" oninput="calculateDealerSineklikRow(${rid})" class="d-acc-qty w-16 text-center text-xs font-black border border-slate-200 rounded-md py-1"><button type="button" onclick="this.parentElement.remove(); calculateDealerSineklikRow(${rid});" class="text-rose-500 hover:text-rose-700 px-1.5"><i class="fa-solid fa-xmark"></i></button>`;
+            cnt.appendChild(div);
+            calculateDealerSineklikRow(rid);
+        }
+
+        function getDealerRowAccessories(c) {
+            const accs = [];
+            c.querySelectorAll('.d-acc-item').forEach(itm => {
+                const s = itm.querySelector('.d-acc-select'), qI = itm.querySelector('.d-acc-qty');
+                if (s && s.value) {
+                    accs.push({
+                        accId: s.value,
+                        name: s.selectedOptions[0]?.text || 'Aksesuar',
+                        cost: parseFloat(s.selectedOptions[0]?.getAttribute('data-cost')) || 0,
+                        qty: parseFloat(qI?.value) || 1
+                    });
+                }
+            });
+            return accs;
+        }
+
+        function calculateDealerSineklikRow(rid) {
+            const c = document.getElementById(`d-sin-row-${rid}`); if (!c) return;
+            const accs = getDealerRowAccessories(c);
+            const rowState = {
+                qty: Math.max(1, parseInt(c.querySelector('.d-qty').value) || 1),
+                pT: c.querySelector('.d-prod').value,
+                mT: c.querySelector('.d-mtype').value,
+                en: parseFloat(c.querySelector('.d-en').value) || 0,
+                boy: parseFloat(c.querySelector('.d-boy').value) || 0,
+                dir: c.querySelector('.d-opt-dir')?.value,
+                menteseliTip: c.querySelector('.d-opt-menteseli')?.value,
+                tulType: c.querySelector('.d-opt-tul')?.value,
+                magnetType: c.querySelector('.d-opt-magnet')?.value,
+                caseType: c.querySelector('.d-opt-case')?.value,
+                tariff: 'montajli',
+                customAccessories: accs
+            };
+            const res = computeRowFinancials(rowState, appSettings);
+            c.querySelector('.d-out-m2').innerText = res.m2.toFixed(2);
+            c.querySelector('.d-out-price').innerText = `${res.price.toFixed(2)} ₺`;
+            calculateDealerSineklikGrandTotal();
+        }
+
+        function calculateDealerSineklikGrandTotal() {
+            let total = 0, totalM2 = 0;
+            document.querySelectorAll('#dealerSineklikRows .d-out-price').forEach(el => {
+                total += safeNumber(el.innerText.replace(/[^\d,.-]/g, '').replace(',', '.'), 0);
+            });
+            document.querySelectorAll('#dealerSineklikRows .d-out-m2').forEach(el => {
+                totalM2 += safeNumber(el.innerText.replace(/[^\d,.-]/g, '').replace(',', '.'), 0);
+            });
+            const disp = document.getElementById('dealerSineklikGrandTotal');
+            if (disp) disp.innerText = `${total.toFixed(2)} ₺`;
+            const m2Disp = document.getElementById('dealerSineklikTotalM2');
+            if (m2Disp) m2Disp.innerText = `${totalM2.toFixed(2)} m²`;
+            return roundMoney(total);
+        }
+
+        function addDealerCurtainRow() {
+            const cnt = document.getElementById('dealerCurtainRows');
+            if (!cnt) return;
+            dealerCurtainSeq++;
+            const rid = dealerCurtainSeq;
+            const cfg = getCurtainCfg();
+            const opts = buildCurtainSelectOptions();
+            const div = document.createElement('div');
+            div.id = `d-curt-row-${rid}`;
+            div.className = 'bg-slate-50/80 border border-slate-200 rounded-2xl p-3.5 md:p-4 space-y-3';
+            div.innerHTML = `
+                <div class="flex justify-between items-center border-b border-slate-200/80 pb-2.5">
+                    <span class="font-extrabold text-xs text-petrol-950 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-violet-700 text-white text-[11px] font-black flex items-center justify-center d-curt-seq">1</span>
+                        Plise Perde Satırı
+                    </span>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="copyDealerCurtainPrev(${rid})" class="bg-white hover:bg-violet-50 text-violet-800 border border-slate-200 px-2.5 py-1 rounded-lg text-[11px] font-bold transition"><i class="fa-solid fa-copy mr-1"></i>Üstten Kopyala</button>
+                        <button type="button" onclick="removeDealerCurtainRow(${rid})" class="text-rose-600 hover:bg-rose-50 bg-white border border-slate-200 px-2.5 py-1 rounded-lg text-[11px] font-bold transition"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-6 gap-2.5 text-sm">
+                    <div>
+                        <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase">Adet</label>
+                        <input type="number" min="1" value="1" inputmode="numeric" oninput="calculateDealerCurtainRow(${rid})" class="dc-qty w-full border border-slate-200 bg-white rounded-xl px-3 py-2 font-black text-center text-petrol-800 outline-none focus:border-violet-500 tabular-nums">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase">Kumaş Serisi</label>
+                        <select onchange="onDealerCurtainFabricChange(${rid})" class="dc-fabric w-full border border-slate-200 bg-white rounded-xl px-3 py-2 font-bold outline-none focus:border-violet-500">${opts.fabHtml}</select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase">Kumaş Rengi</label>
+                        <select onchange="calculateDealerCurtainRow(${rid})" class="dc-fabcolor w-full border border-slate-200 bg-white rounded-xl px-3 py-2 font-bold outline-none focus:border-violet-500">${opts.fabColorHtml}</select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase">Kasa Rengi</label>
+                        <select onchange="calculateDealerCurtainRow(${rid})" class="dc-color w-full border border-slate-200 bg-white rounded-xl px-3 py-2 font-bold outline-none focus:border-violet-500">${opts.colHtml}</select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase">Montaj</label>
+                        <select onchange="calculateDealerCurtainRow(${rid})" class="dc-mount w-full border border-slate-200 bg-white rounded-xl px-3 py-2 font-bold outline-none focus:border-violet-500">${opts.mountHtml}</select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5 text-sm">
+                    <div>
+                        <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase">Mekanizma</label>
+                        <select onchange="calculateDealerCurtainRow(${rid})" class="dc-mech w-full border border-slate-200 bg-white rounded-xl px-3 py-2 font-bold outline-none focus:border-violet-500">${opts.mechHtml}</select>
+                    </div>
+                    <div class="md:col-span-2 grid grid-cols-[1fr_auto_1fr] gap-2 items-start">
+                        <div>
+                            <label class="block font-bold text-violet-700 mb-1 text-[10px] uppercase">EN (cm)</label>
+                            <input type="number" step="0.1" inputmode="decimal" oninput="calculateDealerCurtainRow(${rid})" class="dc-en w-full border border-violet-300 bg-white rounded-xl px-3 py-2 font-black text-center outline-none focus:ring-2 focus:ring-violet-500/20 tabular-nums" placeholder="0.0">
+                        </div>
+                        <div class="pt-5 flex items-center justify-center">
+                            <button type="button" onclick="swapDealerCurtainDims(${rid})" title="En / Boy Değiştir" class="w-8 h-9 bg-white hover:bg-violet-700 hover:text-white text-violet-800 border border-slate-200 rounded-xl shadow-xs transition"><i class="fa-solid fa-right-left text-xs"></i></button>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-violet-700 mb-1 text-[10px] uppercase">BOY (cm)</label>
+                            <input type="number" step="0.1" inputmode="decimal" oninput="calculateDealerCurtainRow(${rid})" class="dc-boy w-full border border-violet-300 bg-white rounded-xl px-3 py-2 font-black text-center outline-none focus:ring-2 focus:ring-violet-500/20 tabular-nums" placeholder="0.0">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase">Özel Not</label>
+                        <input type="text" class="dc-note w-full border border-slate-200 bg-white rounded-xl px-3 py-2 outline-none font-medium text-sm" placeholder="Örn: Salon Cam">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1 tabular-nums">
+                    <div class="bg-white p-2.5 rounded-xl border border-slate-200 flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-slate-500 uppercase">Alan (m²)</span>
+                        <b class="dc-out-m2 text-xs font-black text-violet-900">0.00</b>
+                    </div>
+                    <div class="bg-violet-50 p-2.5 rounded-xl border border-violet-200 flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-violet-700 uppercase">Perakende Satış Tutarı</span>
+                        <b class="dc-out-price text-sm font-black text-violet-700">0.00 ₺</b>
+                    </div>
+                </div>`;
+            cnt.appendChild(div);
+            resequenceDealerRows();
+            calculateDealerCurtainRow(rid);
+        }
+
+        function onDealerCurtainFabricChange(rid) {
+            const c = document.getElementById(`d-curt-row-${rid}`); if (!c) return;
+            const fabName = c.querySelector('.dc-fabric')?.value || '';
+            const opts = buildCurtainSelectOptions(fabName);
+            const fcSel = c.querySelector('.dc-fabcolor');
+            if (fcSel) fcSel.innerHTML = opts.fabColorHtml;
+            calculateDealerCurtainRow(rid);
+        }
+
+        function removeDealerCurtainRow(rid) {
+            const cnt = document.getElementById('dealerCurtainRows');
+            if (cnt && cnt.children.length <= 1) return showToast('En az bir perde satırı kalmalıdır.', 'warning');
+            document.getElementById(`d-curt-row-${rid}`)?.remove();
+            resequenceDealerRows();
+            calculateDealerCurtainGrandTotal();
+        }
+
+        function calculateDealerCurtainRow(rid) {
+            const c = document.getElementById(`d-curt-row-${rid}`); if (!c) return;
+            const qty = Math.max(1, parseInt(c.querySelector('.dc-qty').value) || 1);
+            const en = parseFloat(c.querySelector('.dc-en').value) || 0;
+            const boy = parseFloat(c.querySelector('.dc-boy').value) || 0;
+            if (en <= 0 || boy <= 0) {
+                c.querySelector('.dc-out-m2').innerText = '0.00';
+                c.querySelector('.dc-out-price').innerText = '0.00 ₺';
+                calculateDealerCurtainGrandTotal();
+                return;
+            }
+            const cfg = getCurtainCfg();
+            const fSel = c.querySelector('.dc-fabric');
+            const mSel = c.querySelector('.dc-mech');
+            const mtSel = c.querySelector('.dc-mount');
+            const fabM2Cost = safeNumber(fSel?.selectedOptions[0]?.getAttribute('data-cost'), 200);
+            const mechExtra = safeNumber(mSel?.selectedOptions[0]?.getAttribute('data-extra'), 0);
+            const mountFee = safeNumber(mtSel?.selectedOptions[0]?.getAttribute('data-fee'), 100);
+            const fixedM2Cost = safeNumber(cfg.fixedM2Cost, 120);
+            const retailMult = Math.max(1, safeNumber(cfg.retailMultiplier, 3));
+            const minArea = safeNumber(appSettings.minM2, 1.0);
+            const totalM2 = Math.max((en * boy) / 10000, minArea) * qty;
+            const rowCost = roundMoney((totalM2 * (fabM2Cost + fixedM2Cost)) + (mechExtra * qty));
+            const rowRetail = roundMoney((rowCost * retailMult) + (mountFee * qty));
+            c.querySelector('.dc-out-m2').innerText = totalM2.toFixed(2);
+            c.querySelector('.dc-out-price').innerText = `${rowRetail.toFixed(2)} ₺`;
+            calculateDealerCurtainGrandTotal();
+        }
+
+        function swapDealerCurtainDims(rid) {
+            const c = document.getElementById(`d-curt-row-${rid}`); if (!c) return;
+            const en = c.querySelector('.dc-en'), boy = c.querySelector('.dc-boy');
+            if (!en || !boy) return;
+            const tmp = en.value; en.value = boy.value; boy.value = tmp;
+            calculateDealerCurtainRow(rid);
+        }
+
+        function copyDealerCurtainPrev(rid) {
+            const c = document.getElementById(`d-curt-row-${rid}`); if (!c) return;
+            const prev = c.previousElementSibling;
+            if (!prev) return showToast('Kopyalanacak üst satır yok.', 'warning');
+            c.querySelector('.dc-qty').value = prev.querySelector('.dc-qty')?.value || 1;
+            c.querySelector('.dc-fabric').value = prev.querySelector('.dc-fabric')?.value || '';
+            onDealerCurtainFabricChange(rid);
+            if (c.querySelector('.dc-fabcolor')) c.querySelector('.dc-fabcolor').value = prev.querySelector('.dc-fabcolor')?.value || '';
+            c.querySelector('.dc-color').value = prev.querySelector('.dc-color')?.value || '';
+            c.querySelector('.dc-mount').value = prev.querySelector('.dc-mount')?.value || '';
+            c.querySelector('.dc-mech').value = prev.querySelector('.dc-mech')?.value || '';
+            c.querySelector('.dc-en').value = prev.querySelector('.dc-en')?.value || '';
+            c.querySelector('.dc-boy').value = prev.querySelector('.dc-boy')?.value || '';
+            calculateDealerCurtainRow(rid);
+        }
+
+        function calculateDealerCurtainGrandTotal() {
+            let total = 0, totalM2 = 0;
+            document.querySelectorAll('#dealerCurtainRows .dc-out-price').forEach(el => {
+                total += safeNumber(el.innerText.replace(/[^\d,.-]/g, '').replace(',', '.'), 0);
+            });
+            document.querySelectorAll('#dealerCurtainRows .dc-out-m2').forEach(el => {
+                totalM2 += safeNumber(el.innerText.replace(/[^\d,.-]/g, '').replace(',', '.'), 0);
+            });
+            const disp = document.getElementById('dealerCurtainGrandTotal');
+            if (disp) disp.innerText = `${total.toFixed(2)} ₺`;
+            const m2Disp = document.getElementById('dealerCurtainTotalM2');
+            if (m2Disp) m2Disp.innerText = `${totalM2.toFixed(2)} m²`;
+            return roundMoney(total);
+        }
+
+        function resequenceDealerRows() {
+            document.querySelectorAll('#dealerSineklikRows > div').forEach((c, i) => {
+                const s = c.querySelector('.d-sin-seq'); if (s) s.innerText = i + 1;
+            });
+            document.querySelectorAll('#dealerCurtainRows > div').forEach((c, i) => {
+                const s = c.querySelector('.d-curt-seq'); if (s) s.innerText = i + 1;
+            });
+        }
+
+        function recalculateDealerAll() {
+            document.querySelectorAll('#dealerSineklikRows > div').forEach(c => {
+                calculateDealerSineklikRow(c.id.replace('d-sin-row-', ''));
+            });
+            document.querySelectorAll('#dealerCurtainRows > div').forEach(c => {
+                calculateDealerCurtainRow(c.id.replace('d-curt-row-', ''));
+            });
+        }
+
+        function submitDealerOrder(mode) {
+            const nameRaw = (document.getElementById('dealerCustomerName')?.value || '').trim();
+            const phone = (document.getElementById('dealerCustomerPhone')?.value || '').trim();
+            const address = (document.getElementById('dealerCustomerAddress')?.value || '').trim() || 'Alt Bayi Siparişi';
+            if (!nameRaw || !phone) {
+                return showToast('Lütfen Bayi/Müşteri Adı ve Telefon numarasını giriniz!', 'error');
+            }
+            const customerName = nameRaw.toUpperCase().includes('[ALT BAYİ]') ? nameRaw : `[ALT BAYİ] ${nameRaw}`;
+            const items = [];
+            let grandTotal = 0;
+
+            if (mode === 'sineklik') {
+                document.querySelectorAll('#dealerSineklikRows > div').forEach(c => {
+                    const pType = c.querySelector('.d-prod')?.value || '';
+                    const mType = c.querySelector('.d-mtype')?.value || '';
+                    const color = c.querySelector('.d-color')?.value || '';
+                    const en = parseFloat(c.querySelector('.d-en')?.value) || 0;
+                    const boy = parseFloat(c.querySelector('.d-boy')?.value) || 0;
+                    const qty = Math.max(1, parseInt(c.querySelector('.d-qty')?.value) || 1);
+                    if (!pType || !mType || !color || en <= 0 || boy <= 0) return;
+
+                    const dir = c.querySelector('.d-opt-dir')?.value || '';
+                    const menteseliTip = c.querySelector('.d-opt-menteseli')?.value || '';
+                    const tulType = c.querySelector('.d-opt-tul')?.value || '';
+                    const magnetType = c.querySelector('.d-opt-magnet')?.value || '';
+                    const caseType = c.querySelector('.d-opt-case')?.value || '';
+                    const note = (c.querySelector('.d-note')?.value || '').trim();
+
+                    const accs = getDealerRowAccessories(c);
+                    const res = computeRowFinancials({
+                        qty, pT: pType, mT: mType, en, boy, dir, menteseliTip, tulType, magnetType, caseType, tariff: 'montajli', customAccessories: accs
+                    }, appSettings);
+
+                    items.push({
+                        qty, pType, mType, color, en, boy, dir, menteseliTip, tulType, magnetType, caseType,
+                        note: note ? `[ALT BAYİ] ${note}` : '[ALT BAYİ]',
+                        tac: res.tac, dikme: res.dikme, kanat: res.kanat, tul: res.tul, ip: res.ip,
+                        m2: res.m2.toFixed(2),
+                        price: `${res.price.toFixed(2)} ₺`,
+                        customAccessories: accs
+                    });
+                    grandTotal += res.price;
+                });
+            } else {
+                const cfg = getCurtainCfg();
+                const fixedM2Cost = safeNumber(cfg.fixedM2Cost, 120);
+                const retailMult = Math.max(1, safeNumber(cfg.retailMultiplier, 3));
+                const minArea = safeNumber(appSettings.minM2, 1.0);
+                document.querySelectorAll('#dealerCurtainRows > div').forEach(c => {
+                    const qty = Math.max(1, parseInt(c.querySelector('.dc-qty')?.value) || 1);
+                    const en = parseFloat(c.querySelector('.dc-en')?.value) || 0;
+                    const boy = parseFloat(c.querySelector('.dc-boy')?.value) || 0;
+                    if (en <= 0 || boy <= 0) return;
+                    const fSel = c.querySelector('.dc-fabric');
+                    const mSel = c.querySelector('.dc-mech');
+                    const mtSel = c.querySelector('.dc-mount');
+                    const fabricName = fSel?.value || 'PLİSE PERDE';
+                    const fabricCode = c.querySelector('.dc-fabcolor')?.value || '';
+                    const color = c.querySelector('.dc-color')?.value || 'BEYAZ';
+                    const mountType = mtSel?.value || 'Vidalı sistem';
+                    const mechType = mSel?.value || 'Standart';
+                    const note = (c.querySelector('.dc-note')?.value || '').trim();
+
+                    const fabM2Cost = safeNumber(fSel?.selectedOptions[0]?.getAttribute('data-cost'), 200);
+                    const mechExtra = safeNumber(mSel?.selectedOptions[0]?.getAttribute('data-extra'), 0);
+                    const mountFee = safeNumber(mtSel?.selectedOptions[0]?.getAttribute('data-fee'), 100);
+                    const specs = computeCurtainTechnicalSpecs(en, boy);
+                    const totalM2 = Math.max((en * boy) / 10000, minArea) * qty;
+                    const rowCost = roundMoney((totalM2 * (fabM2Cost + fixedM2Cost)) + (mechExtra * qty));
+                    const rowRetail = roundMoney((rowCost * retailMult) + (mountFee * qty));
+
+                    items.push({
+                        qty,
+                        pType: 'plise-perde',
+                        mType: 'ic',
+                        color,
+                        en, boy,
+                        fabricName,
+                        fabricCode,
+                        mountType,
+                        mechType,
+                        note: note ? `[ALT BAYİ] ${note}` : `[ALT BAYİ] ${fabricName}${fabricCode ? ' - ' + fabricCode : ''}`,
+                        tac: specs.profCut,
+                        dikme: boy.toFixed(1),
+                        kanat: specs.fabCut,
+                        tul: `${specs.pleatCount} Kat`,
+                        ip: `${specs.holeCount}D: ${specs.holesText}`,
+                        m2: totalM2.toFixed(2),
+                        costNum: rowCost,
+                        price: `${rowRetail.toFixed(2)} ₺`,
+                        customAccessories: []
+                    });
+                    grandTotal += rowRetail;
+                });
+            }
+
+            if (!items.length) {
+                return showToast('Lütfen en az bir geçerli ölçü satırı giriniz!', 'error');
+            }
+
+            const finalAmount = roundMoney(grandTotal);
+            const newOrder = {
+                id: String(Date.now()).slice(-6),
+                date: new Date().toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+                customerName,
+                customerPhone: phone,
+                customerAddress: address,
+                tariff: mode === 'sineklik' ? 'montajli' : 'perakende',
+                kdvType: 'haric',
+                extraWork: 0,
+                discountRate: 0,
+                deposit: 0,
+                items,
+                totalAmount: finalAmount,
+                total: `${finalAmount.toFixed(2)} ₺`,
+                source: 'dealer_portal',
+                updatedAtMs: Date.now()
+            };
+
+            if (!Array.isArray(appSettings.cart)) appSettings.cart = [];
+            appSettings.cart.unshift(newOrder);
+            StorageManager.save(appSettings);
+            if (typeof renderCartUI === 'function') renderCartUI();
+
+            if (mode === 'sineklik') {
+                document.getElementById('dealerSineklikRows').innerHTML = '';
+                addDealerSineklikRow();
+                calculateDealerSineklikGrandTotal();
+            } else {
+                document.getElementById('dealerCurtainRows').innerHTML = '';
+                addDealerCurtainRow();
+                calculateDealerCurtainGrandTotal();
+            }
+
+            showToast(`Sipariş #${newOrder.id} (${newOrder.total}) merkez sisteme iletildi!`, 'success');
+        }
+
     </script>
 </body>
 </html>
