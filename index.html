@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -16,6 +17,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 
     <script>
         if (window.tailwind) {
@@ -144,6 +146,35 @@
 <body class="min-h-screen flex flex-col text-slate-800 overflow-hidden bg-slate-100">
 
     <!-- TOAST BİLDİRİM ALANI -->
+
+    <!-- YETKİLİ FİREBASE ADMİN GİRİŞ MODALI (SEÇENEK B) -->
+    <div id="firebaseAdminAuthModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-[10050] flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl w-full max-w-sm shadow-2xl p-6 space-y-4 border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl bg-petrol-100 text-petrol-800 flex items-center justify-center"><i class="fa-solid fa-user-shield"></i></span>
+                    <div>
+                        <h3 class="font-black text-petrol-950 text-sm">Yetkili Bulut Girişi</h3>
+                        <p class="text-[11px] text-slate-500 font-medium">Firebase Admin E-posta &amp; Şifre</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeFirebaseAdminAuthModal()" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="handleFirebaseAdminLogin(event)" class="space-y-3">
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Admin E-posta</label>
+                    <input type="email" id="fbAdminEmail" required placeholder="admin@fixhouse.com" class="w-full border border-slate-200 bg-slate-50 focus:bg-white rounded-xl px-3 py-2.5 text-sm font-bold outline-none focus:border-petrol-500">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Şifre</label>
+                    <input type="password" id="fbAdminPassword" required placeholder="••••••••" class="w-full border border-slate-200 bg-slate-50 focus:bg-white rounded-xl px-3 py-2.5 text-sm font-bold outline-none focus:border-petrol-500">
+                </div>
+                <div id="fbAdminAuthErr" class="hidden text-xs font-bold text-rose-600 bg-rose-50 p-2.5 rounded-xl border border-rose-200"></div>
+                <button type="submit" class="w-full bg-petrol-800 hover:bg-petrol-900 text-white font-bold py-3 rounded-xl text-sm shadow-md transition">Bulut Oturumunu Aç</button>
+            </form>
+        </div>
+    </div>
+
     <div id="toastContainer" class="fixed top-4 right-4 z-[99999] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none no-print"></div>
 
     <!-- GÜVENLİK VE PIN GİRİŞ EKRANI -->
@@ -1635,7 +1666,7 @@
             clearTimeout(cloudPushTimer);
             cloudPushTimer = setTimeout(() => {
                 if (!dbRef || isApplyingRemote) return;
-                dbRef.set(cleanData).catch(err => console.error("Cloud push error:", err));
+                dbRef.set(cleanData).then(() => publishPublicPricing()).catch(err => console.error("Cloud push error:", err));
             }, 700);
         }
 
@@ -1778,6 +1809,95 @@
             dismissErrorBanner();
         }
 
+        let dealerOrdersListenerAttached = false;
+        let publicPricingListenerAttached = false;
+
+        function publishPublicPricing() {
+            try {
+                if (!window.firebase || !firebase.apps.length) return;
+                const user = firebase.auth ? firebase.auth().currentUser : null;
+                if (user && user.isAnonymous) return; // Only Admin publishes pricing
+                const payload = {
+                    montajPrice: safeNumber(appSettings.montajPrice, 220),
+                    minM2: safeNumber(appSettings.minM2, 1.0),
+                    productGroups: toSafeArray(appSettings.productGroups),
+                    curtainSettings: appSettings.curtainSettings || DEFAULT_CURTAIN_SETTINGS,
+                    updatedAtMs: Date.now()
+                };
+                firebase.database().ref('publicPricing').set(JSON.parse(JSON.stringify(payload))).catch(() => {});
+            } catch (e) {}
+        }
+
+        function attachPublicPricingListener() {
+            if (publicPricingListenerAttached || !window.firebase || !firebase.apps.length) return;
+            publicPricingListenerAttached = true;
+            firebase.database().ref('publicPricing').on('value', snap => {
+                const pub = snap.val();
+                if (!pub) return;
+                if (pub.montajPrice !== undefined) appSettings.montajPrice = safeNumber(pub.montajPrice, appSettings.montajPrice);
+                if (pub.minM2 !== undefined) appSettings.minM2 = safeNumber(pub.minM2, appSettings.minM2);
+                if (Array.isArray(pub.productGroups) && pub.productGroups.length) appSettings.productGroups = pub.productGroups;
+                if (pub.curtainSettings) appSettings.curtainSettings = pub.curtainSettings;
+                if (!document.getElementById('dealerPortalOverlay')?.classList.contains('hidden')) {
+                    recalculateDealerAll();
+                }
+            }, () => {});
+        }
+
+        function attachDealerOrdersListener() {
+            if (dealerOrdersListenerAttached || !window.firebase || !firebase.apps.length) return;
+            dealerOrdersListenerAttached = true;
+            firebase.database().ref('dealerOrders').on('value', snap => {
+                const ordersObj = snap.val();
+                if (!ordersObj || typeof ordersObj !== 'object') return;
+                const keys = Object.keys(ordersObj);
+                if (!keys.length) return;
+                let addedCount = 0;
+                if (!Array.isArray(appSettings.cart)) appSettings.cart = [];
+                keys.forEach(k => {
+                    const ord = ordersObj[k];
+                    if (ord && ord.id && !appSettings.cart.some(x => x.id === ord.id)) {
+                        appSettings.cart.unshift(ord);
+                        addedCount++;
+                    }
+                    firebase.database().ref('dealerOrders/' + k).remove().catch(() => {});
+                });
+                if (addedCount > 0) {
+                    StorageManager.save(appSettings);
+                    if (typeof renderCartUI === 'function') renderCartUI();
+                    showToast(`${addedCount} yeni Alt Bayi siparişi sepete düştü!`, 'success');
+                }
+            }, () => {});
+        }
+
+        function openFirebaseAdminAuthModal() {
+            document.getElementById('fbAdminAuthErr')?.classList.add('hidden');
+            document.getElementById('firebaseAdminAuthModal')?.classList.remove('hidden');
+        }
+
+        function closeFirebaseAdminAuthModal() {
+            document.getElementById('firebaseAdminAuthModal')?.classList.add('hidden');
+        }
+
+        function handleFirebaseAdminLogin(e) {
+            e.preventDefault();
+            const email = (document.getElementById('fbAdminEmail')?.value || '').trim();
+            const pass = document.getElementById('fbAdminPassword')?.value || '';
+            const errEl = document.getElementById('fbAdminAuthErr');
+            if (!window.firebase || !firebase.auth) return;
+            firebase.auth().signInWithEmailAndPassword(email, pass).then(() => {
+                closeFirebaseAdminAuthModal();
+                showToast('Yetkili bulut oturumu açıldı!', 'success');
+                dealerOrdersListenerAttached = false;
+                initCloudSync();
+            }).catch(err => {
+                if (errEl) {
+                    errEl.textContent = 'Giriş başarısız: ' + (err.message || 'Bilgileri kontrol edin.');
+                    errEl.classList.remove('hidden');
+                }
+            });
+        }
+
         function initCloudSync() {
             const dot = document.getElementById('syncDot'), txt = document.getElementById('syncText');
             const cfg = getActiveCloudConfig();
@@ -1791,10 +1911,36 @@
                 if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-400 inline-block animate-pulse";
                 if (txt) txt.innerText = "Bağlanıyor...";
 
-                dbRef.on('value', snap => applyCloudStateFromSnapshot(snap), err => {
-                    if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-500 inline-block";
-                    if (txt) txt.innerText = "Çevrimdışı";
-                });
+                const startListeners = () => {
+                    attachPublicPricingListener();
+                    dbRef.off('value');
+                    dbRef.on('value', snap => {
+                        applyCloudStateFromSnapshot(snap);
+                        publishPublicPricing();
+                        attachDealerOrdersListener();
+                    }, err => {
+                        if (err && String(err.code || err.message || '').toLowerCase().includes('permission')) {
+                            if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-500 inline-block";
+                            if (txt) txt.innerText = "Admin Girişi Gerekli";
+                            const lockHidden = document.getElementById('authLockScreen')?.classList.contains('hidden');
+                            if (lockHidden) openFirebaseAdminAuthModal();
+                        } else {
+                            if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-500 inline-block";
+                            if (txt) txt.innerText = "Çevrimdışı";
+                        }
+                    });
+                };
+
+                if (firebase.auth) {
+                    const user = firebase.auth().currentUser;
+                    if (!user) {
+                        firebase.auth().signInAnonymously().then(startListeners).catch(startListeners);
+                    } else {
+                        startListeners();
+                    }
+                } else {
+                    startListeners();
+                }
             } catch (e) {
                 if (dot) dot.className = "w-2 h-2 rounded-full bg-slate-400 inline-block";
                 if (txt) txt.innerText = "Yerel Mod";
@@ -5519,10 +5665,15 @@
                 updatedAtMs: Date.now()
             };
 
-            if (!Array.isArray(appSettings.cart)) appSettings.cart = [];
-            appSettings.cart.unshift(newOrder);
-            StorageManager.save(appSettings);
-            if (typeof renderCartUI === 'function') renderCartUI();
+            const fbUser = (window.firebase && firebase.auth) ? firebase.auth().currentUser : null;
+            if (window.firebase && firebase.apps.length && (!fbUser || fbUser.isAnonymous)) {
+                firebase.database().ref('dealerOrders/' + newOrder.id).set(JSON.parse(JSON.stringify(newOrder))).catch(err => console.error('Dealer order push error:', err));
+            } else {
+                if (!Array.isArray(appSettings.cart)) appSettings.cart = [];
+                appSettings.cart.unshift(newOrder);
+                StorageManager.save(appSettings);
+                if (typeof renderCartUI === 'function') renderCartUI();
+            }
 
             if (mode === 'sineklik') {
                 document.getElementById('dealerSineklikRows').innerHTML = '';
@@ -5540,3 +5691,4 @@
     </script>
 </body>
 </html>
+```
