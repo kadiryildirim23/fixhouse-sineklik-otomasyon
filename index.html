@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -143,7 +142,7 @@
             .hidden { display: none !important; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col text-slate-800 overflow-hidden bg-slate-100">
+<body class="h-[100dvh] flex flex-col text-slate-800 overflow-hidden bg-slate-100">
 
     <!-- TOAST BİLDİRİM ALANI -->
 
@@ -357,7 +356,7 @@
         <button onclick="dismissErrorBanner()" class="bg-red-800 hover:bg-red-900 text-white px-2.5 py-1 rounded-md text-[10px] transition">Kapat</button>
     </div>
 
-    <div id="appContainer" class="flex-grow flex flex-col md:flex-row w-full h-screen overflow-hidden bg-slate-100">
+    <div id="appContainer" class="flex-1 min-h-0 flex flex-col md:flex-row w-full h-[100dvh] overflow-hidden bg-slate-100">
         <!-- SIDEBAR -->
         <aside class="hidden md:flex md:w-64 bg-petrol-950 text-white flex-col shadow-2xl z-30 flex-shrink-0 border-r border-petrol-900">
             <div class="p-5 border-b border-petrol-900/90 flex justify-start items-center gap-3 relative overflow-hidden">
@@ -444,7 +443,7 @@
                 </div>
             </header>
 
-            <main class="flex-1 overflow-y-auto p-3 md:p-6 space-y-5" id="mainScrollArea">
+            <main class="flex-1 min-h-0 overflow-y-auto p-3 pb-28 md:p-6 md:pb-8 space-y-5" id="mainScrollArea">
                 <!-- MODÜL 1: SİPARİŞ & ÖLÇÜ -->
                 <section id="sec-order" class="space-y-4 md:space-y-5 max-w-7xl mx-auto">
                     <!-- Müşteri Bilgileri -->
@@ -5691,4 +5690,3 @@
     </script>
 </body>
 </html>
-```
