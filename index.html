@@ -239,9 +239,14 @@ background: #2dd4bf; border-radius: 99px;
 class="w-full px-3.5 py-2 bg-slate-50 border-2 border-slate-200 rounded-xl font-bold text-sm text-petrol-950 focus:bg-white focus:border-petrol-600 outline-none transition">
 </div>
 <div>
-<label class="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1">Şifre</label>
+<label class="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1">Şifre / PIN</label>
+<div class="relative">
 <input type="password" id="loginPasswordInput" placeholder="••••••" autocomplete="current-password"
-class="w-full px-3.5 py-2 bg-slate-50 border-2 border-slate-200 rounded-xl font-black tracking-widest text-sm text-petrol-950 focus:bg-white focus:border-petrol-600 outline-none transition">
+class="w-full px-3.5 py-2 pr-10 bg-slate-50 border-2 border-slate-200 rounded-xl font-black tracking-widest text-sm text-petrol-950 focus:bg-white focus:border-petrol-600 outline-none transition">
+<button type="button" onclick="const inp=document.getElementById('loginPasswordInput'); const ic=this.querySelector('i'); if(inp){ const show=inp.type==='password'; inp.type=show?'text':'password'; if(ic) ic.className=show?'fa-solid fa-eye-slash':'fa-solid fa-eye'; }" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-petrol-700 p-1" aria-label="Şifreyi Göster">
+<i class="fa-solid fa-eye"></i>
+</button>
+</div>
 </div>
 <div id="loginErrorMsg" class="hidden text-xs font-bold text-red-600 bg-red-50 p-2 rounded-xl border border-red-200 flex items-center justify-center gap-1.5">
 <i class="fa-solid fa-circle-exclamation"></i> Hatalı e-posta veya şifre! Lütfen tekrar deneyin.
@@ -2051,13 +2056,11 @@ const pass = sanitizeText(passInp ? passInp.value : '');
 const mPass = sanitizeText(appSettings.masterPassword || '903703');
 const wPin = sanitizeText(appSettings.workshopPin || '');
 ​let matchedUser = null;
-if (email === mEmail && pass === mPass) {
+if ((email === mEmail || !email) && (pass === mPass || isPinValid(pass))) {
 matchedUser = { role: 'master', name: 'Kadir Yıldırım', email: mEmail, allowedTabs: ALL_APP_TABS, canEdit: true, canChangeOwnPassword: true };
 } else if (email) {
 const found = toSafeArray(appSettings.authorizedUsers).find(u => sanitizeText(u.email).toLowerCase() === email && sanitizeText(u.password) === pass);
 if (found) matchedUser = { ...found, role: 'custom' };
-} else if (isPinValid(pass)) {
-matchedUser = { role: 'master', name: 'Yönetici', email: mEmail, allowedTabs: ALL_APP_TABS, canEdit: true, canChangeOwnPassword: true };
 } else if (wPin && pass === wPin) {
 matchedUser = 'workshop';
 }
@@ -2690,7 +2693,7 @@ box.innerHTML = m.map(c => <div class="p-3 border-b border-slate-100 hover:bg-pe
 target.parentElement.appendChild(box); box.classList.remove('hidden');
 }
 nameInput.addEventListener('input', e => renderS(filterC(e.target.value), nameInput));
-    phoneInput.addEventListener('input', e => renderS(filterC(e.target.value), phoneInput));
+phoneInput.addEventListener('input', e => renderS(filterC(e.target.value), phoneInput));
 document.addEventListener('click', e => { if (e.target !== nameInput && e.target !== phoneInput && !box.contains(e.target)) box.classList.add('hidden'); });
 }
 ​function setupCustomerAutocomplete() {
@@ -5295,7 +5298,7 @@ placeholder: 'Şifre',
 inputType: 'password',
 okText: 'Giriş Yap',
 onConfirm: (entered) => {
-const expected = sanitizeText(appSettings.dealerPin || '2323');
+const expected = sanitizeText(appSettings.dealerPin || '2323') || '2323';
 if (sanitizeText(entered) === expected) {
 openDealerPortal(mode, true);
 } else {
