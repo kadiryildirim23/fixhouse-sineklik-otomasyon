@@ -460,7 +460,7 @@
                                 <span class="text-[10px] text-rose-600 font-bold bg-rose-50 border border-rose-100 px-2.5 py-1 rounded-full whitespace-nowrap">* Zorunlu</span>
                             </div>
                         </div>
-                        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 relative">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 relative">
                             <div class="relative">
                                 <i class="fa-solid fa-user text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                                 <input type="text" id="custName" autocapitalize="words" autocomplete="name" oninput="debouncedSaveFormDraft()" class="w-full pl-9 pr-3 py-2.5 border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:border-petrol-500 focus:ring-2 focus:ring-petrol-500/15 font-semibold placeholder-slate-400 transition outline-none" placeholder="Müşteri Adı Soyadı *">
@@ -472,10 +472,6 @@
                             <div class="relative">
                                 <i class="fa-solid fa-location-dot text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                                 <input type="text" id="custAddress" autocapitalize="sentences" oninput="debouncedSaveFormDraft()" class="w-full pl-9 pr-3 py-2.5 border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:border-petrol-500 focus:ring-2 focus:ring-petrol-500/15 font-semibold placeholder-slate-400 transition outline-none" placeholder="Teslimat / Montaj Adresi">
-                            </div>
-                            <div class="relative">
-                                <i class="fa-solid fa-calendar-day text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                                <input type="date" id="orderCustomDate" title="Sipariş Tarihi (Boş bırakılırsa bugünün tarihi alınır)" class="w-full pl-9 pr-3 py-2.5 border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:border-petrol-500 focus:ring-2 focus:ring-petrol-500/15 font-semibold text-slate-700 transition outline-none">
                             </div>
                         </div>
                     </div>
@@ -566,7 +562,7 @@
                                 <span class="text-[10px] text-rose-600 font-bold bg-rose-50 border border-rose-100 px-2.5 py-1 rounded-full whitespace-nowrap">* Zorunlu</span>
                             </div>
                         </div>
-                        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                             <div class="relative">
                                 <i class="fa-solid fa-user text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                                 <input type="text" id="curtCustName" class="w-full pl-9 pr-3 py-2.5 border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:border-petrol-500 font-semibold placeholder-slate-400 outline-none" placeholder="Müşteri Adı Soyadı *">
@@ -578,10 +574,6 @@
                             <div class="relative">
                                 <i class="fa-solid fa-location-dot text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                                 <input type="text" id="curtCustAddress" class="w-full pl-9 pr-3 py-2.5 border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:border-petrol-500 font-semibold placeholder-slate-400 outline-none" placeholder="Teslimat / Montaj Adresi">
-                            </div>
-                            <div class="relative">
-                                <i class="fa-solid fa-calendar-day text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                                <input type="date" id="curtCustomDate" title="Sipariş Tarihi (Boş bırakılırsa bugünün tarihi alınır)" class="w-full pl-9 pr-3 py-2.5 border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:border-petrol-500 font-semibold text-slate-700 outline-none">
                             </div>
                         </div>
                     </div>
@@ -754,9 +746,9 @@
                         </div>
                     </div>
 
-                    <div id="ledgerOverdueBanner" class="p-3.5 bg-rose-50 border border-rose-200 rounded-xl flex items-center justify-between gap-2 text-xs text-rose-800 font-bold hidden shadow-xs">
+                    <div id="ledgerOverdueBanner" class="p-3.5 bg-rose-50 border border-rose-200 rounded-xl flex items-center justify-between text-xs text-rose-800 font-bold hidden shadow-xs">
                         <div class="flex items-center gap-2.5"><i class="fa-solid fa-triangle-exclamation text-rose-600 text-base"></i><span id="ledgerOverdueText">Vadesi gelen veya geciken müşteri ödemeleri var!</span></div>
-                        <button type="button" id="btnOverdueBannerFilter" onclick="toggleOverdueLedgerFilter()" class="bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-[11px] px-3.5 py-1.5 rounded-full font-black transition shadow-xs whitespace-nowrap cursor-pointer">Ödeme Bekliyor</button>
+                        <span class="bg-rose-600 text-white text-[10px] px-2.5 py-1 rounded-full font-black">Ödeme Bekliyor</span>
                     </div>
 
                     <div>
@@ -773,7 +765,6 @@
                                         <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
                                         <input type="search" id="ledgerSearchInput" oninput="renderLedgerUI()" placeholder="İsim veya telefon ara..." class="pl-8 pr-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:border-petrol-500 outline-none w-full">
                                     </div>
-                                    <button type="button" id="btnLedgerOverdueFilter" onclick="toggleOverdueLedgerFilter()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs px-3 py-2 rounded-xl font-bold transition shadow-xs flex items-center gap-1.5"><i class="fa-solid fa-clock"></i> Ödeme Bekleyenler</button>
                                     <button onclick="exportLedgerExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3.5 py-2 rounded-xl font-bold transition shadow-xs flex items-center gap-1.5"><i class="fa-solid fa-file-excel"></i> Excel</button>
                                     <button onclick="openNewCustomerModal()" class="bg-petrol-800 hover:bg-petrol-900 text-white text-xs px-4 py-2 rounded-xl font-bold transition shadow-xs flex items-center gap-1.5"><i class="fa-solid fa-user-plus"></i> Yeni Cari Kart</button>
                                 </div>
@@ -790,20 +781,8 @@
                     </div>
                 </section>
 
-                <!-- MODÜL 3.5: İŞ YERİ GİDERLERİ & ŞAHSİ GİDERLER -->
+                <!-- MODÜL 3.5: İŞ YERİ GİDERLERİ & FATURA TAKİBİ -->
                 <section id="sec-expenses" class="space-y-5 hidden max-w-7xl mx-auto">
-                    <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-xs">
-                        <div class="flex flex-wrap gap-2">
-                            <button type="button" onclick="switchExpenseSubTab('business')" id="subtab-exp-business" class="py-2 px-4 font-black text-xs bg-petrol-800 text-white rounded-xl shadow-xs transition flex items-center gap-2">
-                                <i class="fa-solid fa-building"></i> İş Yeri Giderleri
-                            </button>
-                            <button type="button" onclick="switchExpenseSubTab('personal')" id="subtab-exp-personal" class="py-2 px-4 font-bold text-xs text-slate-600 hover:bg-slate-100 rounded-xl transition flex items-center gap-2">
-                                <i class="fa-solid fa-user-shield text-indigo-500"></i> Şahsi Giderlerim
-                            </button>
-                        </div>
-                        <span id="expenseSubTabHint" class="text-[11px] font-bold text-slate-500 px-2">İşletme kâr / zarar hesabına dahil edilir.</span>
-                    </div>
-
                     <div id="expenseAlertBanner" class="hidden p-4 bg-gradient-to-r from-rose-50 to-amber-50 border border-rose-200 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-lg flex-shrink-0"><i class="fa-solid fa-bell"></i></div>
@@ -1671,7 +1650,7 @@
                     { id: 'cm-3', name: 'Çift Yönlü (Up-Down)', extraCost: 85 }
                 ]
             },
-            cart: [], productionArchive: [], expenses: [], personalExpenses: [], customers: [], deletedIds: []
+            cart: [], productionArchive: [], expenses: [], customers: [], deletedIds: []
         };
 
         let dbRef = null;
@@ -1748,17 +1727,6 @@
                 }
             });
 
-            const pExpMap = new Map();
-            toSafeArray(localData.personalExpenses).forEach(e => { if (e && e.id && !deletedSet.has(e.id)) pExpMap.set(e.id, e); });
-            toSafeArray(cloudData.personalExpenses).forEach(e => {
-                if (e && e.id && !deletedSet.has(e.id)) {
-                    const ex = pExpMap.get(e.id);
-                    const eTime = e.updatedAtMs || cloudTime;
-                    const exTime = ex ? (ex.updatedAtMs || localTime) : 0;
-                    if (!ex || eTime >= exTime) pExpMap.set(e.id, e);
-                }
-            });
-
             const custMap = new Map();
             toSafeArray(localData.customers).forEach(c => { if (c && c.id && !deletedSet.has(c.id)) custMap.set(c.id, JSON.parse(JSON.stringify(c))); });
             toSafeArray(cloudData.customers).forEach(c => {
@@ -1780,7 +1748,6 @@
             base.cart = Array.from(cartMap.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
             base.productionArchive = Array.from(archiveMap.values()).sort((a, b) => (b.archivedAtMs || b.createdAtMs || 0) - (a.archivedAtMs || a.createdAtMs || 0));
             base.expenses = Array.from(expMap.values()).sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
-            base.personalExpenses = Array.from(pExpMap.values()).sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
             base.customers = Array.from(custMap.values());
             base.deletedIds = Array.from(deletedSet).slice(-200);
             base.updatedAt = new Date(Math.max(localTime, cloudTime, Date.now())).toISOString();
@@ -1817,7 +1784,7 @@
             try {
                 const merged = resolveDataConflict(appSettings, cloudData);
                 appSettings = StorageManager.migrateAndHeal(merged);
-                const afterHash = stableHash({ c: appSettings.cart, a: appSettings.productionArchive, e: appSettings.expenses, pe: appSettings.personalExpenses, u: appSettings.customers });
+                const afterHash = stableHash({ c: appSettings.cart, a: appSettings.productionArchive, e: appSettings.expenses, u: appSettings.customers });
 
                 writeStorageValue(STORAGE_KEY, appSettings);
                 refreshAllUI();
@@ -1826,7 +1793,6 @@
                     c: toSafeArray(cloudData.cart),
                     a: toSafeArray(cloudData.productionArchive),
                     e: toSafeArray(cloudData.expenses),
-                    pe: toSafeArray(cloudData.personalExpenses),
                     u: toSafeArray(cloudData.customers)
                 });
                 if (afterHash !== cloudHash && dbRef) {
@@ -2068,7 +2034,6 @@
                 m.cart = toSafeArray(data.cart).map(o => ({ ...o, items: toSafeArray(o.items) }));
                 m.productionArchive = toSafeArray(data.productionArchive).map(o => ({ ...o, items: toSafeArray(o.items), archiveStatus: o.archiveStatus || 'Üretimde' }));
                 m.expenses = toSafeArray(data.expenses).map(e => ({ ...e, status: e.status || 'pending' }));
-                m.personalExpenses = toSafeArray(data.personalExpenses).map(e => ({ ...e, status: e.status || 'pending' }));
                 m.customers = toSafeArray(data.customers).map(c => ({ ...c, category: c.category || 'standard', transactions: toSafeArray(c.transactions) }));
                 m.deletedIds = toSafeArray(data.deletedIds);
                 m.updatedAt = data.updatedAt || new Date().toISOString();
@@ -2524,15 +2489,6 @@
                 : `Maliyet: ${roundMoney(raw).toFixed(2)} ₺`;
         }
 
-        function formatInputDateOrToday(inputId) {
-            const val = document.getElementById(inputId)?.value || '';
-            if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
-                const p = val.split('-');
-                return `${p[2]}.${p[1]}.${p[0]}`;
-            }
-            return new Date().toLocaleDateString('tr-TR');
-        }
-
         function getOrderData() {
             let items = [];
             document.querySelectorAll('#measureRowsContainer > div').forEach((c, i) => {
@@ -2547,7 +2503,7 @@
             });
             const nowMs = Date.now();
             return {
-                id: 'ORD-' + nowMs.toString().slice(-6), createdAtMs: nowMs, updatedAtMs: nowMs, date: formatInputDateOrToday('orderCustomDate'),
+                id: 'ORD-' + nowMs.toString().slice(-6), createdAtMs: nowMs, updatedAtMs: nowMs, date: new Date().toLocaleDateString('tr-TR'),
                 targetCustomerId: selectedSineklikCustomerId || null,
                 customerName: sanitizeText(document.getElementById('custName').value || 'İsimsiz Müşteri'), customerPhone: sanitizePhone(document.getElementById('custPhone').value || ''), customerAddress: sanitizeText(document.getElementById('custAddress').value || 'Elazığ Atölye Teslim'),
                 tariff: sanitizeText(document.getElementById('salesTariff').value), extraLabor: safeNumber(document.getElementById('extraLabor').value, 0), kdvStatus: sanitizeText(document.getElementById('kdvStatus').value), totalAmount: safeNumber(document.getElementById('grandTotalDisplay').innerText.replace(/[^\d,.-]/g, '').replace(',', '.'), 0), discountRate: 0, deposit: 0, items
@@ -2563,7 +2519,7 @@
                 onConfirm: () => {
                     clearFormDraft();
                     sineklikManualTotalOverride = null;
-                    document.getElementById('custName').value = ''; document.getElementById('custPhone').value = ''; document.getElementById('custAddress').value = ''; const ocd = document.getElementById('orderCustomDate'); if (ocd) ocd.value = '';
+                    document.getElementById('custName').value = ''; document.getElementById('custPhone').value = ''; document.getElementById('custAddress').value = '';
                     document.getElementById('salesTariff').value = ''; document.getElementById('extraLabor').value = '0'; document.getElementById('kdvStatus').value = 'haric';
                     document.getElementById('measureRowsContainer').innerHTML = ''; currentRowId = 0; addMeasureRow(); calculateGrandTotal();
                     showToast('Form temizlendi.', 'info');
@@ -2625,7 +2581,7 @@
                 return;
             }
 
-            let bulkToolbar = `<div class="bg-petrol-50 border border-petrol-200/80 p-3 rounded-xl mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3"><div class="flex items-center gap-2 pl-1"><input type="checkbox" id="selectAllCart" onchange="toggleAllCartItems(this.checked)" class="w-4 h-4 accent-petrol-700 rounded cursor-pointer"><label for="selectAllCart" class="font-bold text-petrol-950 text-xs cursor-pointer">Tümünü Seç</label></div><div class="flex flex-wrap gap-2 w-full md:w-auto"><button type="button" onclick="bulkAction('approve')" class="flex-1 md:flex-none bg-teal-600 hover:bg-teal-700 text-white text-[11px] px-3 py-2 rounded-lg font-bold transition shadow-xs"><i class="fa-solid fa-check-double mr-1"></i>Tümünü Onayla</button><button type="button" onclick="bulkAction('a4')" class="flex-1 md:flex-none bg-petrol-800 hover:bg-petrol-900 text-white text-[11px] px-3 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-file-pdf mr-1"></i>Seçili A4</button><button type="button" onclick="bulkAction('zebra')" class="flex-1 md:flex-none bg-slate-700 hover:bg-slate-800 text-white text-[11px] px-3 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-barcode mr-1"></i>Seçili Etiket</button><button type="button" onclick="bulkAction('whatsapp')" class="flex-1 md:flex-none bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] px-3 py-2 rounded-lg font-bold transition"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp</button><button type="button" onclick="bulkAction('delete')" class="flex-1 md:flex-none bg-rose-600 hover:bg-rose-700 text-white text-[11px] px-3 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-trash mr-1"></i>Sil</button></div></div>`;
+            let bulkToolbar = `<div class="bg-petrol-50 border border-petrol-200/80 p-3 rounded-xl mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3"><div class="flex items-center gap-2 pl-1"><input type="checkbox" id="selectAllCart" onchange="toggleAllCartItems(this.checked)" class="w-4 h-4 accent-petrol-700 rounded cursor-pointer"><label for="selectAllCart" class="font-bold text-petrol-950 text-xs cursor-pointer">Tümünü Seç</label></div><div class="flex flex-wrap gap-2 w-full md:w-auto"><button onclick="bulkAction('a4')" class="flex-1 md:flex-none bg-petrol-800 hover:bg-petrol-900 text-white text-[11px] px-3 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-file-pdf mr-1"></i>Seçili A4</button><button onclick="bulkAction('zebra')" class="flex-1 md:flex-none bg-slate-700 hover:bg-slate-800 text-white text-[11px] px-3 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-barcode mr-1"></i>Seçili Etiket</button><button onclick="bulkAction('whatsapp')" class="flex-1 md:flex-none bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] px-3 py-2 rounded-lg font-bold transition"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp</button><button onclick="bulkAction('delete')" class="flex-1 md:flex-none bg-rose-600 hover:bg-rose-700 text-white text-[11px] px-3 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-trash mr-1"></i>Sil</button></div></div>`;
 
             cnt.innerHTML = bulkToolbar + cart.map(o => {
                 const fin = computeOrderFinancials(o);
@@ -2664,26 +2620,6 @@
         function getSelectedCartOrders() { const ids = Array.from(document.querySelectorAll('.cart-item-checkbox:checked')).map(cb => cb.value); return (appSettings.cart || []).filter(o => ids.includes(o.id)); }
         function bulkAction(type) {
             const sel = getSelectedCartOrders();
-            if (type === 'approve') {
-                const targetOrders = sel.length ? sel : sortOrdersNewestFirst(appSettings.cart);
-                if (!targetOrders.length) return showToast("Sepette onaylanacak sipariş bulunmuyor!", "warning");
-                openConfirmDialog({
-                    title: 'Siparişleri Onayla (Çıktısız)',
-                    message: `${targetOrders.length} sipariş çıktı alınmadan onaylanıp Cari Defter'e ve Üretim Arşivi'ne (Teslim Edildi) aktarılsın mı?`,
-                    okText: 'Onayla ve Aktar',
-                    onConfirm: () => {
-                        targetOrders.forEach(o => {
-                            o.archiveStatus = 'Teslim Edildi';
-                            registerOrderToCustomerLedger(o);
-                            archiveOrderFromCart(o);
-                        });
-                        renderCartUI();
-                        calculateMaterialConsumption();
-                        showToast(`${targetOrders.length} sipariş onaylandı, Cari Defter'e ve Arşiv'e aktarıldı.`, 'success');
-                    }
-                });
-                return;
-            }
             if (!sel.length) return showToast("Lütfen en az bir sipariş seçiniz!", "warning");
             if (type === 'delete') {
                 verifyAdminPinAsync(`Seçilen ${sel.length} siparişi silmeyi`, () => {
@@ -3100,49 +3036,20 @@
             window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
-        let ledgerOverdueOnly = false;
-        function toggleOverdueLedgerFilter() {
-            ledgerOverdueOnly = !ledgerOverdueOnly;
-            const btn = document.getElementById('btnLedgerOverdueFilter');
-            const bannerBtn = document.getElementById('btnOverdueBannerFilter');
-            if (btn) {
-                btn.className = ledgerOverdueOnly
-                    ? 'bg-rose-600 hover:bg-rose-700 text-white text-xs px-3 py-2 rounded-xl font-bold transition shadow-xs flex items-center gap-1.5'
-                    : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs px-3 py-2 rounded-xl font-bold transition shadow-xs flex items-center gap-1.5';
-                btn.innerHTML = ledgerOverdueOnly
-                    ? '<i class="fa-solid fa-filter-circle-xmark"></i> Tümünü Göster'
-                    : '<i class="fa-solid fa-clock"></i> Ödeme Bekleyenler';
-            }
-            if (bannerBtn) {
-                bannerBtn.innerText = ledgerOverdueOnly ? 'Tüm Carileri Göster' : 'Ödeme Bekliyor';
-            }
-            renderLedgerUI();
-        }
-
         function renderLedgerUI() {
             const tbody = document.getElementById('ledgerTableBody'); if (!tbody) return;
             const q = (document.getElementById('ledgerSearchInput')?.value || '').toLowerCase(), sStr = document.getElementById('ledgerFilterStartDate')?.value, eStr = document.getElementById('ledgerFilterEndDate')?.value;
             let overdueCount = 0; const todayStr = new Date().toISOString().slice(0, 10);
-            const allInCat = toSafeArray(appSettings.customers).filter(c => (c.category || 'standard') === currentLedgerSubCat && (String(c.name || '').toLowerCase().includes(q) || String(c.phone || '').includes(q)));
-            allInCat.forEach(c => {
-                const { balance } = getCustomerLedgerTotals(c, sStr, eStr);
-                if (balance > 0 && c.dueDate && c.dueDate < todayStr) overdueCount++;
-            });
-            const filtered = ledgerOverdueOnly
-                ? allInCat.filter(c => {
-                    const { balance } = getCustomerLedgerTotals(c, sStr, eStr);
-                    return balance > 0 && c.dueDate && c.dueDate < todayStr;
-                })
-                : allInCat;
+            const filtered = toSafeArray(appSettings.customers).filter(c => (c.category || 'standard') === currentLedgerSubCat && (String(c.name || '').toLowerCase().includes(q) || String(c.phone || '').includes(q)));
             document.getElementById('bulkBadgeCount').innerText = toSafeArray(appSettings.customers).filter(c => c.category === 'bulk').length;
             filtered.sort((a, b) => a.name.localeCompare(b.name, 'tr', { sensitivity: 'base' }));
 
             if (!filtered.length) {
-                tbody.innerHTML = `<tr><td colspan="8" class="text-center py-10 text-slate-400 font-semibold">${ledgerOverdueOnly ? 'Vadesi geçmiş ödeme bekleyen kayıt bulunamadı.' : 'Bu kategoride cari kayıt bulunamadı.'}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center py-10 text-slate-400 font-semibold">Bu kategoride cari kayıt bulunamadı.</td></tr>`;
             } else {
                 tbody.innerHTML = filtered.map(c => {
                     const { debit, credit, balance } = getCustomerLedgerTotals(c, sStr, eStr);
-                    const isOverdue = balance > 0 && c.dueDate && c.dueDate < todayStr;
+                    const isOverdue = balance > 0 && c.dueDate && c.dueDate < todayStr; if (isOverdue) overdueCount++;
                     return `<tr class="hover:bg-slate-50/90 transition border-b border-slate-100 tabular-nums">
                         <td class="p-3.5 font-mono font-bold text-slate-500">${c.code}</td>
                         <td class="p-3.5"><div class="font-extrabold text-petrol-950 text-sm flex items-center gap-1.5">${escapeHTML(c.name)} ${isOverdue ? '<i class="fa-solid fa-triangle-exclamation text-rose-500 text-xs" title="Vadesi Geçmiş"></i>' : ''}</div><div class="text-[10px] text-slate-400 font-medium">${c.transactions ? c.transactions.length : 0} Hareket</div></td>
@@ -3254,45 +3161,26 @@
 
         function editCustomerTransaction(custId, txIdx) {
             const c = appSettings.customers.find(x => x.id === custId); if (!c) return;
-            const t = c.transactions[txIdx]; if (!t) return;
+            const t = c.transactions[txIdx]; if (t.type === 'Sipariş Faturası') return showToast("Sipariş faturası sepetten düzenlenmelidir.", "warning");
             openPromptDialog({
-                title: 'İşlem Tarihini Düzenle',
-                message: 'İşlem tarihini GG.AA.YYYY formatında giriniz:',
-                defaultValue: t.date || new Date().toLocaleDateString('tr-TR'),
+                title: 'İşlemi Düzenle',
+                message: 'Yeni açıklamayı giriniz:',
+                defaultValue: t.desc,
                 okText: 'Devam',
-                onConfirm: (newDateStr) => {
-                    const cleanDate = String(newDateStr || '').trim();
-                    if (!/^\d{1,2}\.\d{1,2}\.\d{4}$/.test(cleanDate)) {
-                        return showToast("Tarih formatı GG.AA.YYYY olmalıdır (Örn: 14.12.2026).", "error");
-                    }
-                    if (t.type === 'Sipariş Faturası') {
-                        t.date = cleanDate;
-                        StorageManager.save(appSettings); renderCustomerModalTransactions(c); renderLedgerUI(); renderLedgerFinancialSummary();
-                        showToast('Sipariş tarihi güncellendi.', 'success');
-                        return;
-                    }
+                onConfirm: (newDesc) => {
+                    const isCredit = t.credit > 0;
                     openPromptDialog({
-                        title: 'Açıklamayı Düzenle',
-                        message: 'Yeni açıklamayı giriniz:',
-                        defaultValue: t.desc,
-                        okText: 'Devam',
-                        onConfirm: (newDesc) => {
-                            const isCredit = t.credit > 0;
-                            openPromptDialog({
-                                title: 'Tutarı Güncelle',
-                                message: 'Yeni tutarı (₺) giriniz:',
-                                defaultValue: String(isCredit ? t.credit : t.debit),
-                                okText: 'Kaydet',
-                                onConfirm: (newAmtStr) => {
-                                    const newAmt = parseFloat(newAmtStr);
-                                    if (isNaN(newAmt) || newAmt < 0) return showToast("Geçersiz tutar!", "error");
-                                    t.date = cleanDate;
-                                    t.desc = newDesc.trim();
-                                    if (isCredit) { t.credit = newAmt; t.debit = 0; } else { t.debit = newAmt; t.credit = 0; }
-                                    StorageManager.save(appSettings); renderCustomerModalTransactions(c); renderLedgerUI(); renderLedgerFinancialSummary();
-                                    showToast('İşlem güncellendi.', 'success');
-                                }
-                            });
+                        title: 'Tutarı Güncelle',
+                        message: 'Yeni tutarı (₺) giriniz:',
+                        defaultValue: String(isCredit ? t.credit : t.debit),
+                        okText: 'Kaydet',
+                        onConfirm: (newAmtStr) => {
+                            const newAmt = parseFloat(newAmtStr);
+                            if (isNaN(newAmt) || newAmt < 0) return showToast("Geçersiz tutar!", "error");
+                            t.desc = newDesc.trim();
+                            if (isCredit) { t.credit = newAmt; t.debit = 0; } else { t.debit = newAmt; t.credit = 0; }
+                            StorageManager.save(appSettings); renderCustomerModalTransactions(c); renderLedgerUI(); renderLedgerFinancialSummary();
+                            showToast('İşlem güncellendi.', 'success');
                         }
                     });
                 }
@@ -3423,38 +3311,6 @@
             }
         }
 
-        let currentExpenseSubTab = 'business';
-        const BUSINESS_EXPENSE_CATS = [
-            ['Elektrik', 'Elektrik Faturası'], ['Su', 'Su Faturası'], ['Doğalgaz', 'Doğalgaz'],
-            ['İnternet / Telefon', 'İnternet / Telefon'], ['Atölye Kirası', 'Atölye Kirası'],
-            ['Personel / Maaş', 'Personel / Maaş'], ['Malzeme / Tedarik', 'Malzeme / Tedarik'],
-            ['Vergi / SGK', 'Vergi / SGK'], ['Yakıt / Araç', 'Yakıt / Araç'], ['Diğer', 'Diğer Gider']
-        ];
-        const PERSONAL_EXPENSE_CATS = [
-            ['Ev Kirası / Aidat', 'Ev Kirası / Aidat'], ['Market / Mutfak', 'Market / Mutfak'],
-            ['Kişisel Fatura', 'Kişisel Fatura'], ['Kredi / Taksit', 'Kredi / Taksit'],
-            ['Sağlık / Eğitim', 'Sağlık / Eğitim'], ['Giyim / Kişisel', 'Giyim / Kişisel'],
-            ['Aile / Harçlık', 'Aile / Harçlık'], ['Diğer Şahsi', 'Diğer Şahsi Gider']
-        ];
-        function getActiveExpenseKey() { return currentExpenseSubTab === 'personal' ? 'personalExpenses' : 'expenses'; }
-        function switchExpenseSubTab(tab) {
-            currentExpenseSubTab = tab === 'personal' ? 'personal' : 'business';
-            const bBtn = document.getElementById('subtab-exp-business');
-            const pBtn = document.getElementById('subtab-exp-personal');
-            const hint = document.getElementById('expenseSubTabHint');
-            const catSel = document.getElementById('expCategoryInput');
-            const activeCls = 'py-2 px-4 font-black text-xs bg-petrol-800 text-white rounded-xl shadow-xs transition flex items-center gap-2';
-            const idleCls = 'py-2 px-4 font-bold text-xs text-slate-600 hover:bg-slate-100 rounded-xl transition flex items-center gap-2';
-            if (bBtn) bBtn.className = currentExpenseSubTab === 'business' ? activeCls : idleCls;
-            if (pBtn) pBtn.className = currentExpenseSubTab === 'personal' ? 'py-2 px-4 font-black text-xs bg-indigo-600 text-white rounded-xl shadow-xs transition flex items-center gap-2' : idleCls;
-            if (hint) hint.innerText = currentExpenseSubTab === 'personal' ? 'Sadece size özeldir; iş yeri kâr/zarar hesabına dahil edilmez.' : 'İşletme kâr / zarar hesabına dahil edilir.';
-            if (catSel) {
-                const opts = currentExpenseSubTab === 'personal' ? PERSONAL_EXPENSE_CATS : BUSINESS_EXPENSE_CATS;
-                catSel.innerHTML = opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
-            }
-            renderExpensesUI();
-        }
-
         function addExpenseAction(e) {
             e.preventDefault();
             const category = document.getElementById('expCategoryInput').value;
@@ -3464,11 +3320,10 @@
             const status = document.getElementById('expStatusInput').value;
             if (!title || amount <= 0 || !dueDate) return showToast('Lütfen açıklama, tutar ve son ödeme tarihini giriniz.', 'warning');
 
-            const key = getActiveExpenseKey();
-            if (!Array.isArray(appSettings[key])) appSettings[key] = [];
+            if (!Array.isArray(appSettings.expenses)) appSettings.expenses = [];
             const nowMs = Date.now();
-            appSettings[key].unshift({
-                id: (currentExpenseSubTab === 'personal' ? 'PEXP-' : 'EXP-') + nowMs.toString(36),
+            appSettings.expenses.unshift({
+                id: 'EXP-' + nowMs.toString(36),
                 category,
                 title,
                 amount,
@@ -3482,13 +3337,11 @@
             document.getElementById('expTitleInput').value = '';
             document.getElementById('expAmountInput').value = '';
             renderExpensesUI();
-            if (currentExpenseSubTab === 'business') renderLedgerFinancialSummary();
-            showToast(currentExpenseSubTab === 'personal' ? 'Şahsi gider kaydı eklendi.' : 'Gider / fatura kaydı eklendi.', 'success');
+            showToast('Gider / fatura kaydı eklendi.', 'success');
         }
 
         function toggleExpenseStatus(expId) {
-            const key = getActiveExpenseKey();
-            const exp = toSafeArray(appSettings[key]).find(x => x.id === expId);
+            const exp = toSafeArray(appSettings.expenses).find(x => x.id === expId);
             if (!exp) return;
             exp.status = exp.status === 'paid' ? 'pending' : 'paid';
             exp.paidAt = exp.status === 'paid' ? new Date().toLocaleDateString('tr-TR') : '';
@@ -3499,11 +3352,10 @@
         }
 
         function editExpenseAmount(expId) {
-            const key = getActiveExpenseKey();
-            const exp = toSafeArray(appSettings[key]).find(x => x.id === expId);
+            const exp = toSafeArray(appSettings.expenses).find(x => x.id === expId);
             if (!exp) return;
             openPromptDialog({
-                title: 'Tutarı Güncelle',
+                title: 'Fatura Tutarını Güncelle',
                 message: `${exp.title} için yeni tutarı (₺) giriniz:`,
                 defaultValue: String(exp.amount),
                 okText: 'Güncelle',
@@ -3514,14 +3366,12 @@
                     exp.updatedAtMs = Date.now();
                     StorageManager.save(appSettings);
                     renderExpensesUI();
-                    if (currentExpenseSubTab === 'business') renderLedgerFinancialSummary();
                     showToast('Tutar güncellendi.', 'success');
                 }
             });
         }
 
         function deleteExpenseRecord(expId) {
-            const key = getActiveExpenseKey();
             openConfirmDialog({
                 title: 'Gider Kaydını Sil',
                 message: 'Bu gider / fatura kaydı silinsin mi?',
@@ -3529,17 +3379,16 @@
                 danger: true,
                 onConfirm: () => {
                     markIdDeleted(expId);
-                    appSettings[key] = toSafeArray(appSettings[key]).filter(x => x.id !== expId);
+                    appSettings.expenses = toSafeArray(appSettings.expenses).filter(x => x.id !== expId);
                     StorageManager.save(appSettings);
                     renderExpensesUI();
-                    if (currentExpenseSubTab === 'business') renderLedgerFinancialSummary();
                     showToast('Gider kaydı silindi.', 'info');
                 }
             });
         }
 
         function renderExpensesUI() {
-            const all = toSafeArray(appSettings[getActiveExpenseKey()]);
+            const all = toSafeArray(appSettings.expenses);
             let totalAll = 0, totalPaid = 0, totalPending = 0, urgentCount = 0;
 
             all.forEach(e => {
@@ -3556,14 +3405,10 @@
             const elPend = document.getElementById('expTotalPending'); if (elPend) elPend.innerText = `${totalPending.toFixed(2)} ₺`;
             const elUrg = document.getElementById('expTotalUrgent'); if (elUrg) elUrg.innerText = `${urgentCount} Adet`;
 
-            const bizUrgentCount = currentExpenseSubTab === 'business' ? urgentCount : toSafeArray(appSettings.expenses).filter(e => {
-                const u = getExpenseUrgency(e);
-                return u.code === 'overdue' || u.code === 'today' || u.code === 'soon';
-            }).length;
             const badge = document.getElementById('expenseAlertBadge');
             const mobBadge = document.getElementById('mobExpenseBadge');
-            if (badge) { badge.innerText = bizUrgentCount; badge.classList.toggle('hidden', bizUrgentCount === 0); }
-            if (mobBadge) { mobBadge.innerText = bizUrgentCount; mobBadge.classList.toggle('hidden', bizUrgentCount === 0); }
+            if (badge) { badge.innerText = urgentCount; badge.classList.toggle('hidden', urgentCount === 0); }
+            if (mobBadge) { mobBadge.innerText = urgentCount; mobBadge.classList.toggle('hidden', urgentCount === 0); }
 
             const banner = document.getElementById('expenseAlertBanner');
             if (banner) {
@@ -3618,7 +3463,7 @@
         }
 
         function exportExpensesExcel() {
-            const list = toSafeArray(appSettings[getActiveExpenseKey()]);
+            const list = toSafeArray(appSettings.expenses);
             if (!list.length || !window.XLSX) return showToast('Dışa aktarılacak gider kaydı bulunamadı.', 'info');
             const rows = list.map(e => ({
                 "Kategori": e.category,
@@ -4202,15 +4047,18 @@
             return { totalBars, totalWaste, groups, barDetails };
         }
 
-        function buildA4OrderHtml(o, withPageBreak = false) {
-            if (!o) return '';
+        function printDirectA4(o) {
+            if (!o) return;
+            document.getElementById('printContainerZebra').innerHTML = '';
+            document.getElementById('printContainerA5Receipt').innerHTML = '';
+
             const items = toSafeArray(o.items);
             const sineklikItems = items.filter(i => i.pType !== 'plise-perde');
             const curtainItems = items.filter(i => i.pType === 'plise-perde');
             const fin = computeOrderFinancials(o);
             const opt = computeBarCuttingOptimization(sineklikItems, 600);
 
-            let html = `<div class="a4-print-container" style="padding:8mm; font-family:Inter,Arial,sans-serif; color:#0f172a;${withPageBreak ? ' page-break-after:always; break-after:page;' : ''}">
+            let html = `<div class="a4-print-container" style="padding:8mm; font-family:Inter,Arial,sans-serif; color:#0f172a;">
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #0f766e; padding-bottom:8px; margin-bottom:10px;">
                     <div>
                         <div style="font-size:15pt; font-weight:900; color:#0f766e; letter-spacing:0.5px;">FİX HOUSE — ${curtainItems.length && !sineklikItems.length ? 'PLİSE PERDE ÜRETİM FÖYÜ' : 'ÜRETİM & KESİM FÖYÜ'}</div>
@@ -4295,29 +4143,7 @@
                 </table>
             </div></div>`;
 
-            return html;
-        }
-
-        function printDirectA4(o) {
-            if (!o) return;
-            document.getElementById('printContainerZebra').innerHTML = '';
-            document.getElementById('printContainerA5Receipt').innerHTML = '';
-            document.getElementById('printContainerA4').innerHTML = buildA4OrderHtml(o, false);
-            window.print();
-        }
-
-        function printBulkA4(orders) {
-            const list = toSafeArray(orders);
-            if (!list.length) return showToast('Yazdırılacak sipariş seçilmedi!', 'warning');
-            document.getElementById('printContainerZebra').innerHTML = '';
-            document.getElementById('printContainerA5Receipt').innerHTML = '';
-            list.forEach(o => {
-                registerOrderToCustomerLedger(o);
-                archiveOrderFromCart(o);
-            });
-            document.getElementById('printContainerA4').innerHTML = list.map((o, idx) => buildA4OrderHtml(o, idx < list.length - 1)).join('');
-            renderCartUI();
-            calculateMaterialConsumption();
+            document.getElementById('printContainerA4').innerHTML = html;
             window.print();
         }
 
@@ -5163,7 +4989,7 @@
                 id: 'ORD-' + nowMs.toString().slice(-6),
                 createdAtMs: nowMs,
                 updatedAtMs: nowMs,
-                date: formatInputDateOrToday('curtCustomDate'),
+                date: new Date().toLocaleDateString('tr-TR'),
                 targetCustomerId: selectedCurtainCustomerId || null,
                 customerName: sanitizeText(document.getElementById('curtCustName').value || 'İsimsiz Müşteri'),
                 customerPhone: sanitizePhone(document.getElementById('curtCustPhone').value || ''),
