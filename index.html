@@ -1484,22 +1484,31 @@
                 <!-- MODÜL 6: STOK & DEPO TAKİBİ -->
                 <section id="sec-stock" class="space-y-5 hidden max-w-7xl mx-auto">
                     <div class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/90 space-y-4">
-                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-100 pb-3">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b border-slate-100 pb-3">
                             <div>
                                 <h2 class="text-sm md:text-base font-extrabold text-petrol-950 flex items-center gap-2"><i class="fa-solid fa-boxes-stacked text-orange-500"></i> DEPO &amp; HAMMADDE STOK TAKİBİ</h2>
-                                <p class="text-xs text-slate-500 mt-0.5">Onaylanan veya arşive aktarılan siparişler stoktan otomatik düşülür.</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Renk bazlı profiller ve kumaşlar için ayrı stok tanımlayın; onaylanan siparişler ilgili renk/kumaştan otomatik düşülür.</p>
                             </div>
-                            <button type="button" onclick="addStockItemPrompt()" class="bg-petrol-800 hover:bg-petrol-900 text-white text-xs px-4 py-2 rounded-xl font-bold transition shadow-xs flex items-center gap-1.5"><i class="fa-solid fa-plus"></i> Yeni Stok Kalemi</button>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="syncColorAndFabricStocks()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3.5 py-2 rounded-xl font-bold transition shadow-xs flex items-center gap-1.5"><i class="fa-solid fa-palette"></i> Renk &amp; Kumaş Stoklarını Oluştur</button>
+                                <button type="button" onclick="openAddStockModal()" class="bg-petrol-800 hover:bg-petrol-900 text-white text-xs px-4 py-2 rounded-xl font-bold transition shadow-xs flex items-center gap-1.5"><i class="fa-solid fa-plus"></i> Yeni Stok Kalemi</button>
+                            </div>
                         </div>
-                        <div class="flex flex-wrap gap-2 bg-slate-50 p-1.5 rounded-xl border border-slate-200">
-                            <button type="button" id="stockTabBtnSineklik" onclick="switchStockSubTab('sineklik')" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs font-extrabold transition flex items-center justify-center gap-2 bg-petrol-900 text-white shadow-xs">
-                                <i class="fa-solid fa-mosquito-net"></i> Sineklik Stok Takibi
-                                <span id="stockCritBadgeSineklik" class="hidden bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-black">0</span>
-                            </button>
-                            <button type="button" id="stockTabBtnPerde" onclick="switchStockSubTab('perde')" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs font-extrabold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-white">
-                                <i class="fa-solid fa-bars-staggered"></i> Plise Perde Stok Takibi
-                                <span id="stockCritBadgePerde" class="hidden bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-black">0</span>
-                            </button>
+                        <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+                            <div class="flex flex-wrap gap-2 bg-slate-50 p-1.5 rounded-xl border border-slate-200">
+                                <button type="button" id="stockTabBtnSineklik" onclick="switchStockSubTab('sineklik')" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs font-extrabold transition flex items-center justify-center gap-2 bg-petrol-900 text-white shadow-xs">
+                                    <i class="fa-solid fa-mosquito-net"></i> Sineklik Stok Takibi
+                                    <span id="stockCritBadgeSineklik" class="hidden bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-black">0</span>
+                                </button>
+                                <button type="button" id="stockTabBtnPerde" onclick="switchStockSubTab('perde')" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs font-extrabold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-white">
+                                    <i class="fa-solid fa-bars-staggered"></i> Plise Perde Stok Takibi
+                                    <span id="stockCritBadgePerde" class="hidden bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-black">0</span>
+                                </button>
+                            </div>
+                            <div class="relative w-full sm:w-64">
+                                <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                <input type="text" id="stockSearchInput" oninput="renderStockUI()" placeholder="Malzeme, renk veya kumaş ara..." class="w-full pl-8 pr-3 py-2 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-petrol-500">
+                            </div>
                         </div>
                         <div class="overflow-x-auto border border-slate-200 rounded-xl">
                             <table class="w-full text-left text-xs min-w-[680px] tabular-nums">
@@ -1600,6 +1609,75 @@
                     <input type="password" id="ownPassNew2" required minlength="4" class="w-full border border-slate-200 rounded-xl px-3 py-2 font-bold outline-none focus:border-petrol-500">
                 </div>
                 <button type="submit" class="w-full bg-petrol-800 hover:bg-petrol-900 text-white font-bold py-2.5 rounded-xl transition">Şifremi Güncelle</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MANUEL STOK KALEMİ EKLEME MODALI -->
+    <div id="addStockModal" class="fixed inset-0 bg-petrol-950/80 backdrop-blur-sm z-[10050] flex items-center justify-center hidden px-3 no-print">
+        <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-4 border border-slate-200">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-black text-petrol-950 text-base flex items-center gap-2"><i class="fa-solid fa-boxes-stacked text-orange-500"></i> Yeni Stok Kalemi Ekle</h3>
+                <button type="button" onclick="closeAddStockModal()" class="text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="submitAddStockModal(event)" class="space-y-3 text-xs">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Ürün Grubu *</label>
+                        <select id="stkAddCat" onchange="populateStockTemplateSelect()" class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 font-bold outline-none focus:border-petrol-500">
+                            <option value="sineklik">Sineklik Stok</option>
+                            <option value="perde">Plise Perde Stok</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Birim *</label>
+                        <select id="stkAddUnit" class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 font-bold outline-none focus:border-petrol-500">
+                            <option value="Adet">Adet</option>
+                            <option value="Boy">Boy (6m)</option>
+                            <option value="m²">m² (Metrekare)</option>
+                            <option value="m">m (Metre)</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Kayıtlı Kumaş / Profil Şablonu (Opsiyonel)</label>
+                    <select id="stkAddTemplate" onchange="onAddStockTemplateChange()" class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 font-bold outline-none focus:border-petrol-500"></select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Malzeme Adı *</label>
+                    <input type="text" id="stkAddName" required placeholder="Örn: Plise Profil (6m) — Antrasit veya Düz Kumaş — Ekru" class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 font-bold outline-none focus:border-petrol-500">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Renk / Kumaş Etiketi</label>
+                        <input type="text" id="stkAddColor" placeholder="Örn: Antrasit, Beyaz, Blackout" class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 font-bold outline-none focus:border-petrol-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Otomatik Düşüm Tipi</label>
+                        <select id="stkAddKind" class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 font-bold outline-none focus:border-petrol-500">
+                            <option value="custom">Manuel / Genel</option>
+                            <option value="plise-prof">Sineklik Plise Profili</option>
+                            <option value="mentese-prof">Sineklik Menteşeli Profili</option>
+                            <option value="perde-kasa">Perde Kasa Profili</option>
+                            <option value="perde-kanat">Perde Hareket Profili</option>
+                            <option value="perde-kumas">Perde Kumaşı (m²)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Mevcut Stok Miktarı *</label>
+                        <input type="number" id="stkAddQty" step="0.1" min="0" value="10" required class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 font-black text-emerald-700 outline-none focus:border-petrol-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Kritik Uyarı Sınırı *</label>
+                        <input type="number" id="stkAddMin" step="0.1" min="0" value="5" required class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 font-black text-rose-700 outline-none focus:border-petrol-500">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAddStockModal()" class="px-4 py-2 rounded-xl font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">İptal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl font-bold bg-petrol-800 hover:bg-petrol-900 text-white shadow-sm"><i class="fa-solid fa-check mr-1"></i> Stoğa Ekle</button>
+                </div>
             </form>
         </div>
     </div>
@@ -2185,6 +2263,7 @@
                     trustCurrentDeviceAction(true);
                 }
                 applyUserRolePermissions(matchedUser);
+                if (typeof autoSignInFirebaseAdmin === 'function') autoSignInFirebaseAdmin();
                 document.getElementById('dealerPortalOverlay')?.classList.add('hidden');
                 document.getElementById('customerRequestOverlay')?.classList.add('hidden');
                 document.getElementById('authLockScreen').classList.add('hidden');
@@ -2282,7 +2361,7 @@
                     { id: 'cm-3', name: 'Çift Yönlü (Up-Down)', extraCost: 85 }
                 ]
             },
-            masterEmail: 'kadir.yildirim23@gmail.com', masterPassword: '903703', dealerPin: '2323', authorizedUsers: [], workshopPin: '', priceHistory: [], customerSineklikM2Price: 280, customerCurtainM2Multiplier: 0, productImages: { plise: '', menteseli: '' }, sineklikProfileImages: { Beyaz: '', Antrasit: '', Kahverengi: '' }, googleReviewUrl: '', secretaryGreeting: 'Fix House Elazığ — Bizi tercih ettiğiniz için teşekkür ederiz.', whatsappWebhookUrl: '', stock: [
+            masterEmail: 'kadir.yildirim23@gmail.com', masterPassword: '903703', fbCloudEmail: 'kadir.yildirim23@gmail.com', fbCloudPassword: 'KY12121981', dealerPin: '2323', authorizedUsers: [], workshopPin: '', priceHistory: [], customerSineklikM2Price: 280, customerCurtainM2Multiplier: 0, productImages: { plise: '', menteseli: '' }, sineklikProfileImages: { Beyaz: '', Antrasit: '', Kahverengi: '' }, googleReviewUrl: '', secretaryGreeting: 'Fix House Elazığ — Bizi tercih ettiğiniz için teşekkür ederiz.', whatsappWebhookUrl: '', stock: [
                 { id: 'stk-plise-prof', category: 'sineklik', name: 'Plise Profil (6m)', unit: 'Boy', qty: 50, minAlert: 10 },
                 { id: 'stk-mentese-prof', category: 'sineklik', name: 'Menteşeli Profil (6m)', unit: 'Boy', qty: 30, minAlert: 8 },
                 { id: 'stk-plise-tul', category: 'sineklik', name: 'Plise Tül', unit: 'm²', qty: 120, minAlert: 25 },
@@ -2542,8 +2621,48 @@
             }, () => {});
         }
 
+        let fbAutoAuthInFlight = false;
+        function isErpAdminUnlocked() {
+            const lockHidden = document.getElementById('authLockScreen')?.classList.contains('hidden');
+            const role = currentUserRole || localStorage.getItem('fixhouse_user_role') || '';
+            return Boolean(lockHidden && (role === 'admin' || role === 'master' || role === 'custom' || role === 'workshop'));
+        }
+        function autoSignInFirebaseAdmin(onDone) {
+            if (!window.firebase || !firebase.auth || fbAutoAuthInFlight) return false;
+            const fbEmail = (appSettings?.fbCloudEmail || 'kadir.yildirim23@gmail.com').trim();
+            const fbPass = appSettings?.fbCloudPassword || 'KY12121981';
+            if (!fbEmail || !fbPass) return false;
+            const cur = firebase.auth().currentUser;
+            if (cur && !cur.isAnonymous && String(cur.email || '').toLowerCase() === fbEmail.toLowerCase()) {
+                if (typeof onDone === 'function') onDone();
+                return true;
+            }
+            fbAutoAuthInFlight = true;
+            const doSignIn = () => firebase.auth().signInWithEmailAndPassword(fbEmail, fbPass)
+                .then(() => {
+                    fbAutoAuthInFlight = false;
+                    closeFirebaseAdminAuthModal();
+                    dealerOrdersListenerAttached = false;
+                    if (typeof onDone === 'function') onDone();
+                    else initCloudSync();
+                })
+                .catch(() => {
+                    fbAutoAuthInFlight = false;
+                });
+            if (firebase.auth.Auth?.Persistence?.LOCAL) {
+                firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(doSignIn).catch(doSignIn);
+            } else {
+                doSignIn();
+            }
+            return true;
+        }
+
         function openFirebaseAdminAuthModal() {
             document.getElementById('fbAdminAuthErr')?.classList.add('hidden');
+            const em = document.getElementById('fbAdminEmail');
+            const pw = document.getElementById('fbAdminPassword');
+            if (em && !em.value) em.value = appSettings?.fbCloudEmail || 'kadir.yildirim23@gmail.com';
+            if (pw && !pw.value) pw.value = appSettings?.fbCloudPassword || 'KY12121981';
             document.getElementById('firebaseAdminAuthModal')?.classList.remove('hidden');
         }
 
@@ -2557,7 +2676,10 @@
             const pass = document.getElementById('fbAdminPassword')?.value || '';
             const errEl = document.getElementById('fbAdminAuthErr');
             if (!window.firebase || !firebase.auth) return;
-            firebase.auth().signInWithEmailAndPassword(email, pass).then(() => {
+            const doLogin = () => firebase.auth().signInWithEmailAndPassword(email, pass).then(() => {
+                appSettings.fbCloudEmail = email;
+                appSettings.fbCloudPassword = pass;
+                StorageManager.save(appSettings);
                 closeFirebaseAdminAuthModal();
                 showToast('Yetkili bulut oturumu açıldı!', 'success');
                 dealerOrdersListenerAttached = false;
@@ -2568,8 +2690,14 @@
                     errEl.classList.remove('hidden');
                 }
             });
+            if (firebase.auth.Auth?.Persistence?.LOCAL) {
+                firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(doLogin).catch(doLogin);
+            } else {
+                doLogin();
+            }
         }
 
+        let fbAuthUnsub = null;
         function initCloudSync() {
             const dot = document.getElementById('syncDot'), txt = document.getElementById('syncText');
             const cfg = getActiveCloudConfig();
@@ -2583,6 +2711,7 @@
                 if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-400 inline-block animate-pulse";
                 if (txt) txt.innerText = "Bağlanıyor...";
 
+                let triedAutoCloudAuth = false;
                 const startListeners = () => {
                     attachPublicPricingListener();
                     dbRef.off('value');
@@ -2593,9 +2722,14 @@
                     }, err => {
                         if (err && String(err.code || err.message || '').toLowerCase().includes('permission')) {
                             if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-500 inline-block";
-                            if (txt) txt.innerText = "Admin Girişi Gerekli";
-                            const lockHidden = document.getElementById('authLockScreen')?.classList.contains('hidden');
-                            if (lockHidden) openFirebaseAdminAuthModal();
+                            if (txt) txt.innerText = "Bulut Bağlanıyor...";
+                            if (isErpAdminUnlocked() && !triedAutoCloudAuth) {
+                                triedAutoCloudAuth = true;
+                                autoSignInFirebaseAdmin(startListeners);
+                            } else if (isErpAdminUnlocked()) {
+                                if (txt) txt.innerText = "Admin Girişi Gerekli";
+                                openFirebaseAdminAuthModal();
+                            }
                         } else {
                             if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-500 inline-block";
                             if (txt) txt.innerText = "Çevrimdışı";
@@ -2604,12 +2738,17 @@
                 };
 
                 if (firebase.auth) {
-                    const user = firebase.auth().currentUser;
-                    if (!user) {
-                        firebase.auth().signInAnonymously().then(startListeners).catch(startListeners);
-                    } else {
-                        startListeners();
-                    }
+                    if (typeof fbAuthUnsub === 'function') { fbAuthUnsub(); fbAuthUnsub = null; }
+                    fbAuthUnsub = firebase.auth().onAuthStateChanged(user => {
+                        if (typeof fbAuthUnsub === 'function') { fbAuthUnsub(); fbAuthUnsub = null; }
+                        if (isErpAdminUnlocked() && (!user || user.isAnonymous)) {
+                            autoSignInFirebaseAdmin(startListeners);
+                        } else if (!user) {
+                            firebase.auth().signInAnonymously().then(startListeners).catch(startListeners);
+                        } else {
+                            startListeners();
+                        }
+                    });
                 } else {
                     startListeners();
                 }
@@ -6703,6 +6842,7 @@
             if (!Array.isArray(appSettings.stock) || !appSettings.stock.length) {
                 appSettings.stock = JSON.parse(JSON.stringify(DEFAULT_SETTINGS.stock));
             }
+            const qFilter = sanitizeText(document.getElementById('stockSearchInput')?.value || '').toLowerCase();
             let sinCrit = 0, perCrit = 0;
             const rows = [];
             appSettings.stock.forEach((s, idx) => {
@@ -6714,20 +6854,24 @@
                     if (cat === 'perde') perCrit++; else sinCrit++;
                 }
                 if (cat !== activeStockSubTab) return;
+                if (qFilter && !(`${s.name || ''} ${s.colorTag || ''} ${s.fabricTag || ''}`.toLowerCase().includes(qFilter))) return;
+                const tagBadge = s.colorTag ? `<span class="ml-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">${escapeHTML(s.colorTag)}</span>` : '';
                 rows.push(`<tr class="${isCrit ? 'bg-rose-50/50' : 'hover:bg-slate-50'}">
-                    <td class="p-3.5 font-extrabold text-petrol-950">${escapeHTML(s.name)}</td>
+                    <td class="p-3.5 font-extrabold text-petrol-950">${escapeHTML(s.name)}${tagBadge}</td>
                     <td class="p-3.5 text-center font-bold text-slate-500">${escapeHTML(s.unit)}</td>
-                    <td class="p-3.5 text-center font-black ${isCrit ? 'text-rose-600' : 'text-emerald-700'} text-sm">${q.toFixed(1)}</td>
-                    <td class="p-3.5 text-center"><input type="number" step="1" value="${minA}" onchange="updateStockMinAlert(${idx}, this.value)" class="w-16 text-center border border-slate-200 rounded-lg py-1 font-bold text-xs"></td>
+                    <td class="p-3.5 text-center"><input type="number" step="0.1" min="0" value="${q}" onchange="setStockQtyDirect(${idx}, this.value)" class="w-20 text-center border border-slate-200 rounded-lg py-1 font-black text-sm ${isCrit ? 'text-rose-600 bg-rose-50/40' : 'text-emerald-700 bg-white'}"></td>
+                    <td class="p-3.5 text-center"><input type="number" step="0.5" min="0" value="${minA}" onchange="updateStockMinAlert(${idx}, this.value)" class="w-16 text-center border border-slate-200 rounded-lg py-1 font-bold text-xs"></td>
                     <td class="p-3.5 text-center"><span class="text-[10px] font-black px-2.5 py-1 rounded-full border ${isCrit ? 'bg-rose-100 text-rose-800 border-rose-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}">${isCrit ? 'Kritik Seviye!' : 'Yeterli'}</span></td>
                     <td class="p-3.5 text-center space-x-1 whitespace-nowrap">
-                        <button type="button" onclick="adjustStockQty(${idx}, 10)" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-lg font-bold text-xs">+10</button>
-                        <button type="button" onclick="adjustStockQty(${idx}, -1)" class="bg-amber-50 hover:bg-amber-100 text-amber-800 px-2.5 py-1 rounded-lg font-bold text-xs">-1</button>
-                        <button type="button" onclick="editStockExact(${idx})" class="bg-blue-50 hover:bg-blue-100 text-blue-700 p-1.5 rounded-lg"><i class="fa-solid fa-pen"></i></button>
+                        <button type="button" onclick="adjustStockQty(${idx}, 10)" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-2 py-1 rounded-lg font-bold text-xs">+10</button>
+                        <button type="button" onclick="adjustStockQty(${idx}, 1)" class="bg-sky-50 hover:bg-sky-100 text-sky-700 px-2 py-1 rounded-lg font-bold text-xs">+1</button>
+                        <button type="button" onclick="adjustStockQty(${idx}, -1)" class="bg-amber-50 hover:bg-amber-100 text-amber-800 px-2 py-1 rounded-lg font-bold text-xs">-1</button>
+                        <button type="button" onclick="editStockExact(${idx})" title="Düzenle" class="bg-blue-50 hover:bg-blue-100 text-blue-700 p-1.5 rounded-lg"><i class="fa-solid fa-pen"></i></button>
+                        <button type="button" onclick="deleteStockItem(${idx})" title="Sil" class="bg-rose-50 hover:bg-rose-100 text-rose-600 p-1.5 rounded-lg"><i class="fa-solid fa-trash"></i></button>
                     </td>
                 </tr>`);
             });
-            tbody.innerHTML = rows.length ? rows.join('') : '<tr><td colspan="6" class="p-6 text-center text-slate-400 font-bold">Bu kategoride stok kalemi bulunmuyor.</td></tr>';
+            tbody.innerHTML = rows.length ? rows.join('') : '<tr><td colspan="6" class="p-6 text-center text-slate-400 font-bold">Bu kategoride eşleşen stok kalemi bulunmuyor.</td></tr>';
             const bSC = document.getElementById('stockCritBadgeSineklik');
             const bPC = document.getElementById('stockCritBadgePerde');
             if (bSC) { bSC.innerText = sinCrit; bSC.classList.toggle('hidden', sinCrit === 0); }
@@ -6735,6 +6879,13 @@
             updateTopHeaderKPIs();
         }
 
+        function setStockQtyDirect(idx, val) {
+            if (!appSettings.stock || !appSettings.stock[idx]) return;
+            const n = parseFloat(val);
+            if (isNaN(n) || n < 0) return renderStockUI();
+            appSettings.stock[idx].qty = roundMoney(n);
+            StorageManager.save(appSettings); renderStockUI();
+        }
         function adjustStockQty(idx, delta) {
             if (!appSettings.stock || !appSettings.stock[idx]) return;
             appSettings.stock[idx].qty = Math.max(0, roundMoney(safeNumber(appSettings.stock[idx].qty, 0) + delta));
@@ -6760,67 +6911,217 @@
                 }
             });
         }
-        function addStockItemPrompt() {
-            openPromptDialog({
-                title: 'Yeni Stok Kalemi',
-                message: 'Malzeme adını giriniz (Örn: Sürme Profil 6m):',
-                okText: 'Devam',
-                onConfirm: (name) => {
-                    if (!name || !name.trim()) return;
-                    openPromptDialog({
-                        title: 'Başlangıç Miktarı',
-                        message: `${name.trim()} için başlangıç miktarını giriniz:`,
-                        defaultValue: '10',
-                        okText: 'Ekle',
-                        onConfirm: (qtyStr) => {
-                            if (!Array.isArray(appSettings.stock)) appSettings.stock = [];
-                            appSettings.stock.push({ id: 'stk-' + Date.now(), category: activeStockSubTab, name: name.trim(), unit: 'Adet/m', qty: Math.max(0, parseFloat(qtyStr) || 0), minAlert: 5 });
-                            StorageManager.save(appSettings); renderStockUI();
-                            showToast('Stok kalemi eklendi.', 'success');
-                        }
-                    });
+        function deleteStockItem(idx) {
+            const s = appSettings.stock?.[idx]; if (!s) return;
+            openConfirmDialog({
+                title: 'Stok Kalemini Sil',
+                message: `"${s.name}" stok kalemini silmek istiyor musunuz?`,
+                okText: 'Sil',
+                danger: true,
+                onConfirm: () => {
+                    appSettings.stock.splice(idx, 1);
+                    StorageManager.save(appSettings); renderStockUI();
+                    showToast('Stok kalemi silindi.', 'info');
                 }
             });
+        }
+        function populateStockTemplateSelect() {
+            const cat = document.getElementById('stkAddCat')?.value || activeStockSubTab;
+            const sel = document.getElementById('stkAddTemplate'); if (!sel) return;
+            const opts = ['<option value="">-- Özel / Manuel Giriş --</option>'];
+            if (cat === 'sineklik') {
+                ['Beyaz', 'Kahverengi', 'Antrasit'].forEach(col => {
+                    opts.push(`<option value="sin-plise|${escapeHTML(col)}">Plise Profil (6m) — ${escapeHTML(col)} (Boy)</option>`);
+                    opts.push(`<option value="sin-mentese|${escapeHTML(col)}">Menteşeli Profil (6m) — ${escapeHTML(col)} (Boy)</option>`);
+                });
+            } else {
+                const cfg = getCurtainCfg();
+                toSafeArray(cfg.colors).forEach(col => {
+                    opts.push(`<option value="curt-kasa|${escapeHTML(col)}">Perde Kasa Profili (6m) — ${escapeHTML(col)} (Boy)</option>`);
+                    opts.push(`<option value="curt-kanat|${escapeHTML(col)}">Perde Hareket Profili (6m) — ${escapeHTML(col)} (Boy)</option>`);
+                });
+                toSafeArray(cfg.fabrics).forEach(fab => {
+                    const cols = toSafeArray(fab.colors);
+                    if (cols.length) {
+                        cols.forEach(fc => opts.push(`<option value="curt-fab|${escapeHTML(fab.name)}|${escapeHTML(fc)}">Kumaş: ${escapeHTML(fab.name)} — ${escapeHTML(fc)} (m²)</option>`));
+                    } else {
+                        opts.push(`<option value="curt-fab|${escapeHTML(fab.name)}|">Kumaş: ${escapeHTML(fab.name)} (m²)</option>`);
+                    }
+                });
+            }
+            sel.innerHTML = opts.join('');
+        }
+        function onAddStockTemplateChange() {
+            const val = document.getElementById('stkAddTemplate')?.value || '';
+            if (!val) return;
+            const [kind, a, b] = val.split('|');
+            const nameEl = document.getElementById('stkAddName');
+            const colorEl = document.getElementById('stkAddColor');
+            const unitEl = document.getElementById('stkAddUnit');
+            const kindEl = document.getElementById('stkAddKind');
+            if (kind === 'sin-plise') {
+                if (nameEl) nameEl.value = `Plise Profil (6m) — ${a}`;
+                if (colorEl) colorEl.value = a;
+                if (unitEl) unitEl.value = 'Boy';
+                if (kindEl) kindEl.value = 'plise-prof';
+            } else if (kind === 'sin-mentese') {
+                if (nameEl) nameEl.value = `Menteşeli Profil (6m) — ${a}`;
+                if (colorEl) colorEl.value = a;
+                if (unitEl) unitEl.value = 'Boy';
+                if (kindEl) kindEl.value = 'mentese-prof';
+            } else if (kind === 'curt-kasa') {
+                if (nameEl) nameEl.value = `Perde Kasa Profili (6m) — ${a}`;
+                if (colorEl) colorEl.value = a;
+                if (unitEl) unitEl.value = 'Boy';
+                if (kindEl) kindEl.value = 'perde-kasa';
+            } else if (kind === 'curt-kanat') {
+                if (nameEl) nameEl.value = `Perde Hareket Profili (6m) — ${a}`;
+                if (colorEl) colorEl.value = a;
+                if (unitEl) unitEl.value = 'Boy';
+                if (kindEl) kindEl.value = 'perde-kanat';
+            } else if (kind === 'curt-fab') {
+                if (nameEl) nameEl.value = b ? `Kumaş: ${a} — ${b}` : `Kumaş: ${a}`;
+                if (colorEl) colorEl.value = b ? `${a} / ${b}` : a;
+                if (unitEl) unitEl.value = 'm²';
+                if (kindEl) kindEl.value = 'perde-kumas';
+            }
+        }
+        function openAddStockModal() {
+            const catEl = document.getElementById('stkAddCat');
+            if (catEl) catEl.value = activeStockSubTab;
+            document.getElementById('stkAddName').value = '';
+            document.getElementById('stkAddColor').value = '';
+            document.getElementById('stkAddQty').value = '10';
+            document.getElementById('stkAddMin').value = '5';
+            document.getElementById('stkAddKind').value = 'custom';
+            populateStockTemplateSelect();
+            document.getElementById('addStockModal')?.classList.remove('hidden');
+            setTimeout(() => document.getElementById('stkAddName')?.focus(), 80);
+        }
+        function closeAddStockModal() {
+            document.getElementById('addStockModal')?.classList.add('hidden');
+        }
+        function submitAddStockModal(e) {
+            e.preventDefault();
+            const cat = document.getElementById('stkAddCat')?.value || 'sineklik';
+            const unit = document.getElementById('stkAddUnit')?.value || 'Adet';
+            const name = sanitizeText(document.getElementById('stkAddName')?.value || '');
+            const colorTag = sanitizeText(document.getElementById('stkAddColor')?.value || '');
+            const kind = document.getElementById('stkAddKind')?.value || 'custom';
+            const qty = Math.max(0, safeNumber(document.getElementById('stkAddQty')?.value, 0));
+            const minAlert = Math.max(0, safeNumber(document.getElementById('stkAddMin')?.value, 0));
+            if (!name) return showToast('Malzeme adı zorunludur.', 'warning');
+            if (!Array.isArray(appSettings.stock)) appSettings.stock = [];
+            appSettings.stock.push({
+                id: 'stk-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+                category: cat, name, unit, qty: roundMoney(qty), minAlert: roundMoney(minAlert),
+                colorTag, kind
+            });
+            StorageManager.save(appSettings);
+            closeAddStockModal();
+            switchStockSubTab(cat);
+            showToast(`"${name}" stoğa eklendi.`, 'success');
+        }
+        function addStockItemPrompt() { openAddStockModal(); }
+        function syncColorAndFabricStocks() {
+            if (!Array.isArray(appSettings.stock)) appSettings.stock = [];
+            let added = 0;
+            const ensureItem = (item) => {
+                const exists = appSettings.stock.some(x =>
+                    x.category === item.category &&
+                    ((x.kind && x.kind === item.kind && String(x.colorTag || '').toLowerCase() === String(item.colorTag || '').toLowerCase()) ||
+                     String(x.name || '').toLowerCase() === String(item.name || '').toLowerCase())
+                );
+                if (!exists) { appSettings.stock.push(item); added++; }
+            };
+            ['Beyaz', 'Kahverengi', 'Antrasit'].forEach(col => {
+                ensureItem({ id: `stk-sin-plise-${col.toLowerCase()}`, category: 'sineklik', kind: 'plise-prof', colorTag: col, name: `Plise Profil (6m) — ${col}`, unit: 'Boy', qty: 0, minAlert: 5 });
+                ensureItem({ id: `stk-sin-ment-${col.toLowerCase()}`, category: 'sineklik', kind: 'mentese-prof', colorTag: col, name: `Menteşeli Profil (6m) — ${col}`, unit: 'Boy', qty: 0, minAlert: 5 });
+            });
+            const cfg = getCurtainCfg();
+            toSafeArray(cfg.colors).forEach(col => {
+                const slug = String(col).toLowerCase().replace(/[^a-z0-9]/g, '');
+                ensureItem({ id: `stk-perde-kasa-${slug}`, category: 'perde', kind: 'perde-kasa', colorTag: col, name: `Perde Kasa Profili (6m) — ${col}`, unit: 'Boy', qty: 0, minAlert: 5 });
+                ensureItem({ id: `stk-perde-kanat-${slug}`, category: 'perde', kind: 'perde-kanat', colorTag: col, name: `Perde Hareket Profili (6m) — ${col}`, unit: 'Boy', qty: 0, minAlert: 5 });
+            });
+            toSafeArray(cfg.fabrics).forEach((fab, fi) => {
+                const cols = toSafeArray(fab.colors);
+                if (cols.length) {
+                    cols.forEach((fc, ci) => {
+                        ensureItem({ id: `stk-perde-fab-${fi}-${ci}`, category: 'perde', kind: 'perde-kumas', colorTag: `${fab.name} / ${fc}`, fabricTag: fab.name, fabricColorTag: fc, name: `Kumaş: ${fab.name} — ${fc}`, unit: 'm²', qty: 0, minAlert: 10 });
+                    });
+                } else {
+                    ensureItem({ id: `stk-perde-fab-${fi}`, category: 'perde', kind: 'perde-kumas', colorTag: fab.name, fabricTag: fab.name, fabricColorTag: '', name: `Kumaş: ${fab.name}`, unit: 'm²', qty: 0, minAlert: 10 });
+                }
+            });
+            if (added > 0) {
+                StorageManager.save(appSettings);
+                renderStockUI();
+                showToast(`${added} yeni renk/kumaş stok kalemi oluşturuldu. Adet ve m² değerlerini girebilirsiniz.`, 'success');
+            } else {
+                showToast('Tüm renk ve kumaş kalemleri stok listenizde zaten mevcut.', 'info');
+            }
         }
         function deductStockForOrder(ord) {
             if (!ord || ord.stockDeducted) return;
             if (!Array.isArray(appSettings.stock) || !appSettings.stock.length) return;
-            let pliseProfM = 0, menteseProfM = 0, pliseTul = 0, fiberTul = 0, ipM = 0, perdeM2 = 0, perdeKasaM = 0, perdeKanatM = 0, perdeIpM = 0, perdeMontaj = 0;
+            const decId = (id, amt) => {
+                const s = appSettings.stock.find(x => x.id === id);
+                if (s && amt > 0) { s.qty = Math.max(0, roundMoney(safeNumber(s.qty, 0) - amt)); return true; }
+                return false;
+            };
+            const decMatched = (cat, kind, tag, fallbackId, amt) => {
+                if (amt <= 0) return;
+                const tLow = String(tag || '').trim().toLowerCase();
+                const specific = tLow ? appSettings.stock.find(x =>
+                    x.category === cat && x.kind === kind &&
+                    (String(x.colorTag || '').trim().toLowerCase() === tLow || String(x.name || '').toLowerCase().includes(tLow))
+                ) : null;
+                if (specific) {
+                    specific.qty = Math.max(0, roundMoney(safeNumber(specific.qty, 0) - amt));
+                } else {
+                    decId(fallbackId, amt);
+                }
+            };
+            let pliseTul = 0, fiberTul = 0, ipM = 0, perdeIpM = 0, perdeMontaj = 0;
             toSafeArray(ord.items).forEach(it => {
                 const q = Math.max(1, parseInt(it.qty) || 1);
                 const en = safeNumber(it.en, 0), boy = safeNumber(it.boy, 0);
                 const m2 = ((en * boy) / 10000) * q;
+                const col = it.color || '';
                 if (it.pType === 'plise-perde') {
-                    perdeM2 += Math.max(m2, safeNumber(appSettings.minM2, 1) * q);
-                    perdeKasaM += (((en * 2) + (boy * 2)) / 100) * q;
-                    perdeKanatM += ((en * 2) / 100) * q;
+                    const pM2 = Math.max(m2, safeNumber(appSettings.minM2, 1) * q);
+                    const kasaM = (((en * 2) + (boy * 2)) / 100) * q;
+                    const kanatM = ((en * 2) / 100) * q;
                     perdeIpM += (((en + boy) * 2) / 100) * q;
                     perdeMontaj += 4 * q;
-                }
-                else if (it.pType === 'plise') {
+                    const fabTag = it.fabricName && it.fabricCode ? `${it.fabricName} / ${it.fabricCode}` : (it.fabricName || '');
+                    const fabMatch = fabTag ? appSettings.stock.find(x =>
+                        x.category === 'perde' && x.kind === 'perde-kumas' &&
+                        (String(x.colorTag || '').toLowerCase() === fabTag.toLowerCase() ||
+                         (x.fabricTag === it.fabricName && (!x.fabricColorTag || x.fabricColorTag === it.fabricCode)))
+                    ) : null;
+                    if (fabMatch) fabMatch.qty = Math.max(0, roundMoney(safeNumber(fabMatch.qty, 0) - pM2));
+                    else decId('stk-perde-kumas', pM2);
+                    decMatched('perde', 'perde-kasa', col, 'stk-perde-kasa', kasaM / 6);
+                    decMatched('perde', 'perde-kanat', col, 'stk-perde-kanat', kanatM / 6);
+                } else if (it.pType === 'plise') {
                     const isD = (it.dir || '').toLowerCase() === 'dikey';
-                    pliseProfM += ((!isD ? ((en * 2) + (boy * 3)) : ((en * 3) + (boy * 2))) / 100) * q;
+                    const profM = ((!isD ? ((en * 2) + (boy * 3)) : ((en * 3) + (boy * 2))) / 100) * q;
+                    decMatched('sineklik', 'plise-prof', col, 'stk-plise-prof', profM / 6);
                     pliseTul += m2;
                     ipM += (((en + boy + 20) * 2) / 100) * q;
                 } else {
-                    menteseProfM += (((en * 2) + (boy * 2)) / 100) * q;
+                    const profM = (((en * 2) + (boy * 2)) / 100) * q;
+                    decMatched('sineklik', 'mentese-prof', col, 'stk-mentese-prof', profM / 6);
                     fiberTul += m2;
                 }
             });
-            const dec = (id, amt) => {
-                const s = appSettings.stock.find(x => x.id === id);
-                if (s && amt > 0) s.qty = Math.max(0, roundMoney(safeNumber(s.qty, 0) - amt));
-            };
-            dec('stk-plise-prof', pliseProfM / 6);
-            dec('stk-mentese-prof', menteseProfM / 6);
-            dec('stk-plise-tul', pliseTul);
-            dec('stk-fiber-tul', fiberTul);
-            dec('stk-ip', ipM);
-            dec('stk-perde-kumas', perdeM2);
-            dec('stk-perde-kasa', perdeKasaM / 6);
-            dec('stk-perde-kanat', perdeKanatM / 6);
-            dec('stk-perde-ip', perdeIpM);
-            dec('stk-perde-montaj', perdeMontaj);
+            decId('stk-plise-tul', pliseTul);
+            decId('stk-fiber-tul', fiberTul);
+            decId('stk-ip', ipM);
+            decId('stk-perde-ip', perdeIpM);
+            decId('stk-perde-montaj', perdeMontaj);
             ord.stockDeducted = true;
         }
 
