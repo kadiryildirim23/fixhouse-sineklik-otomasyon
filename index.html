@@ -373,7 +373,7 @@
                             <h2 class="text-sm font-black text-petrol-950 flex items-center gap-2">
                                 <i class="fa-solid fa-bars-staggered text-violet-600"></i> Plise Perde Ölçü &amp; Fiyat Hesaplama
                             </h2>
-                            <p class="text-[11px] text-slate-500 font-medium mt-0.5">Fiyatlar doğrudan güncel <b>Perakende Toplam</b> tarifesinden hesaplanır.</p>
+                            <p class="text-[11px] text-slate-500 font-medium mt-0.5">Fiyatlar doğrudan güncel <b>Alt Bayi (Çarpansız)</b> tarifesinden hesaplanır.</p>
                         </div>
                         <button type="button" onclick="addDealerCurtainRow()" class="bg-violet-700 hover:bg-violet-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 shadow-xs">
                             <i class="fa-solid fa-plus"></i> Yeni Perde Satırı
@@ -390,7 +390,7 @@
                         </div>
                         <div class="h-10 w-px bg-violet-700 hidden sm:block"></div>
                         <div>
-                            <span class="block text-[10px] font-extrabold uppercase tracking-widest text-violet-200">Perakende Toplam (KDV Hariç)</span>
+                            <span class="block text-[10px] font-extrabold uppercase tracking-widest text-violet-200">Alt Bayi Toplam (KDV Hariç)</span>
                             <div id="dealerCurtainGrandTotal" class="text-3xl font-black tabular-nums mt-0.5">0.00 ₺</div>
                         </div>
                     </div>
@@ -6226,7 +6226,27 @@
                     if (prevFc && Array.from(fcSel.options).some(o => o.value === prevFc)) fcSel.value = prevFc;
                 }
             });
+            document.querySelectorAll('#dealerCurtainRows > div').forEach(c => {
+                const fSel = c.querySelector('.dc-fabric');
+                const mSel = c.querySelector('.dc-mech');
+                const mtSel = c.querySelector('.dc-mount');
+                const cSel = c.querySelector('.dc-color');
+                const fcSel = c.querySelector('.dc-fabcolor');
+                const prevFab = fSel?.value;
+                const { fabOpts, mechOpts, mountOpts, profColOpts } = buildCurtainSelectOptions(prevFab);
+                if (fSel) { fSel.innerHTML = fabOpts; if (prevFab && Array.from(fSel.options).some(o => o.value === prevFab)) fSel.value = prevFab; }
+                if (mSel) { const prev = mSel.value; mSel.innerHTML = mechOpts; if (prev && Array.from(mSel.options).some(o => o.value === prev)) mSel.value = prev; }
+                if (mtSel) { const prev = mtSel.value; mtSel.innerHTML = mountOpts; if (prev && Array.from(mtSel.options).some(o => o.value === prev)) mtSel.value = prev; }
+                if (cSel) { const prev = cSel.value; cSel.innerHTML = profColOpts; if (prev && Array.from(cSel.options).some(o => o.value === prev)) cSel.value = prev; }
+                if (fcSel && fSel) {
+                    const prevFc = fcSel.value;
+                    const { fabColOpts } = buildCurtainSelectOptions(fSel.value);
+                    fcSel.innerHTML = fabColOpts;
+                    if (prevFc && Array.from(fcSel.options).some(o => o.value === prevFc)) fcSel.value = prevFc;
+                }
+            });
             calculateAllCurtainRows();
+            if (typeof recalculateDealerAll === 'function') recalculateDealerAll();
         }
 
         function addCurtainRow() {
@@ -6976,25 +6996,25 @@
                     </div>
                     <div class="md:col-span-2">
                         <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase">Kumaş Serisi</label>
-                        <select onchange="onDealerCurtainFabricChange(${rid})" class="dc-fabric w-full border border-slate-200 bg-white rounded-xl px-3 py-2 font-bold outline-none focus:border-violet-500">${opts.fabHtml}</select>
+                        <select onchange="onDealerCurtainFabricChange(${rid})" class="dc-fabric w-full border border-slate-200 bg-white rounded-xl px-3 py-2 font-bold outline-none focus:border-violet-500">${opts.fabOpts}</select>
                     </div>
                     <div>
                         <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase">Kumaş Rengi</label>
-                        <select onchange="calculateDealerCurtainRow(${rid})" class="dc-fabcolor w-full border border-slate-200 bg-white rounded-xl px-3 py-2 font-bold outline-none focus:border-violet-500">${opts.fabColorHtml}</select>
+                        <select onchange="calculateDealerCurtainRow(${rid})" class="dc-fabcolor w-full border border-slate-200 bg-white rounded-xl px-3 py-2 font-bold outline-none focus:border-violet-500">${opts.fabColOpts}</select>
                     </div>
                     <div>
                         <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase">Kasa Rengi</label>
-                        <select onchange="calculateDealerCurtainRow(${rid})" class="dc-color w-full border border-slate-200 bg-white rounded-xl px-3 py-2 font-bold outline-none focus:border-violet-500">${opts.colHtml}</select>
+                        <select onchange="calculateDealerCurtainRow(${rid})" class="dc-color w-full border border-slate-200 bg-white rounded-xl px-3 py-2 font-bold outline-none focus:border-violet-500">${opts.profColOpts}</select>
                     </div>
                     <div>
                         <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase">Montaj</label>
-                        <select onchange="calculateDealerCurtainRow(${rid})" class="dc-mount w-full border border-slate-200 bg-white rounded-xl px-3 py-2 font-bold outline-none focus:border-violet-500">${opts.mountHtml}</select>
+                        <select onchange="calculateDealerCurtainRow(${rid})" class="dc-mount w-full border border-slate-200 bg-white rounded-xl px-3 py-2 font-bold outline-none focus:border-violet-500">${opts.mountOpts}</select>
                     </div>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5 text-sm">
                     <div>
                         <label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase">Mekanizma</label>
-                        <select onchange="calculateDealerCurtainRow(${rid})" class="dc-mech w-full border border-slate-200 bg-white rounded-xl px-3 py-2 font-bold outline-none focus:border-violet-500">${opts.mechHtml}</select>
+                        <select onchange="calculateDealerCurtainRow(${rid})" class="dc-mech w-full border border-slate-200 bg-white rounded-xl px-3 py-2 font-bold outline-none focus:border-violet-500">${opts.mechOpts}</select>
                     </div>
                     <div class="md:col-span-2 grid grid-cols-[1fr_auto_1fr] gap-2 items-start">
                         <div>
@@ -7020,7 +7040,7 @@
                         <b class="dc-out-m2 text-xs font-black text-violet-900">0.00</b>
                     </div>
                     <div class="bg-violet-50 p-2.5 rounded-xl border border-violet-200 flex items-center justify-between">
-                        <span class="text-[10px] font-bold text-violet-700 uppercase">Perakende Satış Tutarı</span>
+                        <span class="text-[10px] font-bold text-violet-700 uppercase">Alt Bayi Tutarı</span>
                         <b class="dc-out-price text-sm font-black text-violet-700">0.00 ₺</b>
                     </div>
                 </div>`;
@@ -7034,7 +7054,7 @@
             const fabName = c.querySelector('.dc-fabric')?.value || '';
             const opts = buildCurtainSelectOptions(fabName);
             const fcSel = c.querySelector('.dc-fabcolor');
-            if (fcSel) fcSel.innerHTML = opts.fabColorHtml;
+            if (fcSel) fcSel.innerHTML = opts.fabColOpts;
             calculateDealerCurtainRow(rid);
         }
 
@@ -7065,13 +7085,12 @@
             const mechExtra = safeNumber(mSel?.selectedOptions[0]?.getAttribute('data-extra'), 0);
             const mountFee = safeNumber(mtSel?.selectedOptions[0]?.getAttribute('data-fee'), 100);
             const fixedM2Cost = safeNumber(cfg.fixedM2Cost, 120);
-            const retailMult = Math.max(1, safeNumber(cfg.retailMultiplier, 3));
             const minArea = safeNumber(appSettings.minM2, 1.0);
             const totalM2 = Math.max((en * boy) / 10000, minArea) * qty;
             const rowCost = roundMoney((totalM2 * (fabM2Cost + fixedM2Cost)) + (mechExtra * qty));
-            const rowRetail = roundMoney((rowCost * retailMult) + (mountFee * qty));
+            const rowDealerPrice = roundMoney(rowCost + (mountFee * qty));
             c.querySelector('.dc-out-m2').innerText = totalM2.toFixed(2);
-            c.querySelector('.dc-out-price').innerText = `${rowRetail.toFixed(2)} ₺`;
+            c.querySelector('.dc-out-price').innerText = `${rowDealerPrice.toFixed(2)} ₺`;
             calculateDealerCurtainGrandTotal();
         }
 
@@ -7178,7 +7197,6 @@
             } else {
                 const cfg = getCurtainCfg();
                 const fixedM2Cost = safeNumber(cfg.fixedM2Cost, 120);
-                const retailMult = Math.max(1, safeNumber(cfg.retailMultiplier, 3));
                 const minArea = safeNumber(appSettings.minM2, 1.0);
                 document.querySelectorAll('#dealerCurtainRows > div').forEach(c => {
                     const qty = Math.max(1, parseInt(c.querySelector('.dc-qty')?.value) || 1);
@@ -7201,7 +7219,7 @@
                     const specs = computeCurtainTechnicalSpecs(en, boy);
                     const totalM2 = Math.max((en * boy) / 10000, minArea) * qty;
                     const rowCost = roundMoney((totalM2 * (fabM2Cost + fixedM2Cost)) + (mechExtra * qty));
-                    const rowRetail = roundMoney((rowCost * retailMult) + (mountFee * qty));
+                    const rowDealerPrice = roundMoney(rowCost + (mountFee * qty));
 
                     items.push({
                         qty,
@@ -7221,10 +7239,10 @@
                         ip: `${specs.holeCount}D: ${specs.holesText}`,
                         m2: totalM2.toFixed(2),
                         costNum: rowCost,
-                        price: `${rowRetail.toFixed(2)} ₺`,
+                        price: `${rowDealerPrice.toFixed(2)} ₺`,
                         customAccessories: []
                     });
-                    grandTotal += rowRetail;
+                    grandTotal += rowDealerPrice;
                 });
             }
 
