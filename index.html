@@ -66,20 +66,71 @@
         }
         .print-only { display: none; }
 
-        /* Sidebar Navigation */
+        /* Sidebar Navigation (Sade, Kabarık & Akıcı Geçiş) */
         .tab-btn {
             position: relative;
-            border-radius: 10px;
+            border-radius: 12px;
             margin: 0 10px;
             color: #99f6e4;
-            transition: all 0.18s ease;
+            border: 1px solid transparent;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.18s ease;
         }
-        .tab-btn:hover { background-color: rgba(20, 184, 166, 0.12); color: #ffffff; }
+        .tab-btn i {
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+        }
+        .tab-btn:hover {
+            background-color: rgba(20, 184, 166, 0.14);
+            border-color: rgba(94, 234, 212, 0.18);
+            color: #ffffff;
+            transform: translateX(3px);
+        }
+        .tab-btn:hover i {
+            transform: scale(1.08);
+        }
+        .tab-btn:active {
+            transform: translateX(1px) scale(0.985);
+        }
         .tab-btn.active {
             color: #ffffff;
-            background: linear-gradient(90deg, rgba(13, 148, 136, 0.38) 0%, rgba(17, 94, 89, 0.25) 100%);
-            font-weight: 700;
-            box-shadow: inset 3px 0 0 #2dd4bf, 0 2px 8px rgba(0,0,0,0.15);
+            background: linear-gradient(135deg, rgba(13, 148, 136, 0.52) 0%, rgba(15, 118, 110, 0.42) 100%);
+            border-color: rgba(94, 234, 212, 0.36);
+            font-weight: 800;
+            letter-spacing: 0.01em;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+            box-shadow: inset 3px 0 0 #2dd4bf, inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 12px rgba(0, 0, 0, 0.24);
+            transform: translateX(4px);
+        }
+        .tab-btn.active i {
+            color: #5eead4 !important;
+            filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+        }
+
+        /* Section (Şilt) Smooth Entry Transition */
+        @keyframes sectionSoftIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .section-enter {
+            animation: sectionSoftIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes titleSoftFade {
+            from { opacity: 0; transform: translateX(-4px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .title-enter {
+            animation: titleSoftFade 0.22s ease both;
+        }
+
+        /* Sub-tabs / Inner Bars tactile highlight */
+        [id^="subtab-"], #dealerTabBtnSineklik, #dealerTabBtnCurtain {
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        [id^="subtab-"]:hover, #dealerTabBtnSineklik:hover, #dealerTabBtnCurtain:hover {
+            transform: translateY(-1px);
+        }
+        [id^="subtab-"].bg-white, [id^="subtab-"].active {
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 3px 10px rgba(15, 23, 42, 0.1);
+            font-weight: 800;
         }
 
         select:disabled, input:disabled { background-color: #f1f5f9; cursor: not-allowed; opacity: 0.65; }
@@ -121,15 +172,15 @@
             from { opacity: 0; transform: translateY(16px) scale(0.97); }
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
-        @keyframes portalFloatGlow {
-            0%, 100% { transform: translateY(0px); box-shadow: 0 10px 25px -5px rgba(13, 148, 136, 0.28); }
-            50% { transform: translateY(-2px); box-shadow: 0 16px 32px -5px rgba(13, 148, 136, 0.42); }
+        @keyframes portalSoftGlow {
+            0%, 100% { box-shadow: 0 6px 16px -4px rgba(13, 148, 136, 0.22); }
+            50% { box-shadow: 0 10px 22px -4px rgba(13, 148, 136, 0.30); }
         }
-        .portal-card-anim { animation: portalCardIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-        .portal-btn-anim { transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, filter 0.22s ease; }
-        .portal-btn-anim:hover { transform: translateY(-2px) scale(1.01); filter: brightness(1.04); }
-        .portal-btn-anim:active { transform: scale(0.98); }
-        .portal-glow { animation: portalFloatGlow 3.2s ease-in-out infinite; }
+        .portal-card-anim { animation: portalCardIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .portal-btn-anim { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease; }
+        .portal-btn-anim:hover { transform: translateY(-1.5px); filter: brightness(1.03); box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.22); }
+        .portal-btn-anim:active { transform: scale(0.985); }
+        .portal-glow { animation: portalSoftGlow 4.2s ease-in-out infinite; }
 
         /* Toast Animation */
         @keyframes toastSlideIn {
@@ -157,15 +208,29 @@
             .mobile-bottom-nav::-webkit-scrollbar { display: none; }
             .mobile-nav-btn {
                 display: flex; flex-direction: column; align-items: center; justify-content: center;
-                flex: 1 0 60px; min-width: 60px; height: 100%; color: #99f6e4; font-size: 10px; font-weight: 600;
-                gap: 4px; background: transparent; border: none; position: relative;
+                flex: 1 0 62px; min-width: 62px; height: calc(100% - 10px); margin: 5px 2px;
+                color: #99f6e4; font-size: 10px; font-weight: 600; border-radius: 12px;
+                gap: 3px; background: transparent; border: 1px solid transparent; position: relative;
+                transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.18s ease, color 0.18s ease, box-shadow 0.2s ease;
             }
-            .mobile-nav-btn.active { color: #ffffff; font-weight: 800; }
+            .mobile-nav-btn:active {
+                transform: scale(0.95);
+            }
+            .mobile-nav-btn.active {
+                color: #ffffff;
+                font-weight: 800;
+                background: linear-gradient(180deg, rgba(20, 184, 166, 0.34) 0%, rgba(15, 118, 110, 0.28) 100%);
+                border-color: rgba(94, 234, 212, 0.32);
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+                box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 3px 10px rgba(0, 0, 0, 0.22);
+                transform: translateY(-2px);
+            }
             .mobile-nav-btn.active::before {
-                content: ''; position: absolute; top: 4px; width: 28px; height: 3px;
+                content: ''; position: absolute; top: 0px; width: 24px; height: 2.5px;
                 background: #2dd4bf; border-radius: 99px;
             }
-            .mobile-nav-btn i { font-size: 17px; }
+            .mobile-nav-btn i { font-size: 17px; transition: transform 0.2s ease, color 0.2s ease; }
+            .mobile-nav-btn.active i { color: #5eead4; transform: scale(1.08); }
             #mainScrollArea { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
         }
             .hidden { display: none !important; }
@@ -219,6 +284,21 @@
                     <a data-company-location-link href="https://maps.app.goo.gl/sCJdRNVr65u95fxQ9" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-2.5 py-1 rounded-full text-[11px] font-extrabold transition">
                         <i class="fa-solid fa-location-dot text-rose-500"></i> Konum / Yol Tarifi
                     </a>
+                    <span class="inline-flex items-center gap-1.5 bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-full text-[11px] font-extrabold tabular-nums">
+                        <i class="fa-regular fa-calendar-days text-petrol-600"></i> <span class="live-clock-date">--.--.----</span>
+                        <span class="text-slate-300">•</span>
+                        <i class="fa-regular fa-clock text-petrol-600"></i> <span class="live-clock-time">--:--:--</span>
+                    </span>
+                </div>
+                <div class="flex flex-col items-center gap-1.5 pt-0.5">
+                    <button type="button" onclick="refreshLiveMarketRates(true)" title="Canlı kurları yenile" class="inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 bg-amber-50/90 hover:bg-amber-100 text-slate-800 border border-amber-200/90 px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-extrabold tabular-nums transition shadow-xs">
+                        <span class="inline-flex items-center gap-1"><span class="text-emerald-700">USD</span> <span class="live-rate-usd">--</span></span>
+                        <span class="text-amber-300">|</span>
+                        <span class="inline-flex items-center gap-1"><span class="text-sky-700">EUR</span> <span class="live-rate-eur">--</span></span>
+                        <span class="text-amber-300">|</span>
+                        <span class="inline-flex items-center gap-1"><span class="text-amber-600">Altın</span> <span class="live-rate-gold">--</span></span>
+                        <i class="fa-solid fa-rotate text-[9px] text-amber-600/80 live-rate-spin"></i>
+                    </button>
                 </div>
             </div>
 
@@ -296,6 +376,11 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
+                    <span class="text-[10px] md:text-[11px] font-bold px-2.5 py-1 rounded-full bg-petrol-900 border border-petrol-700 text-petrol-100 flex items-center gap-1.5 tabular-nums">
+                        <i class="fa-regular fa-calendar-days text-emerald-400"></i> <span class="live-clock-date">--.--.----</span>
+                        <span class="text-petrol-600">•</span>
+                        <i class="fa-regular fa-clock text-emerald-400"></i> <span class="live-clock-time">--:--:--</span>
+                    </span>
                     <span id="dealerCloudStatusBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-petrol-900 border border-petrol-700 text-emerald-300 flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Canlı Fiyat
                     </span>
@@ -414,6 +499,11 @@
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-[10px] md:text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/20 text-white flex items-center gap-1.5 tabular-nums">
+                        <i class="fa-regular fa-calendar-days text-amber-300"></i> <span class="live-clock-date">--.--.----</span>
+                        <span class="text-white/40">•</span>
+                        <i class="fa-regular fa-clock text-amber-300"></i> <span class="live-clock-time">--:--:--</span>
+                    </span>
                     <a data-company-phone-link href="tel:+905334433223" class="bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-100 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5"><i class="fa-solid fa-phone"></i> <span data-company-phone>0533 443 32 23</span></a>
                     <a data-company-location-link href="https://maps.app.goo.gl/sCJdRNVr65u95fxQ9" target="_blank" rel="noopener" class="bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-100 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5"><i class="fa-solid fa-location-dot"></i> Mağaza Konumu</a>
                     <button type="button" onclick="closeCustomerRequestPortal()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5"><i class="fa-solid fa-arrow-left"></i> Girişe Dön</button>
@@ -488,6 +578,11 @@
                 <div>
                     <span class="text-[10px] font-extrabold uppercase tracking-widest text-petrol-600">FİX HOUSE SİPARİŞ TAKİBİ</span>
                     <h2 id="trackOrderIdTitle" class="font-black text-xl text-petrol-950">#ORD-000000</h2>
+                    <span class="inline-flex items-center gap-1.5 mt-1 text-[10px] font-bold text-slate-500 tabular-nums">
+                        <i class="fa-regular fa-calendar-days text-petrol-600"></i> <span class="live-clock-date">--.--.----</span>
+                        <span class="text-slate-300">•</span>
+                        <i class="fa-regular fa-clock text-petrol-600"></i> <span class="live-clock-time">--:--:--</span>
+                    </span>
                 </div>
                 <button type="button" onclick="closeOrderTrackingOverlay()" class="text-slate-400 hover:text-slate-700 p-2 rounded-xl"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
@@ -603,8 +698,8 @@
                     <button onclick="lockAppSession()" title="Ekranı Kilitle" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition flex items-center gap-1">
                         <i class="fa-solid fa-lock"></i>
                     </button>
-                    <span class="text-[11px] font-bold bg-slate-50 text-slate-600 px-3 py-1.5 rounded-lg border border-slate-200 hidden md:flex items-center gap-2 tabular-nums">
-                        <i class="fa-regular fa-clock text-petrol-600"></i> <span id="clock">--.--.---- --:--:--</span>
+                    <span class="text-[10px] md:text-[11px] font-bold bg-slate-50 text-slate-700 px-2 md:px-3 py-1.5 rounded-lg border border-slate-200 flex items-center gap-1.5 tabular-nums whitespace-nowrap">
+                        <i class="fa-regular fa-calendar-days text-petrol-600"></i> <span id="clock" class="hidden sm:inline">--.--.---- --:--:--</span><span class="sm:hidden flex items-center gap-1"><span class="live-clock-date-short">--.--</span><span class="text-slate-300">•</span><span class="live-clock-time-short">--:--</span></span>
                     </span>
                 </div>
             </header>
@@ -3124,6 +3219,8 @@
             checkSessionAuth();
             logAccessEvent(new URLSearchParams(window.location.search).get('takip') ? 'Sipariş Takip Linki' : 'ERP Girişi');
             updateClock(); setInterval(updateClock, 1000);
+            refreshLiveMarketRates(false);
+            setInterval(() => refreshLiveMarketRates(false), 15 * 60 * 1000);
             const expDateEl = document.getElementById('expDueDateInput');
             if (expDateEl && !expDateEl.value) expDateEl.value = new Date().toISOString().slice(0, 10);
             if (typeof syncMissingArchiveOrdersToLedger === 'function') syncMissingArchiveOrdersToLedger(true); initCloudSync(); restoreFormDraft(); addCurtainRow(); refreshAllUI(); setupCustomerAutocomplete();
@@ -3219,12 +3316,166 @@
             } catch(e) { addMeasureRow(); }
         }
         function clearFormDraft() { try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (e) {} }
-        function updateClock() { const now = new Date(), el = document.getElementById('clock'); if (el) el.innerText = `${now.toLocaleDateString('tr-TR')} | ${now.toLocaleTimeString('tr-TR')}`; }
+        function updateClock() {
+            const now = new Date();
+            const dayNames = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+            const dd = String(now.getDate()).padStart(2, '0');
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const yyyy = now.getFullYear();
+            const dayStr = dayNames[now.getDay()];
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mi = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+            const dateFull = `${dd}.${mm}.${yyyy} ${dayStr}`;
+            const timeFull = `${hh}:${mi}:${ss}`;
+            const el = document.getElementById('clock');
+            if (el) el.innerText = `${dateFull} • ${timeFull}`;
+            document.querySelectorAll('.live-clock-date').forEach(n => { n.innerText = dateFull; });
+            document.querySelectorAll('.live-clock-time').forEach(n => { n.innerText = timeFull; });
+            document.querySelectorAll('.live-clock-date-short').forEach(n => { n.innerText = `${dd}.${mm}`; });
+            document.querySelectorAll('.live-clock-time-short').forEach(n => { n.innerText = `${hh}:${mi}`; });
+        }
+
+        const LIVE_RATES_KEY = 'fixhouse_live_market_rates_v1';
+        let lastRatesFetchTs = 0;
+
+        function parseMarketNum(val) {
+            if (typeof val === 'number') return (isFinite(val) && val > 0) ? val : 0;
+            let s = String(val || '').trim().replace(/[^0-9,.-]/g, '');
+            if (!s) return 0;
+            if (s.includes(',') && s.includes('.')) {
+                // Turkish style: 1.234,56 vs US style: 1,234.56
+                if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
+                else s = s.replace(/,/g, '');
+            } else if (s.includes(',')) {
+                s = s.replace(',', '.');
+            }
+            const n = parseFloat(s);
+            return (isFinite(n) && n > 0) ? n : 0;
+        }
+
+        function fmtRateNum(val) {
+            const n = parseMarketNum(val);
+            if (n <= 0) return null;
+            return n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+        }
+
+        function extractTruncgilVal(obj) {
+            if (!obj || typeof obj !== 'object') return 0;
+            const keys = ['Selling', 'Satış', 'Satis', 'satis', 'Buying', 'Alış', 'Alis', 'alis', 'price', 'rate', 'value'];
+            for (const k of keys) {
+                if (obj[k] !== undefined && obj[k] !== null) {
+                    const v = parseMarketNum(obj[k]);
+                    if (v > 0) return v;
+                }
+            }
+            return 0;
+        }
+
+        function applyMarketRatesToUI(data) {
+            if (!data) return;
+            if (data.gold) document.querySelectorAll('.live-rate-gold').forEach(el => { el.innerText = data.gold; });
+            if (data.usd) {
+                document.querySelectorAll('.live-rate-usd').forEach(el => { el.innerText = data.usd; });
+            }
+            if (data.eur) document.querySelectorAll('.live-rate-eur').forEach(el => { el.innerText = data.eur; });
+            if (data.updatedAt) document.querySelectorAll('.live-rate-time').forEach(el => { el.innerText = `Son kur: ${data.updatedAt}`; });
+        }
+
+        async function fetchJsonWithTimeout(url, timeoutMs = 6000) {
+            const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+            const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+            try {
+                const res = await fetch(url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+                if (!res.ok) return null;
+                return await res.json();
+            } catch (e) {
+                return null;
+            } finally {
+                if (timer) clearTimeout(timer);
+            }
+        }
+
+        async function refreshLiveMarketRates(force = false) {
+            try {
+                const cachedRaw = localStorage.getItem(LIVE_RATES_KEY);
+                if (cachedRaw) {
+                    const cached = JSON.parse(cachedRaw);
+                    applyMarketRatesToUI(cached);
+                    if (!force && cached.ts && (Date.now() - cached.ts) < 10 * 60 * 1000 && cached.usd && cached.eur && cached.gold) return;
+                }
+            } catch (e) {}
+            if (!force && (Date.now() - lastRatesFetchTs) < 30 * 1000) return;
+            lastRatesFetchTs = Date.now();
+            document.querySelectorAll('.live-rate-spin').forEach(i => i.classList.add('fa-spin'));
+
+            let goldNum = 0, usdNum = 0, eurNum = 0;
+
+            // 1. Trunçgil Finans v4
+            const j4 = await fetchJsonWithTimeout('https://finans.truncgil.com/v4/today.json');
+            if (j4) {
+                goldNum = goldNum || extractTruncgilVal(j4.GRA || j4['gram-altin'] || j4['Gram Altın'] || j4.GA);
+                usdNum = usdNum || extractTruncgilVal(j4.USD || j4.usd);
+                eurNum = eurNum || extractTruncgilVal(j4.EUR || j4.eur);
+            }
+
+            // 2. Trunçgil Finans v3 fallback
+            if (!goldNum || !usdNum || !eurNum) {
+                const j3 = await fetchJsonWithTimeout('https://finans.truncgil.com/v3/today.json');
+                if (j3) {
+                    goldNum = goldNum || extractTruncgilVal(j3['gram-altin'] || j3['Gram Altın'] || j3.GRA);
+                    usdNum = usdNum || extractTruncgilVal(j3.USD);
+                    eurNum = eurNum || extractTruncgilVal(j3.EUR);
+                }
+            }
+
+            // 3. open.er-api.com (reliable global CORS FX fallback)
+            if (!usdNum || !eurNum) {
+                const je = await fetchJsonWithTimeout('https://open.er-api.com/v6/latest/USD');
+                if (je && je.rates && je.rates.TRY) {
+                    usdNum = usdNum || parseMarketNum(je.rates.TRY);
+                    if (je.rates.EUR && !eurNum) eurNum = parseMarketNum(je.rates.TRY / je.rates.EUR);
+                }
+            }
+
+            // 4. Frankfurter fallback for USD/EUR
+            if (!usdNum || !eurNum) {
+                const [ru, re] = await Promise.all([
+                    fetchJsonWithTimeout('https://api.frankfurter.app/latest?from=USD&to=TRY'),
+                    fetchJsonWithTimeout('https://api.frankfurter.app/latest?from=EUR&to=TRY')
+                ]);
+                if (ru && ru.rates) usdNum = usdNum || parseMarketNum(ru.rates.TRY);
+                if (re && re.rates) eurNum = eurNum || parseMarketNum(re.rates.TRY);
+            }
+
+            document.querySelectorAll('.live-rate-spin').forEach(i => i.classList.remove('fa-spin'));
+
+            if (goldNum || usdNum || eurNum) {
+                const now = new Date();
+                const payload = {
+                    gold: goldNum > 0 ? fmtRateNum(goldNum) : null,
+                    usd: usdNum > 0 ? fmtRateNum(usdNum) : null,
+                    eur: eurNum > 0 ? fmtRateNum(eurNum) : null,
+                    updatedAt: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+                    ts: Date.now()
+                };
+                try { localStorage.setItem(LIVE_RATES_KEY, JSON.stringify(payload)); } catch (e) {}
+                applyMarketRatesToUI(payload);
+                if (force && typeof showToast === 'function') showToast('Canlı kurlar güncellendi.', 'success');
+            } else if (force && typeof showToast === 'function') {
+                showToast('Kur bilgisi şu an alınamadı (bağlantınızı kontrol edin).', 'warning');
+            }
+        }
 
         function switchTab(tabName) {
             document.querySelectorAll('section[id^="sec-"]').forEach(s => s.classList.add('hidden'));
             document.querySelectorAll('.tab-btn, .mobile-nav-btn').forEach(b => b.classList.remove('active'));
-            document.getElementById(`sec-${tabName}`)?.classList.remove('hidden');
+            const activeSec = document.getElementById(`sec-${tabName}`);
+            if (activeSec) {
+                activeSec.classList.remove('hidden', 'section-enter');
+                void activeSec.offsetWidth;
+                activeSec.classList.add('section-enter');
+            }
             document.getElementById(`tab-${tabName}`)?.classList.add('active');
             document.getElementById(`mob-tab-${tabName}`)?.classList.add('active');
 
@@ -3242,7 +3493,12 @@
                 settings: '<i class="fa-solid fa-gears text-petrol-600 hidden md:inline"></i> Sistem Parametreleri & Kesim Payları'
             };
             const titleEl = document.getElementById('activeSectionTitle');
-            if (titleEl && titles[tabName]) titleEl.innerHTML = titles[tabName];
+            if (titleEl && titles[tabName]) {
+                titleEl.classList.remove('title-enter');
+                titleEl.innerHTML = titles[tabName];
+                void titleEl.offsetWidth;
+                titleEl.classList.add('title-enter');
+            }
 
             const sa = document.getElementById('mainScrollArea'); if (sa) sa.scrollTop = 0;
             if (tabName === 'settings') { applySettingsToUI(); renderWhatsAppTemplatesUI(); renderProductRecipes(); }
