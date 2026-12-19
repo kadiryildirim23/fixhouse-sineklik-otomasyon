@@ -201,10 +201,33 @@
 
         /* Device-aware Desktop Layout (full screen on PC/Laptop) */
         body.device-desktop .mobile-bottom-nav { display: none !important; }
-        body.device-desktop #appContainer aside { display: flex !important; width: 264px; flex-shrink: 0; }
+        body.device-desktop #appContainer aside {
+            display: flex !important;
+            flex-direction: column !important;
+            width: 264px !important;
+            height: 100dvh !important;
+            flex-shrink: 0 !important;
+            overflow: hidden !important;
+        }
+        body.device-desktop #navTabsContainer {
+            flex: 1 1 auto !important;
+            min-height: 0 !important;
+            overflow-y: auto !important;
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        body.device-desktop #navTabsContainer .tab-btn {
+            display: flex !important;
+            padding-top: 8px !important;
+            padding-bottom: 8px !important;
+            flex-shrink: 0 !important;
+        }
+        body.device-desktop #navTabsContainer .tab-btn.hidden {
+            display: none !important;
+        }
         body.device-desktop #appContainer { height: 100dvh !important; overflow: hidden !important; flex-direction: row !important; }
-        body.device-desktop #appContainer > div { flex: 1 1 auto !important; min-width: 0 !important; overflow: hidden !important; height: 100dvh !important; }
-        body.device-desktop #mainScrollArea { flex: 1 1 auto !important; overflow-y: auto !important; overflow-x: auto !important; padding: 20px 28px 32px !important; }
+        body.device-desktop #appContainer > div { flex: 1 1 auto !important; min-width: 0 !important; overflow: hidden !important; height: 100dvh !important; display: flex !important; flex-direction: column !important; }
+        body.device-desktop #mainScrollArea { flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; overflow-x: auto !important; padding: 20px 28px 32px !important; }
         body.device-desktop section[id^="sec-"] { max-width: 100% !important; width: 100% !important; }
         body.device-desktop #authLockScreen > div { max-width: 560px !important; padding: 28px 32px !important; }
         body.device-desktop #dealerPortalOverlay .max-w-5xl,
@@ -779,7 +802,7 @@
                 <span class="text-[10px] font-bold uppercase tracking-widest text-petrol-400/80 px-2">Operasyon Modülleri</span>
             </div>
 
-            <nav id="navTabsContainer" class="flex flex-col py-2 space-y-1 overflow-y-auto no-scrollbar w-full flex-shrink-0">
+            <nav id="navTabsContainer" class="flex-1 min-h-0 flex flex-col py-2 space-y-0.5 overflow-y-auto w-full">
                 <button onclick="switchTab('order')" id="tab-order" class="tab-btn active px-3.5 py-2.5 text-[13px] font-semibold flex items-center gap-3 whitespace-nowrap">
                     <i class="fa-solid fa-pen-ruler w-5 text-center text-petrol-300"></i> <span data-ui-label="navOrder">Sipariş & Ölçü</span>
                 </button>
