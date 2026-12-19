@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
         <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#042f2e">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -113,6 +113,16 @@
         .section-enter {
             animation: sectionSoftIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
+        @keyframes sectionSwipeNext {
+            from { opacity: 0; transform: translateX(12px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes sectionSwipePrev {
+            from { opacity: 0; transform: translateX(-12px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .section-enter-next { animation: sectionSwipeNext 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .section-enter-prev { animation: sectionSwipePrev 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
         @keyframes titleSoftFade {
             from { opacity: 0; transform: translateX(-4px); }
             to { opacity: 1; transform: translateX(0); }
@@ -189,6 +199,26 @@
         }
         .toast-enter { animation: toastSlideIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
+        /* Device-aware Desktop Layout (full screen on PC/Laptop) */
+        body.device-desktop .mobile-bottom-nav { display: none !important; }
+        body.device-desktop #appContainer aside { display: flex !important; width: 264px; flex-shrink: 0; }
+        body.device-desktop #appContainer { height: 100dvh !important; overflow: hidden !important; flex-direction: row !important; }
+        body.device-desktop #appContainer > div { flex: 1 1 auto !important; min-width: 0 !important; overflow: hidden !important; height: 100dvh !important; }
+        body.device-desktop #mainScrollArea { flex: 1 1 auto !important; overflow-y: auto !important; overflow-x: auto !important; padding: 20px 28px 32px !important; }
+        body.device-desktop section[id^="sec-"] { max-width: 100% !important; width: 100% !important; }
+        body.device-desktop #authLockScreen > div { max-width: 560px !important; padding: 28px 32px !important; }
+        body.device-desktop #dealerPortalOverlay .max-w-5xl,
+        body.device-desktop #customerRequestOverlay .max-w-5xl { max-width: 1380px !important; }
+        body.device-desktop header { position: relative !important; }
+
+        /* Large monitor polish */
+        @media (min-width: 1024px) {
+            section[id^="sec-"] { max-width: 100% !important; }
+            #dealerPortalOverlay .max-w-5xl,
+            #customerRequestOverlay .max-w-5xl { max-width: 1380px !important; }
+            #authLockScreen > div { max-width: 560px !important; }
+        }
+
         /* Mobile Bottom Nav & Touch Ergonomics */
         @media (max-width: 768px) {
             input, select, textarea { font-size: 15px !important; min-height: 42px !important; border-radius: 10px !important; }
@@ -231,12 +261,77 @@
             }
             .mobile-nav-btn i { font-size: 17px; transition: transform 0.2s ease, color 0.2s ease; }
             .mobile-nav-btn.active i { color: #5eead4; transform: scale(1.08); }
-            #mainScrollArea { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
+            html, body {
+                height: auto !important;
+                min-height: 100dvh !important;
+                overflow-y: auto !important;
+                overflow-x: clip !important;
+                max-width: 100vw !important;
+            }
+            #appContainer {
+                height: auto !important;
+                min-height: 100dvh !important;
+                overflow: visible !important;
+                max-width: 100vw !important;
+            }
+            #appContainer > div {
+                overflow: visible !important;
+                min-width: 0 !important;
+                width: 100% !important;
+                max-width: 100vw !important;
+            }
+            #appContainer header {
+                position: sticky !important;
+                top: 0 !important;
+                z-index: 40 !important;
+                width: 100% !important;
+                max-width: 100vw !important;
+                box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+            }
+            #mainScrollArea {
+                flex: 1 0 auto !important;
+                overflow-y: visible !important;
+                overflow-x: clip !important;
+                touch-action: pan-y;
+                width: 100% !important;
+                max-width: 100vw !important;
+                padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+            }
+            section[id^="sec-"] {
+                width: 100% !important;
+                max-width: 100% !important;
+                overflow-x: clip !important;
+                min-width: 0 !important;
+            }
+            section[id^="sec-"] > div {
+                min-width: 0 !important;
+                max-width: 100% !important;
+            }
+            .overflow-x-auto {
+                max-width: 100% !important;
+                -webkit-overflow-scrolling: touch;
+            }
         }
             .hidden { display: none !important; }
+            body.device-mobile .mobile-bottom-nav { display: flex !important; }
     </style>
 </head>
 <body class="h-[100dvh] flex flex-col text-slate-800 overflow-hidden bg-slate-100">
+    <script>
+        (function initResponsiveDeviceMode() {
+            function applyDeviceClass() {
+                const ua = navigator.userAgent || '';
+                const isPhoneUA = /Android.*Mobile|iPhone|iPod|Windows Phone|webOS|BlackBerry/i.test(ua);
+                const w = window.innerWidth || document.documentElement.clientWidth || 1024;
+                const isMobile = isPhoneUA ? (w < 900) : (w < 768);
+                document.body.classList.toggle('device-mobile', isMobile);
+                document.body.classList.toggle('device-desktop', !isMobile);
+            }
+            applyDeviceClass();
+            window.addEventListener('resize', applyDeviceClass, { passive: true });
+            window.addEventListener('orientationchange', () => setTimeout(applyDeviceClass, 120), { passive: true });
+        })();
+    </script>
 
     <!-- TOAST BİLDİRİM ALANI -->
 
@@ -537,6 +632,42 @@
                 </div>
             </div>
 
+            <!-- ÜRÜN & KUMAŞ KATALOGLARI -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 md:p-5 space-y-3 shadow-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                    <h2 class="text-xs font-black text-petrol-950 uppercase tracking-wide flex items-center gap-1.5">
+                        <i class="fa-solid fa-book-open text-petrol-600"></i> Ürün &amp; Kumaş Katalogları
+                    </h2>
+                    <span class="text-[10px] font-bold text-slate-400">Sipariş öncesi modelleri inceleyebilirsiniz</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button type="button" onclick="openCustomerCatalog('accessory')" class="group text-left bg-gradient-to-br from-petrol-50 via-white to-sky-50 hover:from-petrol-100 hover:to-sky-100 border border-petrol-200/80 rounded-2xl p-3.5 transition shadow-xs flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-xl bg-petrol-900 text-amber-300 flex items-center justify-center text-xl shrink-0 shadow-sm group-hover:scale-105 transition">
+                            <i class="fa-solid fa-screwdriver-wrench"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="font-black text-sm text-petrol-950 leading-tight">Aksesuar &amp; Profil Kataloğu</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">T Kasa, Slim, Orta Profil, Aparat &amp; Ekipmanlar (TR/ENG)</div>
+                            <div class="inline-flex items-center gap-1 text-[10px] font-extrabold text-petrol-700 mt-1.5">
+                                <i class="fa-regular fa-file-pdf text-rose-500"></i> Kataloğu İncele <i class="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition"></i>
+                            </div>
+                        </div>
+                    </button>
+                    <button type="button" onclick="openCustomerCatalog('fabric')" class="group text-left bg-gradient-to-br from-amber-50 via-white to-orange-50 hover:from-amber-100 hover:to-orange-100 border border-amber-200/90 rounded-2xl p-3.5 transition shadow-xs flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-xl bg-amber-600 text-white flex items-center justify-center text-xl shrink-0 shadow-sm group-hover:scale-105 transition">
+                            <i class="fa-solid fa-swatchbook"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="font-black text-sm text-petrol-950 leading-tight">Plise Perde Kumaş Kataloğu</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">Diamond, Blackout, Tulle, Bambu, Honeycomb &amp; tüm seriler</div>
+                            <div class="inline-flex items-center gap-1 text-[10px] font-extrabold text-amber-700 mt-1.5">
+                                <i class="fa-regular fa-file-pdf text-rose-500"></i> Kataloğu İncele <i class="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition"></i>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
             <!-- MÜŞTERİ SİNEKLİK PANELİ -->
             <div id="custReqPaneSineklik" class="space-y-4">
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 md:p-5 space-y-4 shadow-xs">
@@ -567,6 +698,36 @@
                 <button type="button" onclick="submitCustomerRequest()" class="w-full sm:w-auto bg-white text-orange-700 hover:bg-amber-50 font-black px-6 py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-sm">
                     <i class="fa-solid fa-paper-plane"></i> Ön Sipariş / Keşif Talebi Gönder
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- KATALOG ÖNİZLEME MODALI -->
+    <div id="catalogViewerModal" class="hidden fixed inset-0 z-[10060] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-2 md:p-5 no-print">
+        <div class="bg-white rounded-2xl w-full max-w-5xl h-[90dvh] shadow-2xl flex flex-col overflow-hidden border border-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-petrol-950 text-white border-b border-petrol-800 shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <i class="fa-solid fa-book-open text-amber-300 shrink-0"></i>
+                    <h3 id="catalogViewerTitle" class="font-black text-xs md:text-sm truncate">Fix House Katalog</h3>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <a id="catalogViewerOpenNew" href="#" target="_blank" rel="noopener" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg transition inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-up-right-from-square"></i> <span class="hidden sm:inline">Yeni Sekmede Aç</span>
+                    </a>
+                    <a id="catalogViewerDownload" href="#" download class="bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg transition inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-download"></i> <span class="hidden sm:inline">İndir</span>
+                    </a>
+                    <button type="button" onclick="closeCustomerCatalog()" class="bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg transition inline-flex items-center gap-1">
+                        <i class="fa-solid fa-xmark"></i> Kapat
+                    </button>
+                </div>
+            </div>
+            <div class="flex-1 min-h-0 bg-slate-100 relative">
+                <iframe id="catalogViewerFrame" src="about:blank" class="w-full h-full border-0" allow="autoplay"></iframe>
+            </div>
+            <div class="px-4 py-2 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <span>Mobilde PDF önizlemesi görünmezse <b>Yeni Sekmede Aç</b> veya <b>İndir</b> butonunu kullanabilirsiniz.</span>
+                <span class="font-bold text-petrol-800">Fix House Plise Perde Sistemleri</span>
             </div>
         </div>
     </div>
@@ -669,38 +830,46 @@
         </aside>
 
         <!-- SAĞ İÇERİK ALANI -->
-        <div class="flex-1 flex flex-col relative overflow-hidden w-full">
-            <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 md:px-6 py-3 flex justify-between items-center z-10 flex-shrink-0 shadow-xs">
-                <div class="flex items-center gap-2.5">
-                    <div class="md:hidden bg-petrol-900 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-ruler-combined"></i></div>
-                    <div>
-                        <div id="activeSectionTitle" class="text-xs md:text-sm font-black text-petrol-950 flex items-center gap-2 uppercase tracking-wide">
-                            <i class="fa-solid fa-pen-ruler text-petrol-600 hidden md:inline"></i> Sipariş & Ölçü Konfigürasyonu
-                        </div>
-                    </div>
+        <div class="flex-1 min-w-0 flex flex-col relative overflow-hidden w-full">
+            <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-2.5 md:px-6 py-2 flex justify-between items-center gap-2 z-40 flex-shrink-0 shadow-xs">
+                <div class="hidden xl:flex items-center gap-1.5 min-w-0">
+                    <button type="button" onclick="switchTab('cart')" id="topKpiCart" class="text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-lg hover:bg-emerald-100 transition tabular-nums">Sepet: 0</button>
+                    <button type="button" onclick="switchTab('archive'); if(!archiveMontajOnly) toggleArchiveMontajFilter();" id="topKpiMontaj" class="text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200 px-2.5 py-1 rounded-lg hover:bg-sky-100 transition tabular-nums">Bugün Montaj: 0</button>
+                    <button type="button" onclick="switchTab('stock')" id="topKpiStock" class="text-[11px] font-bold bg-orange-50 text-orange-800 border border-orange-200 px-2.5 py-1 rounded-lg hover:bg-orange-100 transition tabular-nums">Kritik Stok: 0</button>
                 </div>
-                <div class="flex items-center gap-2">
-                    <div class="hidden xl:flex items-center gap-1.5 mr-1">
-                        <button type="button" onclick="switchTab('cart')" id="topKpiCart" class="text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-lg hover:bg-emerald-100 transition tabular-nums">Sepet: 0</button>
-                        <button type="button" onclick="switchTab('archive'); if(!archiveMontajOnly) toggleArchiveMontajFilter();" id="topKpiMontaj" class="text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200 px-2.5 py-1 rounded-lg hover:bg-sky-100 transition tabular-nums">Bugün Montaj: 0</button>
-                        <button type="button" onclick="switchTab('stock')" id="topKpiStock" class="text-[11px] font-bold bg-orange-50 text-orange-800 border border-orange-200 px-2.5 py-1 rounded-lg hover:bg-orange-100 transition tabular-nums">Kritik Stok: 0</button>
+                <div class="flex items-center justify-between md:justify-end gap-1.5 md:gap-2 w-full xl:w-auto min-w-0">
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span id="userRoleBadge" class="hidden text-[10px] font-black uppercase px-2 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-200">Usta Modu</span>
+                        <button type="button" id="btnChangeOwnPass" onclick="openChangeOwnPasswordModal()" title="Şifremi Değiştir" aria-label="Şifremi Değiştir" class="hidden flex items-center justify-center gap-1 min-w-[34px] h-8 px-2 text-xs font-bold bg-amber-50 text-amber-700 rounded-lg border border-amber-200 hover:bg-amber-100 transition"><i class="fa-solid fa-key"></i><span class="hidden md:inline text-[11px]">Şifrem</span></button>
+                        <button type="button" id="btnDarkModeToggle" onclick="toggleDarkMode()" title="Karanlık / Aydınlık Mod" aria-label="Tema Değiştir" class="flex items-center justify-center w-8 h-8 text-xs font-bold bg-indigo-50 text-indigo-700 rounded-lg border border-indigo-200/80 hover:bg-indigo-100 transition shrink-0"><i class="fa-solid fa-moon"></i></button>
+                        <button type="button" onclick="openCloudConfigModal()" title="Bulut Bağlantı Durumu" aria-label="Bulut Durumu" class="relative flex items-center justify-center gap-1.5 h-8 px-2.5 text-[11px] font-bold bg-sky-50 text-sky-700 rounded-lg border border-sky-200/80 hover:bg-sky-100 transition shrink-0">
+                            <span class="relative inline-flex items-center justify-center">
+                                <i class="fa-solid fa-cloud text-xs text-sky-600"></i>
+                                <span id="syncDot" class="absolute -bottom-0.5 -right-1 w-2 h-2 rounded-full bg-slate-400 ring-1 ring-white inline-block"></span>
+                            </span>
+                            <span id="syncText" class="hidden sm:inline-block">Bağlanıyor...</span>
+                        </button>
+                        <button type="button" onclick="forceManualSync()" title="Verileri Şimdi Eşitle" aria-label="Şimdi Eşitle" class="flex items-center justify-center gap-1.5 h-8 px-2.5 text-[11px] font-bold bg-petrol-50 hover:bg-petrol-100 text-petrol-700 border border-petrol-200/80 rounded-lg transition shrink-0">
+                            <i class="fa-solid fa-arrows-rotate text-xs text-petrol-600"></i> <span class="hidden lg:inline">Eşitle</span>
+                        </button>
+                        <button type="button" onclick="lockAppSession()" title="Ekranı Kilitle" aria-label="Ekranı Kilitle" class="flex items-center justify-center w-8 h-8 text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 rounded-lg transition shrink-0">
+                            <i class="fa-solid fa-lock"></i>
+                        </button>
                     </div>
-                    <span id="userRoleBadge" class="hidden text-[10px] font-black uppercase px-2 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-200">Usta Modu</span>
-                    <button type="button" id="btnChangeOwnPass" onclick="openChangeOwnPasswordModal()" title="Şifremi Değiştir" class="hidden flex items-center gap-1 text-[11px] font-bold bg-amber-50 text-amber-800 px-2.5 py-1.5 rounded-lg border border-amber-200 hover:bg-amber-100 transition"><i class="fa-solid fa-key"></i><span class="hidden md:inline">Şifrem</span></button>
-                    <button type="button" id="btnDarkModeToggle" onclick="toggleDarkMode()" title="Karanlık / Aydınlık Mod" class="flex items-center justify-center w-8 h-8 text-xs font-bold bg-slate-50 text-slate-700 rounded-lg border border-slate-200 hover:bg-slate-100 transition"><i class="fa-solid fa-moon"></i></button>
-                    <button onclick="openCloudConfigModal()" class="flex items-center gap-2 text-[11px] font-bold bg-slate-50 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 hover:border-slate-300 transition">
-                        <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-400 inline-block"></span>
-                        <span id="syncText" class="hidden sm:inline-block">Bağlanıyor...</span>
-                    </button>
-                    <button onclick="forceManualSync()" title="Şimdi Eşitle" class="bg-petrol-50 hover:bg-petrol-100 text-petrol-800 border border-petrol-200/80 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-rotate text-petrol-600"></i> <span class="hidden lg:inline">Eşitle</span>
-                    </button>
-                    <button onclick="lockAppSession()" title="Ekranı Kilitle" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition flex items-center gap-1">
-                        <i class="fa-solid fa-lock"></i>
-                    </button>
-                    <span class="text-[10px] md:text-[11px] font-bold bg-slate-50 text-slate-700 px-2 md:px-3 py-1.5 rounded-lg border border-slate-200 flex items-center gap-1.5 tabular-nums whitespace-nowrap">
-                        <i class="fa-regular fa-calendar-days text-petrol-600"></i> <span id="clock" class="hidden sm:inline">--.--.---- --:--:--</span><span class="sm:hidden flex items-center gap-1"><span class="live-clock-date-short">--.--</span><span class="text-slate-300">•</span><span class="live-clock-time-short">--:--</span></span>
-                    </span>
+                    <div class="text-[10px] md:text-[11px] font-bold bg-slate-50 text-slate-700 px-2 md:px-2.5 h-8 rounded-lg border border-slate-200 flex items-center gap-1.5 md:gap-2 tabular-nums whitespace-nowrap shrink-0">
+                        <span class="inline-flex items-center gap-1" title="Tarih">
+                            <i class="fa-regular fa-calendar-days text-petrol-600 text-[11px]"></i>
+                            <span class="live-clock-date hidden sm:inline">--.--.----</span>
+                            <span class="live-clock-date-short sm:hidden font-bold text-slate-600">--.--</span>
+                        </span>
+                        <span class="h-3.5 w-px bg-slate-300 inline-block"></span>
+                        <span class="inline-flex items-center gap-1" title="Saat">
+                            <i class="fa-regular fa-clock text-emerald-600 text-[11px]"></i>
+                            <span class="live-clock-time hidden sm:inline font-black text-petrol-950">--:--:--</span>
+                            <span class="live-clock-time-short sm:hidden font-black text-petrol-950">--:--</span>
+                        </span>
+                        <span id="clock" class="hidden">--.--.---- --:--:--</span>
+                    </div>
                 </div>
             </header>
 
@@ -931,13 +1100,13 @@
                                 <h2 class="text-sm md:text-base font-extrabold text-petrol-950 flex items-center gap-2"><i class="fa-solid fa-cart-flatbed text-emerald-500"></i> <span data-ui-label="secCartTitle">SEPET & TEKLİF YÖNETİMİ</span></h2>
                                 <p class="text-xs text-slate-500 mt-0.5">A4 çıktısı alındığında sipariş otomatik olarak sepetten silinir, Cari Defter'e ve <b>Üretim Arşivi</b>'ne aktarılır.</p>
                             </div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <div class="flex items-center gap-1.5 text-xs bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200">
-                                    <span class="text-slate-500 font-bold">Tarih:</span>
-                                    <input type="date" id="cartFilterStartDate" onchange="renderCartUI()" class="border border-slate-200 rounded-lg px-2 py-1 bg-white text-[11px] font-bold">
-                                    <span class="text-slate-400">-</span>
-                                    <input type="date" id="cartFilterEndDate" onchange="renderCartUI()" class="border border-slate-200 rounded-lg px-2 py-1 bg-white text-[11px] font-bold">
-                                    <button onclick="clearCartDateFilter()" class="text-slate-400 hover:text-slate-700 px-1"><i class="fa-solid fa-xmark"></i></button>
+                            <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                                <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 text-xs bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200 w-full sm:w-auto min-w-0">
+                                    <span class="text-slate-500 font-bold hidden sm:inline">Tarih:</span>
+                                    <input type="date" id="cartFilterStartDate" onchange="renderCartUI()" class="border border-slate-200 rounded-lg px-2 py-1 bg-white text-[11px] font-bold min-w-0 flex-1 sm:flex-none">
+                                    <span class="text-slate-400 shrink-0">-</span>
+                                    <input type="date" id="cartFilterEndDate" onchange="renderCartUI()" class="border border-slate-200 rounded-lg px-2 py-1 bg-white text-[11px] font-bold min-w-0 flex-1 sm:flex-none">
+                                    <button onclick="clearCartDateFilter()" class="text-slate-400 hover:text-slate-700 px-1 shrink-0"><i class="fa-solid fa-xmark"></i></button>
                                 </div>
                                 <span class="text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-xl tabular-nums" id="cartSummaryBadge">0 Sipariş Bekliyor</span>
                                 <button onclick="clearAllCart()" class="text-rose-600 hover:bg-rose-50 text-xs px-3 py-1.5 rounded-xl font-bold border border-rose-200/60 transition"><i class="fa-solid fa-trash-can mr-1"></i> Sepeti Temizle</button>
@@ -970,11 +1139,11 @@
                                     <option value="Montaja Hazır">Montaja Hazır</option>
                                     <option value="Teslim Edildi">Teslim Edildi</option>
                                 </select>
-                                <div class="flex items-center gap-1 text-xs bg-slate-50 px-2 py-1 rounded-xl border border-slate-200">
-                                    <input type="date" id="archiveFilterStartDate" onchange="renderArchiveUI()" class="border border-slate-200 rounded-lg px-1.5 py-0.5 bg-white text-[11px] font-bold">
-                                    <span class="text-slate-400">-</span>
-                                    <input type="date" id="archiveFilterEndDate" onchange="renderArchiveUI()" class="border border-slate-200 rounded-lg px-1.5 py-0.5 bg-white text-[11px] font-bold">
-                                    <button onclick="clearArchiveDateFilter()" class="text-slate-400 hover:text-slate-700 px-1"><i class="fa-solid fa-xmark"></i></button>
+                                <div class="flex items-center gap-1 text-xs bg-slate-50 px-2 py-1 rounded-xl border border-slate-200 w-full sm:w-auto min-w-0">
+                                    <input type="date" id="archiveFilterStartDate" onchange="renderArchiveUI()" class="border border-slate-200 rounded-lg px-1.5 py-0.5 bg-white text-[11px] font-bold min-w-0 flex-1 sm:flex-none">
+                                    <span class="text-slate-400 shrink-0">-</span>
+                                    <input type="date" id="archiveFilterEndDate" onchange="renderArchiveUI()" class="border border-slate-200 rounded-lg px-1.5 py-0.5 bg-white text-[11px] font-bold min-w-0 flex-1 sm:flex-none">
+                                    <button onclick="clearArchiveDateFilter()" class="text-slate-400 hover:text-slate-700 px-1 shrink-0"><i class="fa-solid fa-xmark"></i></button>
                                 </div>
                                 <span class="text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-xl tabular-nums" id="archiveSummaryBadge">0 Kayıt</span>
                             </div>
@@ -994,15 +1163,17 @@
                                     <p class="text-[11px] text-petrol-300">Faturalanan sipariş cirosu, hammadde sarfiyatı ve kâr marjı özeti</p>
                                 </div>
                             </div>
-                            <div class="flex flex-wrap items-center gap-1.5 text-xs bg-petrol-900/70 p-1.5 rounded-xl border border-petrol-700/80">
+                            <div class="flex flex-wrap items-center gap-1.5 text-xs bg-petrol-900/70 p-1.5 rounded-xl border border-petrol-700/80 w-full lg:w-auto min-w-0">
                                 <button onclick="setLedgerQuickDate('today')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-petrol-800 hover:bg-petrol-700 text-petrol-100 transition">Bugün</button>
                                 <button onclick="setLedgerQuickDate('month')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-petrol-800 hover:bg-petrol-700 text-petrol-100 transition">Bu Ay</button>
                                 <button onclick="setLedgerQuickDate('all')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-petrol-800 hover:bg-petrol-700 text-petrol-100 transition">Tümü</button>
                                 <span class="text-petrol-600 mx-1 hidden sm:inline">|</span>
-                                <input type="date" id="ledgerFilterStartDate" onchange="renderLedgerUI()" class="border border-petrol-700 rounded-lg px-2 py-1 bg-petrol-950 text-white text-[11px] font-bold outline-none">
-                                <span class="text-petrol-400">-</span>
-                                <input type="date" id="ledgerFilterEndDate" onchange="renderLedgerUI()" class="border border-petrol-700 rounded-lg px-2 py-1 bg-petrol-950 text-white text-[11px] font-bold outline-none">
-                                <button onclick="clearLedgerDateFilter()" class="text-petrol-300 hover:text-white px-2 py-1"><i class="fa-solid fa-rotate-left"></i></button>
+                                <div class="flex items-center gap-1.5 w-full sm:w-auto min-w-0">
+                                    <input type="date" id="ledgerFilterStartDate" onchange="renderLedgerUI()" class="border border-petrol-700 rounded-lg px-2 py-1 bg-petrol-950 text-white text-[11px] font-bold outline-none min-w-0 flex-1 sm:flex-none">
+                                    <span class="text-petrol-400 shrink-0">-</span>
+                                    <input type="date" id="ledgerFilterEndDate" onchange="renderLedgerUI()" class="border border-petrol-700 rounded-lg px-2 py-1 bg-petrol-950 text-white text-[11px] font-bold outline-none min-w-0 flex-1 sm:flex-none">
+                                    <button onclick="clearLedgerDateFilter()" class="text-petrol-300 hover:text-white px-2 py-1 shrink-0"><i class="fa-solid fa-rotate-left"></i></button>
+                                </div>
                             </div>
                         </div>
                         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-left">
@@ -1437,7 +1608,19 @@
                                 <div class="text-[10px] font-extrabold text-slate-500 uppercase mb-2">Sineklik Profil Renk Görselleri (Müşteri Ekranı)</div>
                                 <div id="sineklikProfileImagesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
                             </div>
-                            <button type="button" onclick="saveCustomerPortalSettings()" class="w-full bg-orange-600 hover:bg-orange-700 text-white text-xs py-2 rounded-xl font-bold transition">Müşteri Fiyat &amp; Görsellerini Kaydet</button>
+                            <div class="pt-2 border-t border-slate-100 space-y-2 text-xs">
+                                <div class="text-[10px] font-extrabold text-slate-500 uppercase flex items-center gap-1.5"><i class="fa-solid fa-book-open text-petrol-600"></i> Müşteri Ekranı PDF Katalog Linkleri</div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Aksesuar &amp; Profil Kataloğu (PDF / Google Drive Linki)</label>
+                                    <input type="text" id="settingCatalogAccessoryUrl" placeholder="./Fix_House_Aksesuar_Katalog_TR_ENG.pdf" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-petrol-900 outline-none text-[11px]">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Plise Perde Kumaş Kataloğu (PDF / Google Drive Linki)</label>
+                                    <input type="text" id="settingCatalogFabricUrl" placeholder="./Fix_House_Kumas_Katalog_2026.pdf" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-petrol-900 outline-none text-[11px]">
+                                </div>
+                                <p class="text-[10px] text-slate-400">Boş bırakılırsa paket içindeki varsayılan dosya adları kullanılır. Google Drive paylaşım linki yapıştırırsanız otomatik önizleme modunda açılır.</p>
+                            </div>
+                            <button type="button" onclick="saveCustomerPortalSettings()" class="w-full bg-orange-600 hover:bg-orange-700 text-white text-xs py-2 rounded-xl font-bold transition">Müşteri Fiyat, Katalog &amp; Görsellerini Kaydet</button>
                         </div>
 
                         <div class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/90 space-y-3">
@@ -3467,17 +3650,30 @@
             }
         }
 
-        function switchTab(tabName) {
+        let activeTabName = 'order';
+        function switchTab(tabName, swipeDir = '') {
             document.querySelectorAll('section[id^="sec-"]').forEach(s => s.classList.add('hidden'));
             document.querySelectorAll('.tab-btn, .mobile-nav-btn').forEach(b => b.classList.remove('active'));
+            activeTabName = tabName;
             const activeSec = document.getElementById(`sec-${tabName}`);
             if (activeSec) {
-                activeSec.classList.remove('hidden', 'section-enter');
+                activeSec.classList.remove('hidden', 'section-enter', 'section-enter-next', 'section-enter-prev');
                 void activeSec.offsetWidth;
-                activeSec.classList.add('section-enter');
+                const animCls = swipeDir === 'next' ? 'section-enter-next' : (swipeDir === 'prev' ? 'section-enter-prev' : 'section-enter');
+                activeSec.classList.add(animCls);
             }
             document.getElementById(`tab-${tabName}`)?.classList.add('active');
-            document.getElementById(`mob-tab-${tabName}`)?.classList.add('active');
+            const mobBtn = document.getElementById(`mob-tab-${tabName}`);
+            if (mobBtn) {
+                mobBtn.classList.add('active');
+                if (window.innerWidth <= 768) {
+                    const mobNav = mobBtn.closest('.mobile-bottom-nav');
+                    if (mobNav) {
+                        const targetLeft = Math.max(0, mobBtn.offsetLeft - (mobNav.clientWidth / 2) + (mobBtn.offsetWidth / 2));
+                        mobNav.scrollTo({ left: targetLeft, behavior: 'smooth' });
+                    }
+                }
+            }
 
             const titles = {
                 order: '<i class="fa-solid fa-pen-ruler text-petrol-600 hidden md:inline"></i> Sipariş & Ölçü Konfigürasyonu',
@@ -3500,7 +3696,7 @@
                 titleEl.classList.add('title-enter');
             }
 
-            const sa = document.getElementById('mainScrollArea'); if (sa) sa.scrollTop = 0;
+            const sa = document.getElementById('mainScrollArea'); if (sa) { sa.scrollTop = 0; sa.scrollLeft = 0; } if (window.innerWidth <= 768) { window.scrollTo(0, 0); document.documentElement.scrollLeft = 0; document.body.scrollLeft = 0; }
             if (tabName === 'settings') { applySettingsToUI(); renderWhatsAppTemplatesUI(); renderProductRecipes(); }
             else if (tabName === 'consumption') calculateMaterialConsumption();
             else if (tabName === 'cart') renderCartUI();
@@ -3511,6 +3707,79 @@
             else if (tabName === 'secretary') renderSecretaryUI();
             else if (tabName === 'iplogs') renderIpLogsUI();
         }
+
+        (function initMobileTabSwipe() {
+            const fallbackTabs = ['order', 'curtain', 'cart', 'archive', 'ledger', 'expenses', 'consumption', 'stock', 'secretary', 'iplogs', 'settings'];
+            let startX = 0, startY = 0, startT = 0, blocked = false;
+
+            function isOverlayBlocking() {
+                const lockEl = document.getElementById('authLockScreen');
+                if (lockEl && !lockEl.classList.contains('hidden')) return true;
+                const overlays = ['dealerPortalOverlay', 'customerRequestOverlay', 'orderTrackingOverlay'];
+                for (const id of overlays) {
+                    const el = document.getElementById(id);
+                    if (el && !el.classList.contains('hidden')) return true;
+                }
+                const openModal = Array.from(document.querySelectorAll('[id$="Modal"]'))
+                    .some(el => !el.classList.contains('hidden') && el.classList.contains('fixed'));
+                return openModal;
+            }
+
+            function shouldIgnoreSwipeTarget(el) {
+                if (!el) return true;
+                if (el.closest && (el.closest('.mobile-bottom-nav') || el.closest('header'))) return true;
+                let cur = el;
+                while (cur && cur !== document.body) {
+                    const tag = (cur.tagName || '').toUpperCase();
+                    if (['INPUT', 'SELECT', 'TEXTAREA', 'CANVAS'].includes(tag)) return true;
+                    const st = window.getComputedStyle ? window.getComputedStyle(cur) : null;
+                    if (st && (st.overflowX === 'auto' || st.overflowX === 'scroll') && cur.scrollWidth > cur.clientWidth + 6) {
+                        return true;
+                    }
+                    cur = cur.parentElement;
+                }
+                return false;
+            }
+
+            document.addEventListener('touchstart', (e) => {
+                if (window.innerWidth > 768 || !e.touches || e.touches.length !== 1 || isOverlayBlocking()) {
+                    blocked = true; return;
+                }
+                if (shouldIgnoreSwipeTarget(e.target)) {
+                    blocked = true; return;
+                }
+                blocked = false;
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+                startT = Date.now();
+            }, { passive: true });
+
+            document.addEventListener('touchend', (e) => {
+                if (blocked || window.innerWidth > 768 || !e.changedTouches || !e.changedTouches.length || isOverlayBlocking()) return;
+                const dx = e.changedTouches[0].clientX - startX;
+                const dy = e.changedTouches[0].clientY - startY;
+                const dt = Date.now() - startT;
+                if (dt > 800 || Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+
+                let visibleTabs = Array.from(document.querySelectorAll('.mobile-nav-btn[id^="mob-tab-"]'))
+                    .filter(btn => {
+                        if (btn.classList.contains('hidden')) return false;
+                        const st = window.getComputedStyle ? window.getComputedStyle(btn) : null;
+                        return !st || (st.display !== 'none' && st.visibility !== 'hidden');
+                    })
+                    .map(btn => btn.id.replace('mob-tab-', ''));
+                if (visibleTabs.length < 2) visibleTabs = fallbackTabs;
+
+                const curIdx = visibleTabs.indexOf(activeTabName);
+                if (curIdx === -1) return;
+
+                if (dx < 0 && curIdx < visibleTabs.length - 1) {
+                    switchTab(visibleTabs[curIdx + 1], 'next');
+                } else if (dx > 0 && curIdx > 0) {
+                    switchTab(visibleTabs[curIdx - 1], 'prev');
+                }
+            }, { passive: true });
+        })();
 
         function setQuickDimension(rowId, field, val) {
             const card = document.getElementById(`row-${rowId}`); if (!card) return;
@@ -4116,18 +4385,18 @@
                             </div>
                             <p class="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-2"><span>${escapeHTML(o.customerPhone)} • Sipariş: ${o.date} • Arşiv: ${escapeHTML(o.archivedAt || o.date)} • ${escapeHTML(o.customerAddress)}</span>${o.locationUrl ? `<a href="${escapeHTML(o.locationUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full hover:bg-emerald-100"><i class="fa-solid fa-map-location-dot"></i> Haritada Aç</a>` : ''}</p>
                         </div>
-                        <div class="flex items-center gap-2 w-full md:w-auto justify-between md:justify-end">
-                            <div class="flex items-center gap-1 bg-white border border-slate-200 rounded-xl px-2 py-1" title="Montaj Randevusu">
-                                <i class="fa-solid fa-calendar-day text-sky-600 text-[11px]"></i>
-                                <input type="date" value="${o.montajDate || ''}" onchange="updateArchiveMontajSchedule('${o.id}', 'date', this.value)" class="text-[11px] font-bold bg-transparent outline-none">
-                                <input type="time" value="${o.montajTime || ''}" onchange="updateArchiveMontajSchedule('${o.id}', 'time', this.value)" class="text-[11px] font-bold bg-transparent outline-none">
+                        <div class="flex flex-wrap items-center gap-2 w-full md:w-auto justify-between md:justify-end min-w-0">
+                            <div class="flex items-center gap-1 bg-white border border-slate-200 rounded-xl px-2 py-1 w-full sm:w-auto min-w-0" title="Montaj Randevusu">
+                                <i class="fa-solid fa-calendar-day text-sky-600 text-[11px] shrink-0"></i>
+                                <input type="date" value="${o.montajDate || ''}" onchange="updateArchiveMontajSchedule('${o.id}', 'date', this.value)" class="text-[11px] font-bold bg-transparent outline-none min-w-0 flex-1">
+                                <input type="time" value="${o.montajTime || ''}" onchange="updateArchiveMontajSchedule('${o.id}', 'time', this.value)" class="text-[11px] font-bold bg-transparent outline-none min-w-0 w-[92px] sm:w-auto shrink-0">
                             </div>
-                            <select onchange="updateArchiveOrderStatus('${o.id}', this.value)" class="border border-slate-200 bg-white rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 outline-none focus:border-petrol-500">
+                            <select onchange="updateArchiveOrderStatus('${o.id}', this.value)" class="border border-slate-200 bg-white rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 outline-none focus:border-petrol-500 min-w-0 flex-1 sm:flex-none">
                                 <option value="Üretimde" ${st === 'Üretimde' ? 'selected' : ''}>Üretimde</option>
                                 <option value="Montaja Hazır" ${st === 'Montaja Hazır' ? 'selected' : ''}>Montaja Hazır</option>
                                 <option value="Teslim Edildi" ${st === 'Teslim Edildi' ? 'selected' : ''}>Teslim Edildi</option>
                             </select>
-                            <div class="text-right tabular-nums bg-white px-3 py-1.5 rounded-xl border border-slate-200">
+                            <div class="text-right tabular-nums bg-white px-3 py-1.5 rounded-xl border border-slate-200 shrink-0">
                                 <span class="block text-[9px] font-bold text-slate-400 uppercase">Net Tutar</span>
                                 <b class="text-xs font-black text-petrol-900">${fin.netPayable.toFixed(2)} ₺</b>
                             </div>
@@ -8201,11 +8470,18 @@
             if (gr) gr.value = appSettings.googleReviewUrl || '';
             if (sg) sg.value = appSettings.secretaryGreeting || '';
             if (ww) ww.value = appSettings.whatsappWebhookUrl || '';
+
+            const ca = document.getElementById('settingCatalogAccessoryUrl');
+            const cf = document.getElementById('settingCatalogFabricUrl');
+            if (ca) ca.value = appSettings.catalogAccessoryUrl || './Fix_House_Aksesuar_Katalog_TR_ENG.pdf';
+            if (cf) cf.value = appSettings.catalogFabricUrl || './Fix_House_Kumas_Katalog_2026.pdf';
         }
 
         function saveCustomerPortalSettings() {
             appSettings.customerSineklikM2Price = Math.max(1, safeNumber(document.getElementById('settingCustSineklikM2')?.value, 280));
             appSettings.customerCurtainM2Multiplier = Math.max(0, safeNumber(document.getElementById('settingCustCurtainMult')?.value, 0));
+            appSettings.catalogAccessoryUrl = (document.getElementById('settingCatalogAccessoryUrl')?.value || '').trim() || './Fix_House_Aksesuar_Katalog_TR_ENG.pdf';
+            appSettings.catalogFabricUrl = (document.getElementById('settingCatalogFabricUrl')?.value || '').trim() || './Fix_House_Kumas_Katalog_2026.pdf';
             StorageManager.save(appSettings);
             if (typeof publishPublicPricing === 'function') publishPublicPricing();
             showToast('Müşteri ön bilgi fiyatları ve görselleri kaydedildi.', 'success');
@@ -8217,6 +8493,50 @@
             appSettings.whatsappWebhookUrl = sanitizeText(document.getElementById('settingWhatsappWebhookUrl')?.value || '');
             StorageManager.save(appSettings);
             showToast('AI Sekreter ve Google yorum ayarları kaydedildi.', 'success');
+        }
+
+        // MÜŞTERİ KATALOG GÖRÜNTÜLEYİCİ (PDF & GOOGLE DRIVE)
+        function formatCatalogEmbedUrl(rawUrl) {
+            const url = String(rawUrl || '').trim();
+            if (!url) return '';
+            const gdMatch = url.match(/drive\.google\.com\/file\/d\/([^/?#]+)/i);
+            if (gdMatch && gdMatch[1]) {
+                return `https://drive.google.com/file/d/${gdMatch[1]}/preview`;
+            }
+            const gdOpenMatch = url.match(/drive\.google\.com\/open\?id=([^&#]+)/i);
+            if (gdOpenMatch && gdOpenMatch[1]) {
+                return `https://drive.google.com/file/d/${gdOpenMatch[1]}/preview`;
+            }
+            return url;
+        }
+
+        function openCustomerCatalog(kind) {
+            const isFabric = (kind === 'fabric');
+            const title = isFabric
+                ? 'Fix House — Plise Perde Kumaş Kataloğu (2026)'
+                : 'Fix House — Aksesuar & Profil Kataloğu (TR / ENG)';
+            const rawUrl = isFabric
+                ? ((appSettings.catalogFabricUrl || '').trim() || './Fix_House_Kumas_Katalog_2026.pdf')
+                : ((appSettings.catalogAccessoryUrl || '').trim() || './Fix_House_Aksesuar_Katalog_TR_ENG.pdf');
+
+            const modal = document.getElementById('catalogViewerModal');
+            const titleEl = document.getElementById('catalogViewerTitle');
+            const frame = document.getElementById('catalogViewerFrame');
+            const openNew = document.getElementById('catalogViewerOpenNew');
+            const dl = document.getElementById('catalogViewerDownload');
+
+            if (titleEl) titleEl.textContent = title;
+            if (openNew) openNew.href = rawUrl;
+            if (dl) dl.href = rawUrl;
+            if (frame) frame.src = formatCatalogEmbedUrl(rawUrl);
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeCustomerCatalog() {
+            const modal = document.getElementById('catalogViewerModal');
+            const frame = document.getElementById('catalogViewerFrame');
+            if (frame) frame.src = 'about:blank';
+            if (modal) modal.classList.add('hidden');
         }
 
         // MÜŞTERİ SİPARİŞ & ÖN BİLGİ PORTALI (SİNEKLİK + PLİSE PERDE + GÖRSELLER)
