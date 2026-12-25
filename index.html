@@ -2831,11 +2831,11 @@
                 colors: ['BEYAZ', 'KREM', 'KAHVE', 'BRONZ', 'ANTRASİT', 'SİYAH', 'ELOKSAL', 'MAT SİYAH', 'ALTIN MEŞE'],
                 colorImages: {},
                 mountTypes: [
-                    { id: 'mt-1', name: 'Vidalı sistem', fee: 100 },
-                    { id: 'mt-2', name: 'Yapıştırmalı sistem', fee: 100 },
-                    { id: 'mt-3', name: 'Portraylı', fee: 100 },
-                    { id: 'mt-4', name: 'Kancalı', fee: 100 },
-                    { id: 'mt-5', name: 'Çiftli', fee: 100 }
+                    { id: 'mt-1', name: 'Vidalı sistem', fee: 0 },
+                    { id: 'mt-2', name: 'Yapıştırmalı sistem', fee: 0 },
+                    { id: 'mt-3', name: 'Portraylı', fee: 0 },
+                    { id: 'mt-4', name: 'Kancalı', fee: 0 },
+                    { id: 'mt-5', name: 'Çiftli', fee: 0 }
                 ],
                 mechanisms: [
                     { id: 'cm-1', name: 'İpli Sistem', extraCost: 0 },
@@ -4263,12 +4263,16 @@
                     ? it.customAccessories.map(a => typeof a === 'string' ? a : (a?.name ? `${a.name}${a.qty > 1 ? ' x' + a.qty : ''}` : '')).filter(Boolean).join(', ')
                     : '';
 
+                const isDealerOrd = o.source === 'dealer_portal' || it.pricingMode === 'dealer_1x' || o.tariff === 'alt-bayi';
+                const multCfg = Math.max(1, safeNumber(getCurtainCfg().retailMultiplier, 3));
+                const priceRuleText = isDealerOrd ? 'Alt Bayi (Sadece Kumaş m²)' : `Perakende (${multCfg}× + Maliyet)`;
                 const details = isCurtain ? [
                     chip('Kumaş Serisi', it.fabricName, 'bg-violet-50 text-violet-900 border-violet-200'),
                     chip('Kumaş Kodu / Renk', it.fabricCode, 'bg-fuchsia-50 text-fuchsia-900 border-fuchsia-200'),
                     chip('Profil Rengi', it.color, 'bg-sky-50 text-sky-900 border-sky-200'),
                     chip('Montaj Sistemi', it.mountType, 'bg-emerald-50 text-emerald-900 border-emerald-200'),
-                    chip('Mekanizma', it.mechType, 'bg-amber-50 text-amber-900 border-amber-200'),
+                    chip('Mekanizma', it.mechType || it.mechanismName, 'bg-amber-50 text-amber-900 border-amber-200'),
+                    chip('Fiyatlama', priceRuleText, isDealerOrd ? 'bg-violet-50 text-violet-900 border-violet-200' : 'bg-emerald-50 text-emerald-900 border-emerald-200'),
                     chip('Alan (m²)', it.m2 ? `${it.m2} m²` : '', 'bg-slate-50 text-slate-700 border-slate-200')
                 ] : [
                     chip('Ölçü Tipi', mTypeText, 'bg-sky-50 text-sky-900 border-sky-200'),
@@ -4378,11 +4382,40 @@
 
             if (it.pType === 'plise-perde') {
                 const sp = computeCurtainTechnicalSpecs(enV, boyV);
+                const cfg = getCurtainCfg();
+                const isDealerOrder = ord.source === 'dealer_portal' || it.pricingMode === 'dealer_1x' || ord.tariff === 'alt-bayi';
+                const totalM2Val = Math.max((enV * boyV) / 10000, safeNumber(appSettings.minM2, 1.0)) * qtyV;
+                const fabObj = toSafeArray(cfg.fabrics).find(f => String(f.name || '').toLowerCase() === String(it.fabricName || '').toLowerCase());
+                const mechLabel = it.mechType || it.mechanismName || '';
+                const mechObj = toSafeArray(cfg.mechanisms).find(m => String(m.name || '').toLowerCase() === String(mechLabel).toLowerCase());
+                const mntObj = toSafeArray(cfg.mountTypes).find(m => String(m.name || '').toLowerCase() === String(it.mountType || '').toLowerCase());
+                const fabM2Cost = it.fabM2Cost !== undefined ? safeNumber(it.fabM2Cost, 200) : safeNumber(fabObj?.m2Cost, 200);
+                const mechExtra = it.mechExtra !== undefined ? safeNumber(it.mechExtra, 0) : safeNumber(mechObj?.extraCost, 0);
+                const mountFee = it.mountFee !== undefined ? safeNumber(it.mountFee, 100) : safeNumber(mntObj?.fee, 0);
+                const fixedM2Cost = it.fixedM2Cost !== undefined ? safeNumber(it.fixedM2Cost, 120) : safeNumber(cfg.fixedM2Cost, 120);
+                const mult = Math.max(1, safeNumber(cfg.retailMultiplier, 3));
+                const rowCost = isDealerOrder
+                    ? roundMoney(totalM2Val * fabM2Cost)
+                    : roundMoney((totalM2Val * (fabM2Cost + fixedM2Cost)) + (mechExtra * qtyV));
+                const newPrice = isDealerOrder
+                    ? rowCost
+                    : roundMoney((rowCost * mult) + (mountFee * qtyV));
                 it.tac = sp.profCut; it.dikme = boyV.toFixed(1); it.kanat = sp.profCut;
                 it.tul = `${sp.fabCut}×${boyV.toFixed(1)}`;
                 it.pleatCount = sp.pleatCount; it.holeCount = sp.holeCount; it.holesText = sp.holesText;
                 it.ip = `${sp.holeCount} Delik (${sp.holesText})`;
-                it.m2 = (Math.max((enV * boyV) / 10000, safeNumber(appSettings.minM2, 1.0)) * qtyV).toFixed(2);
+                it.m2 = totalM2Val.toFixed(2);
+                it.costNum = rowCost;
+                it.pricingMode = isDealerOrder ? 'dealer_1x' : 'retail_3x';
+                it.price = `${newPrice.toFixed(2)} ₺`;
+                const itemsSum = roundMoney(toSafeArray(ord.items).reduce((acc, row) => {
+                    const raw = String(row.price || '0').replace(/[^\d,.-]/g, '');
+                    const norm = raw.includes(',') ? raw.replace(/\./g, '').replace(',', '.') : raw;
+                    return acc + safeNumber(norm, 0);
+                }, 0));
+                const extraAmt = safeNumber(ord.extraLabor ?? ord.extraWork, 0);
+                ord.totalAmount = roundMoney(itemsSum + extraAmt);
+                ord.total = `${ord.totalAmount.toFixed(2)} ₺`;
             } else if (it.pType === 'plise') {
                 const mul = ((!isDikey ? ((enV * 2) + (boyV * 3)) : ((enV * 3) + (boyV * 2))) / 100) * qtyV;
                 const kat = isDikey ? Math.floor((boyV / 2.5) - 2) : Math.floor((enV / 2.5) - 2);
@@ -6677,7 +6710,7 @@
                 mountCont.innerHTML = toSafeArray(cfg.mountTypes).map((mt, idx) => `
                     <div class="flex items-center gap-2 bg-white p-2 rounded-lg border border-slate-200">
                         <span class="font-bold text-slate-800 flex-1 truncate">${escapeHTML(mt.name)}</span>
-                        <input type="number" step="1" min="0" value="${safeNumber(mt.fee, 100)}" onchange="updateCurtainMountFee(${idx}, this.value)" class="w-20 border border-slate-200 rounded px-2 py-1 text-right font-bold tabular-nums">
+                        <input type="number" step="1" min="0" value="${safeNumber(mt.fee, 0)}" onchange="updateCurtainMountFee(${idx}, this.value)" class="w-20 border border-slate-200 rounded px-2 py-1 text-right font-bold tabular-nums">
                         <span class="text-[10px] text-slate-400">₺</span>
                         <button onclick="deleteCurtainMount(${idx})" class="text-rose-500 hover:bg-rose-50 p-1 rounded"><i class="fa-solid fa-xmark"></i></button>
                     </div>`).join('');
@@ -6775,6 +6808,7 @@
             if (cfg.mountTypes && cfg.mountTypes[idx]) {
                 cfg.mountTypes[idx].fee = roundMoney(val);
                 StorageManager.save(appSettings);
+                if (typeof publishPublicPricing === 'function') publishPublicPricing();
                 refreshCurtainRowDropdowns();
             }
         }
@@ -6857,7 +6891,7 @@
             const fabrics = toSafeArray(cfg.fabrics);
             const fabOpts = fabrics.map(f => `<option value="${escapeHTML(f.name)}" data-cost="${safeNumber(f.m2Cost, 0)}">${escapeHTML(f.name)}</option>`).join('');
             const mechOpts = toSafeArray(cfg.mechanisms).map(m => `<option value="${escapeHTML(m.name)}" data-extra="${safeNumber(m.extraCost, 0)}">${escapeHTML(m.name)}</option>`).join('');
-            const mountOpts = toSafeArray(cfg.mountTypes).map(mt => `<option value="${escapeHTML(mt.name)}" data-fee="${safeNumber(mt.fee, 100)}">${escapeHTML(mt.name)}</option>`).join('');
+            const mountOpts = toSafeArray(cfg.mountTypes).map(mt => `<option value="${escapeHTML(mt.name)}" data-fee="${safeNumber(mt.fee, 0)}">${escapeHTML(mt.name)}</option>`).join('');
             const profColOpts = toSafeArray(cfg.colors).map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
 
             const activeFab = fabrics.find(f => f.name === selectedFabricName) || fabrics[0];
@@ -7062,7 +7096,7 @@
             const mtSel = c.querySelector('.curt-mount');
             const fabM2Cost = safeNumber(fSel?.selectedOptions[0]?.getAttribute('data-cost'), 200);
             const mechExtra = safeNumber(mSel?.selectedOptions[0]?.getAttribute('data-extra'), 0);
-            const mountFee = safeNumber(mtSel?.selectedOptions[0]?.getAttribute('data-fee'), 100);
+            const mountFee = safeNumber(mtSel?.selectedOptions[0]?.getAttribute('data-fee'), 0);
             const fixedM2Cost = safeNumber(cfg.fixedM2Cost, 120);
             const retailMult = Math.max(1, safeNumber(cfg.retailMultiplier, 3));
 
@@ -7218,14 +7252,25 @@
                     const mountType = sanitizeText(c.querySelector('.curt-mount')?.value || 'VİDALI');
                     const note = sanitizeText(c.querySelector('.curt-note').value);
                     const specs = computeCurtainTechnicalSpecs(en, boy);
+                    const cfg = getCurtainCfg();
+                    const qtyVal = Math.max(1, parseInt(c.querySelector('.curt-qty').value) || 1);
+                    const fabM2Cost = safeNumber(c.querySelector('.curt-fabric')?.selectedOptions[0]?.getAttribute('data-cost'), 200);
+                    const mechExtra = safeNumber(c.querySelector('.curt-mech')?.selectedOptions[0]?.getAttribute('data-extra'), 0);
+                    const mountFee = safeNumber(c.querySelector('.curt-mount')?.selectedOptions[0]?.getAttribute('data-fee'), 0);
+                    const fixedM2Cost = safeNumber(cfg.fixedM2Cost, 120);
+                    const totalM2Val = Math.max((en * boy) / 10000, safeNumber(appSettings.minM2, 1.0)) * qtyVal;
+                    const rowCostVal = roundMoney((totalM2Val * (fabM2Cost + fixedM2Cost)) + (mechExtra * qtyVal));
+                    const retailMult = Math.max(1, safeNumber(cfg.retailMultiplier, 3));
+                    const rowRetailVal = roundMoney((rowCostVal * retailMult) + (mountFee * qtyVal));
                     items.push({
                         seq: i + 1,
-                        qty: Math.max(1, parseInt(c.querySelector('.curt-qty').value) || 1),
+                        qty: qtyVal,
                         pType: 'plise-perde',
                         mType: 'ic',
                         color: sanitizeText(c.querySelector('.curt-color').value),
                         fabricName: fabric,
                         mechanismName: mech,
+                        mechType: mech,
                         fabricCode: code,
                         mountType,
                         dir: `${fabric} / ${mech}`,
@@ -7242,8 +7287,14 @@
                         holesText: specs.holesText,
                         cordCm: specs.cordCm,
                         ip: `${specs.cordCm} cm`,
-                        m2: c.querySelector('.curt-out-m2').innerText,
-                        price: c.querySelector('.curt-out-price').innerText
+                        m2: totalM2Val.toFixed(2),
+                        fabM2Cost,
+                        mechExtra,
+                        mountFee,
+                        fixedM2Cost,
+                        pricingMode: 'retail_3x',
+                        costNum: rowCostVal,
+                        price: `${rowRetailVal.toFixed(2)} ₺`
                     });
                 }
             });
@@ -7756,13 +7807,9 @@
             const mSel = c.querySelector('.dc-mech');
             const mtSel = c.querySelector('.dc-mount');
             const fabM2Cost = safeNumber(fSel?.selectedOptions[0]?.getAttribute('data-cost'), 200);
-            const mechExtra = safeNumber(mSel?.selectedOptions[0]?.getAttribute('data-extra'), 0);
-            const mountFee = safeNumber(mtSel?.selectedOptions[0]?.getAttribute('data-fee'), 100);
-            const fixedM2Cost = safeNumber(cfg.fixedM2Cost, 120);
             const minArea = safeNumber(appSettings.minM2, 1.0);
             const totalM2 = Math.max((en * boy) / 10000, minArea) * qty;
-            const rowCost = roundMoney((totalM2 * (fabM2Cost + fixedM2Cost)) + (mechExtra * qty));
-            const rowDealerPrice = roundMoney(rowCost + (mountFee * qty));
+            const rowDealerPrice = roundMoney(totalM2 * fabM2Cost);
             c.querySelector('.dc-out-m2').innerText = totalM2.toFixed(2);
             c.querySelector('.dc-out-price').innerText = `${rowDealerPrice.toFixed(2)} ₺`;
             calculateDealerCurtainGrandTotal();
@@ -7889,11 +7936,11 @@
 
                     const fabM2Cost = safeNumber(fSel?.selectedOptions[0]?.getAttribute('data-cost'), 200);
                     const mechExtra = safeNumber(mSel?.selectedOptions[0]?.getAttribute('data-extra'), 0);
-                    const mountFee = safeNumber(mtSel?.selectedOptions[0]?.getAttribute('data-fee'), 100);
+                    const mountFee = safeNumber(mtSel?.selectedOptions[0]?.getAttribute('data-fee'), 0);
                     const specs = computeCurtainTechnicalSpecs(en, boy);
                     const totalM2 = Math.max((en * boy) / 10000, minArea) * qty;
-                    const rowCost = roundMoney((totalM2 * (fabM2Cost + fixedM2Cost)) + (mechExtra * qty));
-                    const rowDealerPrice = roundMoney(rowCost + (mountFee * qty));
+                    const rowCost = roundMoney(totalM2 * fabM2Cost);
+                    const rowDealerPrice = rowCost;
 
                     items.push({
                         qty,
@@ -7912,6 +7959,11 @@
                         tul: `${specs.pleatCount} Kat`,
                         ip: `${specs.holeCount}D: ${specs.holesText}`,
                         m2: totalM2.toFixed(2),
+                        fabM2Cost,
+                        mechExtra,
+                        mountFee,
+                        fixedM2Cost,
+                        pricingMode: 'dealer_1x',
                         costNum: rowCost,
                         price: `${rowDealerPrice.toFixed(2)} ₺`,
                         customAccessories: []
@@ -7931,7 +7983,7 @@
                 customerName,
                 customerPhone: phone,
                 customerAddress: address,
-                tariff: mode === 'sineklik' ? 'montajli' : 'perakende',
+                tariff: mode === 'sineklik' ? 'montajli' : 'alt-bayi',
                 kdvType: 'haric',
                 extraWork: 0,
                 discountRate: 0,
