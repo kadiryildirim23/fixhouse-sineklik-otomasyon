@@ -4155,12 +4155,40 @@
 
         function clearCartDateFilter() { document.getElementById('cartFilterStartDate').value = ''; document.getElementById('cartFilterEndDate').value = ''; renderCartUI(); }
 
+        function getOrderSortTimestamp(o) {
+            const direct = Number(o?.createdAtMs || o?.updatedAtMs || 0);
+            if (Number.isFinite(direct) && direct > 100000000000) return direct;
+            const dStr = String(o?.date || '').trim();
+            const m = dStr.match(/(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+            if (m) {
+                const dt = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0));
+                if (Number.isFinite(dt.getTime())) return dt.getTime();
+            }
+            const parsed = (typeof parseTurkishDate === 'function') ? parseTurkishDate(dStr) : null;
+            if (parsed && Number.isFinite(parsed.getTime())) return parsed.getTime();
+            return parseInt(String(o?.id || '').replace(/\D/g, ''), 10) || 0;
+        }
+
         function sortOrdersNewestFirst(list) {
-            return [...toSafeArray(list)].sort((a, b) => {
-                const ta = Number(a?.updatedAtMs || a?.createdAtMs || (typeof parseTurkishDate === 'function' ? (parseTurkishDate(a?.date)?.getTime() || 0) : 0) || parseInt(String(a?.id || '').replace(/\D/g, ''), 10) || 0);
-                const tb = Number(b?.updatedAtMs || b?.createdAtMs || (typeof parseTurkishDate === 'function' ? (parseTurkishDate(b?.date)?.getTime() || 0) : 0) || parseInt(String(b?.id || '').replace(/\D/g, ''), 10) || 0);
-                return tb - ta;
-            });
+            return [...toSafeArray(list)].sort((a, b) => getOrderSortTimestamp(b) - getOrderSortTimestamp(a));
+        }
+
+        function getOrderSourceInfo(o) {
+            if (o?.source === 'dealer_portal' || o?.tariff === 'alt-bayi') {
+                return { key: 'dealer', label: 'Alt Bayi', icon: 'fa-store', cls: 'bg-violet-100 text-violet-800 border-violet-300', rowCls: 'border-l-4 border-l-violet-500' };
+            }
+            if (o?.isCustomerRequest || o?.source === 'customer_web') {
+                return { key: 'customer', label: 'Müşteri', icon: 'fa-user', cls: 'bg-amber-100 text-amber-800 border-amber-300', rowCls: 'border-l-4 border-l-amber-500' };
+            }
+            return { key: 'workshop', label: 'Atölye', icon: 'fa-industry', cls: 'bg-emerald-100 text-emerald-800 border-emerald-300', rowCls: 'border-l-4 border-l-emerald-500' };
+        }
+
+        function formatCompactOrderDate(dStr) {
+            const s = String(dStr || '').trim();
+            const m = s.match(/(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})(?:\s+(\d{1,2}:\d{2}))?/);
+            if (!m) return s || '-';
+            const dd = m[1].padStart(2, '0'), mm = m[2].padStart(2, '0');
+            return m[4] ? `${dd}.${mm} • ${m[4]}` : `${dd}.${mm}`;
         }
 
         function renderCartUI() {
@@ -4186,40 +4214,62 @@
 
             let bulkToolbar = `<div class="bg-petrol-50 border border-petrol-200/80 p-3 rounded-xl mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3"><div class="flex items-center gap-2 pl-1"><input type="checkbox" id="selectAllCart" onchange="toggleAllCartItems(this.checked)" class="w-4 h-4 accent-petrol-700 rounded cursor-pointer"><label for="selectAllCart" class="font-bold text-petrol-950 text-xs cursor-pointer">Tümünü Seç</label></div><div class="flex flex-wrap gap-2 w-full md:w-auto"><button type="button" onclick="bulkAction('approve')" class="flex-1 md:flex-none bg-teal-600 hover:bg-teal-700 text-white text-[11px] px-3 py-2 rounded-lg font-bold transition shadow-xs"><i class="fa-solid fa-check-double mr-1"></i>Tümünü Onayla</button><button type="button" onclick="bulkAction('a4')" class="flex-1 md:flex-none bg-petrol-800 hover:bg-petrol-900 text-white text-[11px] px-3 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-file-pdf mr-1"></i>Seçili A4</button><button type="button" onclick="bulkAction('zebra')" class="flex-1 md:flex-none bg-slate-700 hover:bg-slate-800 text-white text-[11px] px-3 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-barcode mr-1"></i>Seçili Etiket</button><button type="button" onclick="bulkAction('whatsapp')" class="flex-1 md:flex-none bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] px-3 py-2 rounded-lg font-bold transition"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp</button><button type="button" onclick="bulkAction('delete')" class="flex-1 md:flex-none bg-rose-600 hover:bg-rose-700 text-white text-[11px] px-3 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-trash mr-1"></i>Sil</button></div></div>`;
 
-            cnt.innerHTML = bulkToolbar + cart.map(o => {
+            const headerRow = `<div class="hidden md:grid grid-cols-12 gap-2 px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400 border-b border-slate-200 mb-1">
+                <div class="col-span-4 pl-6">Kaynak / Sipariş / Tarih</div>
+                <div class="col-span-4">Kumaş • Renk • Ölçü Özeti</div>
+                <div class="col-span-2 text-right">Tutar</div>
+                <div class="col-span-2 text-right">İşlem</div>
+            </div>`;
+
+            cnt.innerHTML = bulkToolbar + headerRow + `<div class="space-y-1.5">` + cart.map(o => {
                 const fin = computeOrderFinancials(o);
-                return `<div class="bg-slate-50/70 border border-slate-200 rounded-2xl p-4 hover:border-petrol-300 transition-all space-y-3">
-                    <div class="flex justify-between items-start border-b border-slate-200/80 pb-3">
-                        <div class="flex items-start gap-3">
-                            <input type="checkbox" class="cart-item-checkbox w-4 h-4 accent-petrol-700 rounded mt-1 cursor-pointer" value="${o.id}">
-                            <div>
-                                <span class="font-black text-petrol-950 text-sm md:text-base flex items-center gap-2 flex-wrap"><i class="fa-solid fa-file-invoice text-petrol-600"></i> ${escapeHTML(o.customerName)} <span class="text-[11px] font-mono bg-petrol-100 text-petrol-800 px-2 py-0.5 rounded-md border border-petrol-200">#${o.id}</span>${o.isCustomerRequest || o.source === 'customer_web' ? '<span class="text-[10px] font-black bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full">Müşteri Talebi</span>' : (o.source === 'dealer_portal' ? '<span class="text-[10px] font-black bg-violet-100 text-violet-800 border border-violet-300 px-2 py-0.5 rounded-full">Alt Bayi</span>' : '')}</span>
-                                <p class="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-2"><span>${escapeHTML(o.customerPhone)} • ${o.date} • ${escapeHTML(o.customerAddress)}</span>${o.locationUrl ? `<a href="${escapeHTML(o.locationUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full hover:bg-emerald-100"><i class="fa-solid fa-map-location-dot"></i> Haritada Aç</a>` : ''}</p>
+                const srcInfo = getOrderSourceInfo(o);
+                const items = toSafeArray(o.items);
+                const totalQty = items.reduce((a, it) => a + Math.max(1, safeNumber(it.qty, 1)), 0);
+                const totalM2 = items.reduce((a, it) => a + safeNumber(String(it.m2 || '0').replace(',', '.'), 0), 0);
+                const firstIt = items[0] || {};
+                const fabOrProd = firstIt.fabricName || (firstIt.pType ? String(firstIt.pType).toUpperCase() : 'Ürün');
+                const fabCode = firstIt.fabricCode ? ` (${firstIt.fabricCode})` : '';
+                const colLabel = firstIt.color || '';
+                const extraCount = items.length > 1 ? ` +${items.length - 1} kalem` : '';
+
+                const summaryParts = srcInfo.key === 'workshop'
+                    ? [`${totalQty} Ad`, fabOrProd + fabCode, colLabel, totalM2 > 0 ? `${totalM2.toFixed(2)} m²` : '']
+                    : [fabOrProd + fabCode, colLabel, totalM2 > 0 ? `${totalM2.toFixed(2)} m²` : ''];
+                const compactSummary = summaryParts.filter(Boolean).join(' • ') + extraCount;
+                const displayDate = formatCompactOrderDate(o.date);
+
+                return `<div class="bg-white border border-slate-200 ${srcInfo.rowCls} rounded-xl px-2.5 py-2 hover:border-petrol-300 hover:shadow-xs transition-all">
+                    <div class="flex flex-col md:grid md:grid-cols-12 md:items-center gap-1.5 md:gap-2">
+                        <div class="flex items-center gap-2 md:col-span-4 min-w-0">
+                            <input type="checkbox" class="cart-item-checkbox w-4 h-4 accent-petrol-700 rounded shrink-0 cursor-pointer" value="${o.id}">
+                            <span class="inline-flex items-center gap-1 text-[10px] font-black px-1.5 py-0.5 rounded-md border shrink-0 ${srcInfo.cls}"><i class="fa-solid ${srcInfo.icon} text-[9px]"></i>${srcInfo.label}</span>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span class="font-extrabold text-petrol-950 text-xs truncate">${escapeHTML(o.customerName)}</span>
+                                    <span class="text-[10px] font-mono text-slate-400 shrink-0">#${o.id}</span>
+                                </div>
+                                <div class="text-[10px] text-slate-500 font-semibold truncate">${escapeHTML(displayDate)}${o.customerPhone && o.customerPhone !== '-' ? ` • ${escapeHTML(o.customerPhone)}` : ''}</div>
+                            </div>
+                        </div>
+                        <div class="md:col-span-4 pl-6 md:pl-0 text-[11px] font-semibold text-slate-700 truncate" title="${escapeHTML(compactSummary)}">
+                            ${escapeHTML(compactSummary || '-')}
+                        </div>
+                        <div class="flex items-center justify-between md:justify-end gap-2 pl-6 md:pl-0 md:col-span-4">
+                            <div class="text-left md:text-right tabular-nums leading-tight shrink-0">
+                                <div class="text-xs font-black text-emerald-700">${fin.netPayable.toFixed(2)} ₺</div>
+                                ${fin.depositAmt > 0 || fin.discRate > 0 ? `<div class="text-[9px] font-bold ${fin.balanceDue > 0 ? 'text-rose-600' : 'text-emerald-600'}">Kalan: ${fin.balanceDue.toFixed(2)} ₺</div>` : ''}
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" onclick="openCartOrderDetail('${o.id}')" class="bg-violet-600 hover:bg-violet-700 text-white text-[11px] px-2.5 py-1.5 rounded-lg font-extrabold transition shadow-xs" title="Detay ve Düzenle"><i class="fa-solid fa-eye mr-1"></i>Detay</button>
+                                <button type="button" onclick="printCartOrderA4ThenZebraById('${o.id}')" class="bg-petrol-800 hover:bg-petrol-900 text-white text-[11px] w-7 h-7 rounded-lg font-bold transition flex items-center justify-center" title="A4 & Etiket Bas"><i class="fa-solid fa-print"></i></button>
+                                <button type="button" onclick="openWaSendModal('${o.id}', 'cart')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] w-7 h-7 rounded-lg font-bold transition flex items-center justify-center" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></button>
+                                <button type="button" onclick="deleteCartOrderById('${o.id}')" class="text-rose-500 hover:bg-rose-50 border border-transparent hover:border-rose-200 text-[11px] w-7 h-7 rounded-lg transition flex items-center justify-center" title="Sil"><i class="fa-solid fa-trash"></i></button>
                             </div>
                         </div>
                     </div>
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 bg-white p-3 rounded-xl border border-slate-200 text-xs tabular-nums">
-                        <div><label class="block font-bold text-slate-500 mb-1 text-[10px] uppercase">Ham Tutar (₺)</label><input type="number" step="0.1" value="${fin.listPrice.toFixed(2)}" onchange="updateCartOrderFieldById('${o.id}', 'totalAmount', this.value)" class="w-full text-right font-black border border-slate-200 rounded-lg px-2.5 py-1.5 outline-none focus:border-petrol-500"></div>
-                        <div><label class="block font-bold text-amber-600 mb-1 text-[10px] uppercase">% İskonto</label><input type="number" step="0.5" value="${fin.discRate}" onchange="updateCartOrderFieldById('${o.id}', 'discountRate', this.value)" class="w-full text-right font-black border border-slate-200 rounded-lg px-2.5 py-1.5 outline-none focus:border-petrol-500"></div>
-                        <div><label class="block font-bold text-emerald-600 mb-1 text-[10px] uppercase">Kapora (₺)</label><input type="number" step="10" value="${fin.depositAmt}" onchange="updateCartOrderFieldById('${o.id}', 'deposit', this.value)" class="w-full text-right font-black border border-slate-200 rounded-lg px-2.5 py-1.5 outline-none focus:border-petrol-500"></div>
-                        <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200 flex flex-col justify-center"><span class="text-[10px] font-extrabold text-slate-500 uppercase">Kalan Bakiye</span><div class="text-base font-black ${fin.balanceDue > 0 ? 'text-rose-600' : 'text-emerald-600'}">${fin.balanceDue.toFixed(2)} ₺</div></div>
-                    </div>
-                    <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white">
-                        <table class="w-full text-left text-xs tabular-nums"><thead class="bg-slate-50 font-extrabold text-slate-500 text-[10px] uppercase border-b border-slate-200"><tr><th class="p-2.5 text-center">Adet</th><th class="p-2.5">Ürün</th><th class="p-2.5 text-center">EN</th><th class="p-2.5 text-center">BOY</th><th class="p-2.5 text-center">Kesim</th><th class="p-2.5 text-right">Tutar</th></tr></thead>
-                        <tbody class="divide-y divide-slate-100">${toSafeArray(o.items).map((it, idx) => { const subSpec = [it.fabricName, it.fabricCode, it.color].filter(Boolean).join(' • '); return `<tr class="hover:bg-slate-50"><td class="p-2 text-center"><input type="number" min="1" value="${it.qty}" onchange="updateCartItemDimensionById('${o.id}', ${idx}, 'qty', this.value)" class="w-14 text-center font-black border border-slate-200 rounded-lg py-1"></td><td class="p-2"><div class="font-bold leading-tight">${escapeHTML((it.pType || '').toUpperCase())}</div>${subSpec ? `<div class="text-[10px] text-slate-500 font-semibold mt-0.5 leading-snug">${escapeHTML(subSpec)}</div>` : ''}</td><td class="p-2 text-center"><input type="number" step="0.1" value="${it.en}" onchange="updateCartItemDimensionById('${o.id}', ${idx}, 'en', this.value)" class="w-16 text-center font-bold border border-slate-200 rounded-lg py-1"></td><td class="p-2 text-center"><input type="number" step="0.1" value="${it.boy}" onchange="updateCartItemDimensionById('${o.id}', ${idx}, 'boy', this.value)" class="w-16 text-center font-bold border border-slate-200 rounded-lg py-1"></td><td class="p-2 text-center font-mono text-[10px] text-slate-500">T:${it.tac} D:${it.dikme} K:${it.kanat}</td><td class="p-2 text-right font-black text-emerald-600">${it.price}</td></tr>`; }).join('')}</tbody></table>
-                    </div>
-                    <div class="flex flex-wrap justify-end gap-2 pt-1">
-                        <button type="button" onclick="openCartOrderDetail('${o.id}')" class="bg-violet-600 hover:bg-violet-700 text-white text-xs px-3.5 py-2 rounded-xl font-extrabold transition shadow-xs"><i class="fa-solid fa-eye mr-1"></i>Detay</button>
-                        <button onclick="printCustomerQuoteA4('${o.id}')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs px-3 py-2 rounded-xl font-bold transition"><i class="fa-solid fa-file-lines mr-1"></i>Teklif PDF</button>
-                        <button onclick="copyOrderTrackingLink('${o.id}')" class="bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs px-3 py-2 rounded-xl font-bold transition" title="Müşteri Takip Linki"><i class="fa-solid fa-link mr-1"></i>Takip</button>
-                        <button onclick="openWaSendModal('${o.id}', 'cart')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3.5 py-2 rounded-xl font-bold transition"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp</button>
-                        <button onclick="printCartOrderA4ThenZebraById('${o.id}')" class="bg-petrol-800 hover:bg-petrol-900 text-white text-xs px-3.5 py-2 rounded-xl font-bold transition">A4 & Etiket Bas</button>
-                        <button onclick="printCartOrderZebraDirectById('${o.id}')" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs px-3.5 py-2 rounded-xl font-bold transition">Sadece Etiket</button>
-                        <button onclick="loadCartOrderToMeasureById('${o.id}')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs px-3.5 py-2 rounded-xl font-bold transition">Ölçüye Al</button>
-                        <button onclick="deleteCartOrderById('${o.id}')" class="text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 text-xs px-3 py-2 rounded-xl transition"><i class="fa-solid fa-trash"></i></button>
-                    </div>
                 </div>`;
-            }).join('');
+            }).join('') + `</div>`;
         }
 
         function openCartOrderDetail(orderId) {
@@ -4238,16 +4288,15 @@
 
             const fin = computeOrderFinancials(o);
             if (titleEl) titleEl.textContent = `${o.customerName || 'Sipariş'} (#${o.id})`;
+            const isInCart = toSafeArray(appSettings.cart).some(x => x.id === orderId);
+            const srcInfo = getOrderSourceInfo(o);
             if (badgeEl) {
-                if (o.source === 'dealer_portal') {
-                    badgeEl.textContent = 'Alt Bayi';
-                    badgeEl.className = 'text-[10px] font-black px-2 py-0.5 rounded-full bg-violet-400/25 text-violet-100 border border-violet-300/40';
-                } else if (o.isCustomerRequest || o.source === 'customer_web') {
-                    badgeEl.textContent = 'Müşteri Talebi';
-                    badgeEl.className = 'text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400/25 text-amber-100 border border-amber-300/40';
-                } else {
-                    badgeEl.className = 'hidden';
-                }
+                badgeEl.textContent = srcInfo.label;
+                badgeEl.className = srcInfo.key === 'dealer'
+                    ? 'text-[10px] font-black px-2 py-0.5 rounded-full bg-violet-400/25 text-violet-100 border border-violet-300/40'
+                    : (srcInfo.key === 'customer'
+                        ? 'text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400/25 text-amber-100 border border-amber-300/40'
+                        : 'text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-400/25 text-emerald-100 border border-emerald-300/40');
             }
             if (metaEl) metaEl.textContent = `${o.customerPhone || '-'} • ${o.date || '-'} • ${o.customerAddress || '-'}`;
 
@@ -4292,14 +4341,18 @@
 
                 return `<div class="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2.5 shadow-xs">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
                             <span class="w-6 h-6 rounded-lg bg-petrol-900 text-white text-[11px] font-black flex items-center justify-center">${i + 1}</span>
                             <span class="font-black text-sm text-petrol-950">${escapeHTML((it.pType || 'Ürün').toUpperCase())}</span>
-                            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-petrol-50 text-petrol-800 border border-petrol-200">${escapeHTML(String(it.qty || 1))} Adet</span>
+                            ${isInCart
+                                ? `<label class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-500 bg-slate-50 border border-slate-200 rounded-md px-1.5 py-0.5">Adet <input type="number" min="1" value="${it.qty || 1}" onchange="updateCartItemDimensionById('${o.id}', ${i}, 'qty', this.value)" class="w-11 text-center font-black bg-white border border-slate-200 rounded py-0.5 text-petrol-950"></label>`
+                                : `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-petrol-50 text-petrol-800 border border-petrol-200">${escapeHTML(String(it.qty || 1))} Adet</span>`}
                         </div>
-                        <div class="flex items-center gap-2 tabular-nums">
-                            <span class="text-xs font-black bg-slate-100 text-slate-800 px-2.5 py-1 rounded-lg">${escapeHTML(String(it.en))} × ${escapeHTML(String(it.boy))} cm</span>
-                            <span class="text-sm font-black text-emerald-600">${escapeHTML(String(it.price || '0.00 ₺'))}</span>
+                        <div class="flex items-center gap-1.5 tabular-nums flex-wrap">
+                            ${isInCart
+                                ? `<input type="number" step="0.1" value="${it.en}" onchange="updateCartItemDimensionById('${o.id}', ${i}, 'en', this.value)" class="w-14 text-center text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg py-0.5" title="EN (cm)"><span class="text-xs font-bold text-slate-400">×</span><input type="number" step="0.1" value="${it.boy}" onchange="updateCartItemDimensionById('${o.id}', ${i}, 'boy', this.value)" class="w-14 text-center text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg py-0.5" title="BOY (cm)">`
+                                : `<span class="text-xs font-black bg-slate-100 text-slate-800 px-2.5 py-1 rounded-lg">${escapeHTML(String(it.en))} × ${escapeHTML(String(it.boy))} cm</span>`}
+                            <span class="text-sm font-black text-emerald-600 ml-1">${escapeHTML(String(it.price || '0.00 ₺'))}</span>
                         </div>
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${details.filter(Boolean).join('')}</div>
@@ -4308,15 +4361,29 @@
                 </div>`;
             }).join('') : `<div class="text-center py-8 text-xs text-slate-500">Bu siparişte kalem bulunmuyor.</div>`;
 
-            bodyEl.innerHTML = `
+            const finBlock = isInCart ? `
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs tabular-nums">
+                    <div class="bg-white border border-slate-200 rounded-xl p-2"><label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Ham Tutar (₺)</label><input type="number" step="0.1" value="${fin.listPrice.toFixed(2)}" onchange="updateCartOrderFieldById('${o.id}', 'totalAmount', this.value)" class="w-full text-right font-black border border-slate-200 rounded-lg px-2 py-1 outline-none focus:border-petrol-500"></div>
+                    <div class="bg-white border border-slate-200 rounded-xl p-2"><label class="block text-[9px] font-bold text-amber-500 uppercase mb-0.5">% İskonto</label><input type="number" step="0.5" value="${fin.discRate}" onchange="updateCartOrderFieldById('${o.id}', 'discountRate', this.value)" class="w-full text-right font-black border border-slate-200 rounded-lg px-2 py-1 outline-none focus:border-petrol-500"></div>
+                    <div class="bg-white border border-slate-200 rounded-xl p-2"><label class="block text-[9px] font-bold text-emerald-500 uppercase mb-0.5">Kapora (₺)</label><input type="number" step="10" value="${fin.depositAmt}" onchange="updateCartOrderFieldById('${o.id}', 'deposit', this.value)" class="w-full text-right font-black border border-slate-200 rounded-lg px-2 py-1 outline-none focus:border-petrol-500"></div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 flex flex-col justify-center"><span class="block text-[9px] font-bold text-rose-500 uppercase">Kalan Bakiye</span><b class="text-sm ${fin.balanceDue > 0 ? 'text-rose-600' : 'text-emerald-600'}">${fin.balanceDue.toFixed(2)} ₺</b></div>
+                </div>` : `
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs tabular-nums">
                     <div class="bg-white border border-slate-200 rounded-xl p-2.5"><span class="block text-[9px] font-bold text-slate-400 uppercase">Ham Tutar</span><b class="text-sm text-petrol-950">${fin.listPrice.toFixed(2)} ₺</b></div>
                     <div class="bg-white border border-slate-200 rounded-xl p-2.5"><span class="block text-[9px] font-bold text-amber-500 uppercase">İskonto</span><b class="text-sm text-amber-700">%${fin.discRate}</b></div>
                     <div class="bg-white border border-slate-200 rounded-xl p-2.5"><span class="block text-[9px] font-bold text-emerald-500 uppercase">Kapora</span><b class="text-sm text-emerald-700">${fin.depositAmt.toFixed(2)} ₺</b></div>
                     <div class="bg-white border border-slate-200 rounded-xl p-2.5"><span class="block text-[9px] font-bold text-rose-500 uppercase">Kalan Bakiye</span><b class="text-sm ${fin.balanceDue > 0 ? 'text-rose-600' : 'text-emerald-600'}">${fin.balanceDue.toFixed(2)} ₺</b></div>
-                </div>
-                ${itemsHtml}
-            `;
+                </div>`;
+            const quickActions = isInCart ? `
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                    <button type="button" onclick="printCustomerQuoteA4('${o.id}')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] px-2.5 py-1.5 rounded-lg font-bold transition"><i class="fa-solid fa-file-lines mr-1"></i>Teklif PDF</button>
+                    <button type="button" onclick="copyOrderTrackingLink('${o.id}')" class="bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] px-2.5 py-1.5 rounded-lg font-bold transition"><i class="fa-solid fa-link mr-1"></i>Takip Linki</button>
+                    <button type="button" onclick="openWaSendModal('${o.id}', 'cart')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] px-2.5 py-1.5 rounded-lg font-bold transition"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp</button>
+                    <button type="button" onclick="printCartOrderA4ThenZebraById('${o.id}')" class="bg-petrol-800 hover:bg-petrol-900 text-white text-[11px] px-2.5 py-1.5 rounded-lg font-bold transition"><i class="fa-solid fa-print mr-1"></i>A4 & Etiket</button>
+                    <button type="button" onclick="printCartOrderZebraDirectById('${o.id}')" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 text-[11px] px-2.5 py-1.5 rounded-lg font-bold transition"><i class="fa-solid fa-barcode mr-1"></i>Sadece Etiket</button>
+                    ${o.locationUrl ? `<a href="${escapeHTML(o.locationUrl)}" target="_blank" rel="noopener" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] px-2.5 py-1.5 rounded-lg font-bold transition"><i class="fa-solid fa-map-location-dot mr-1"></i>Harita</a>` : ''}
+                </div>` : '';
+            bodyEl.innerHTML = `${finBlock}${quickActions}${itemsHtml}`;
             if (totEl) totEl.innerHTML = `Toplam <b>${items.length}</b> kalem • Net: <b class="text-petrol-900">${fin.netPayable.toFixed(2)} ₺</b>`;
             if (loadBtn) loadBtn.onclick = () => { closeCartOrderDetail(); loadCartOrderToMeasureById(o.id); };
             modal.classList.remove('hidden');
@@ -4371,7 +4438,7 @@
         function updateCartOrderFieldById(orderId, field, val) {
             const num = parseFloat(val); if (isNaN(num) || num < 0) return;
             const ord = (appSettings.cart || []).find(o => o.id === orderId);
-            if (ord) { ord[field] = num; ord.updatedAtMs = Date.now(); StorageManager.save(appSettings); renderCartUI(); }
+            if (ord) { ord[field] = num; ord.updatedAtMs = Date.now(); StorageManager.save(appSettings); renderCartUI(); const dm = document.getElementById('cartOrderDetailModal'); if (dm && !dm.classList.contains('hidden')) openCartOrderDetail(orderId); }
         }
         function updateCartItemDimensionById(orderId, itemIdx, field, val) {
             const num = safeNumber(val, NaN); if (!Number.isFinite(num) || num <= 0) return;
@@ -4429,7 +4496,7 @@
                 else { it.tac = (enV + mCut.ic.tac).toFixed(1); it.dikme = (boyV + mCut.ic.dikme).toFixed(1); it.kanat = (boyV - mCut.ic.kanat).toFixed(1); it.tul = (boyV + mCut.ic.tul).toFixed(1); }
                 it.m2 = mul.toFixed(2);
             }
-            StorageManager.save(appSettings); renderCartUI();
+            StorageManager.save(appSettings); renderCartUI(); const dm = document.getElementById('cartOrderDetailModal'); if (dm && !dm.classList.contains('hidden')) openCartOrderDetail(orderId);
         }
         function deleteCartOrderById(orderId) {
             openConfirmDialog({
