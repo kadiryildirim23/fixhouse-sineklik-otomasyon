@@ -349,7 +349,8 @@
             display: flex;
             flex-direction: column;
             position: relative;
-            overflow: hidden;
+            overflow-x: hidden;
+            overflow-y: auto;
         }
         body.device-desktop .fh-landing-frame {
             max-width: 440px;
@@ -361,7 +362,7 @@
         /* Top Clear Daylight Glass Window */
         .fh-glass-window {
             position: relative;
-            height: clamp(185px, 28dvh, 250px);
+            height: clamp(150px, 22dvh, 220px);
             background:
                 linear-gradient(125deg, rgba(255,255,255,0.58) 0%, rgba(255,255,255,0.08) 28%, rgba(255,255,255,0.0) 48%, rgba(255,255,255,0.22) 62%, rgba(255,255,255,0.02) 100%),
                 linear-gradient(180deg, #dceef8 0%, #c8e1f0 45%, #eaf4fa 100%);
@@ -424,7 +425,7 @@
         /* Center Brand & Action Area */
         .fh-brand-band {
             background: linear-gradient(180deg, #0b4a46 0%, #073230 100%);
-            padding: 18px 22px 14px;
+            padding: 12px 18px 10px;
             text-align: center;
             border-bottom: 1px solid rgba(255,255,255,0.06);
             flex-shrink: 0;
@@ -433,12 +434,12 @@
             animation: fhFadeUp 0.7s ease-out 0.75s forwards;
         }
         .fh-actions-area {
-            flex: 1;
+            flex: 0 1 auto;
             background: #041d1c;
-            padding: 16px 20px 10px;
+            padding: 12px 18px 8px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
             justify-content: center;
             opacity: 0;
             transform: translateY(12px);
@@ -465,8 +466,9 @@
         /* Bottom Double-Wing Rigid Pleated Insect Screen */
         .fh-sineklik-stage {
             position: relative;
-            height: clamp(148px, 21dvh, 195px);
-            margin: 6px 14px 12px;
+            flex: 1 0 clamp(155px, 23dvh, 235px);
+            min-height: 155px;
+            margin: 6px 14px 0;
             border: 5px solid #232a2d;
             border-radius: 6px 6px 4px 4px;
             background:
@@ -474,6 +476,8 @@
                 #0b2121;
             overflow: hidden;
             flex-shrink: 0;
+            pointer-events: none;
+            z-index: 1;
             box-shadow: inset 0 2px 10px rgba(0,0,0,0.55);
         }
         .fh-sineklik-wing {
@@ -510,16 +514,16 @@
             100% { width: calc(50% - 1px); }
         }
         .fh-bottom-contact {
-            position: absolute;
-            left: 8px;
-            right: 8px;
-            bottom: 8px;
-            z-index: 5;
+            position: relative;
+            z-index: 30;
             display: flex;
             flex-direction: column;
-            gap: 6px;
-            opacity: 0;
-            animation: fhFadeUp 0.6s ease-out 2.5s forwards;
+            gap: 5px;
+            padding: 8px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+            background: #062422;
+            flex-shrink: 0;
+            pointer-events: auto;
+            opacity: 1;
         }
         .fh-contact-row-main {
             display: grid;
@@ -528,42 +532,57 @@
         }
         .fh-contact-row-social {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 6px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 4px;
         }
         .fh-social-pill {
-            background: rgba(6,36,34,0.88);
-            backdrop-filter: blur(8px);
-            border: 1px solid rgba(255,255,255,0.16);
+            background: rgba(11,74,70,0.72);
+            border: 1px solid rgba(255,255,255,0.18);
             color: #f1f5f9;
-            padding: 7px 4px;
+            padding: 7px 2px;
             border-radius: 10px;
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 800;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 4px;
+            gap: 3px;
+            letter-spacing: -0.01em;
+            text-decoration: none;
+            cursor: pointer;
+            pointer-events: auto;
+            touch-action: manipulation;
+            position: relative;
+            z-index: 31;
+            min-width: 0;
+            -webkit-tap-highlight-color: rgba(245,184,65,0.25);
             transition: background 0.15s ease, transform 0.15s ease;
             white-space: nowrap;
         }
-        .fh-social-pill:hover { background: rgba(11,74,70,0.96); transform: translateY(-1px); }
+        .fh-social-pill:hover, .fh-social-pill:active { background: rgba(14,96,90,0.96); transform: translateY(-1px); }
         .fh-contact-pill {
-            background: rgba(6,36,34,0.86);
-            backdrop-filter: blur(8px);
-            border: 1px solid rgba(255,255,255,0.16);
+            background: rgba(11,74,70,0.82);
+            border: 1px solid rgba(255,255,255,0.2);
             color: #f1f5f9;
-            padding: 9px 10px;
+            padding: 10px 10px;
             border-radius: 12px;
-            font-size: 12px;
+            font-size: 12.5px;
             font-weight: 800;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            pointer-events: auto;
+            touch-action: manipulation;
+            position: relative;
+            z-index: 31;
+            min-width: 0;
+            -webkit-tap-highlight-color: rgba(245,184,65,0.25);
             transition: background 0.15s ease;
         }
-        .fh-contact-pill:hover { background: rgba(11,74,70,0.95); }
+        .fh-contact-pill:hover, .fh-contact-pill:active { background: rgba(14,96,90,0.98); }
         @media (prefers-reduced-motion: reduce) {
             .fh-bordo-blind { height: calc(100% + 12px); animation: none; }
             .fh-brand-band, .fh-actions-area, .fh-bottom-contact { opacity: 1; transform: none; animation: none; }
@@ -663,33 +682,35 @@
                 </button>
             </div>
 
-            <!-- ALT: ÇİFT KANATLI PLİSE SİNEKLİK + İLETİŞİM -->
-            <div class="fh-sineklik-stage">
+            <!-- ALT: ÇİFT KANATLI PLİSE SİNEKLİK (SADECE ANİMASYON, TIKLAMA ENGELLEMEZ) -->
+            <div class="fh-sineklik-stage" aria-hidden="true">
                 <div class="fh-sineklik-wing fh-sineklik-left"></div>
                 <div class="fh-sineklik-wing fh-sineklik-right"></div>
-                <div class="fh-bottom-contact">
-                    <div class="fh-contact-row-main">
-                        <a data-company-phone-link href="tel:+905334433223" class="fh-contact-pill">
-                            <i class="fa-solid fa-phone text-emerald-400"></i> Bizi Arayın
-                        </a>
-                        <a data-company-location-link href="https://maps.app.goo.gl/sCJdRNVr65u95fxQ9" target="_blank" rel="noopener" class="fh-contact-pill">
-                            <i class="fa-solid fa-location-dot text-rose-400"></i> Yol Tarifi
-                        </a>
-                    </div>
-                    <div class="fh-contact-row-social">
-                        <a href="https://wa.me/905334433223" target="_blank" rel="noopener" class="fh-social-pill" title="WhatsApp">
-                            <i class="fa-brands fa-whatsapp text-emerald-400 text-xs"></i> WhatsApp
-                        </a>
-                        <a href="https://www.instagram.com/fixhouse_pliseperdesistemleri/" target="_blank" rel="noopener" class="fh-social-pill" title="Instagram: @fixhouse_pliseperdesistemleri">
-                            <i class="fa-brands fa-instagram text-pink-400 text-xs"></i> Instagram
-                        </a>
-                        <a href="https://www.tiktok.com/@fixhousepliseperde" target="_blank" rel="noopener" class="fh-social-pill" title="TikTok: @fixhousepliseperde">
-                            <i class="fa-brands fa-tiktok text-slate-100 text-xs"></i> TikTok
-                        </a>
-                        <a href="https://www.facebook.com/search/top?q=Fix%20House%20Plise%20Perde" target="_blank" rel="noopener" class="fh-social-pill" title="Facebook: Fix House Plise Perde">
-                            <i class="fa-brands fa-facebook text-sky-400 text-xs"></i> Facebook
-                        </a>
-                    </div>
+            </div>
+
+            <!-- İLETİŞİM & SOSYAL HESAPLAR (HER ZAMAN GÖRÜNÜR VE TIKLANABİLİR) -->
+            <div class="fh-bottom-contact">
+                <div class="fh-contact-row-main">
+                    <a data-company-phone-link href="tel:+905334433223" class="fh-contact-pill">
+                        <i class="fa-solid fa-phone text-emerald-400"></i> Bizi Arayın
+                    </a>
+                    <a data-company-location-link href="https://maps.app.goo.gl/sCJdRNVr65u95fxQ9" target="_blank" rel="noopener" class="fh-contact-pill">
+                        <i class="fa-solid fa-location-dot text-rose-400"></i> Yol Tarifi
+                    </a>
+                </div>
+                <div class="fh-contact-row-social">
+                    <a href="https://wa.me/905334433223" target="_blank" rel="noopener" class="fh-social-pill" title="WhatsApp">
+                        <i class="fa-brands fa-whatsapp text-emerald-400 text-xs"></i> WhatsApp
+                    </a>
+                    <a href="https://www.instagram.com/fixhouse_pliseperdesistemleri/" target="_blank" rel="noopener" class="fh-social-pill" title="Instagram: @fixhouse_pliseperdesistemleri">
+                        <i class="fa-brands fa-instagram text-pink-400 text-xs"></i> Instagram
+                    </a>
+                    <a href="https://www.tiktok.com/@fixhousepliseperde" target="_blank" rel="noopener" class="fh-social-pill" title="TikTok: @fixhousepliseperde">
+                        <i class="fa-brands fa-tiktok text-slate-100 text-xs"></i> TikTok
+                    </a>
+                    <a href="https://www.facebook.com/share/1GiUTjz9MW/" target="_blank" rel="noopener" class="fh-social-pill" title="Facebook: Fix House Plise Perde">
+                        <i class="fa-brands fa-facebook text-sky-400 text-xs"></i> Facebook
+                    </a>
                 </div>
             </div>
         </div>
@@ -813,11 +834,13 @@
                             </h2>
                             <p class="text-[11px] text-slate-500 font-medium mt-0.5">Fiyatlar doğrudan güncel <b>Montajsız Satış</b> tarifesinden hesaplanır.</p>
                         </div>
-                        <button type="button" onclick="addDealerSineklikRow()" class="bg-petrol-800 hover:bg-petrol-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 shadow-xs">
-                            <i class="fa-solid fa-plus"></i> Yeni Ölçü Satırı
-                        </button>
                     </div>
                     <div id="dealerSineklikRows" class="space-y-3.5"></div>
+                    <div class="flex justify-end pt-3 border-t border-slate-100">
+                        <button type="button" onclick="addDealerSineklikRow()" class="w-full sm:w-auto bg-petrol-800 hover:bg-petrol-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shadow-xs">
+                            <i class="fa-solid fa-plus"></i> Yeni Ölçü Ekle
+                        </button>
+                    </div>
                 </div>
 
                 <div class="bg-gradient-to-r from-petrol-900 to-petrol-950 text-white rounded-2xl p-5 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -848,11 +871,13 @@
                             </h2>
                             <p class="text-[11px] text-slate-500 font-medium mt-0.5">Fiyatlar doğrudan güncel <b>Alt Bayi (Çarpansız)</b> tarifesinden hesaplanır.</p>
                         </div>
-                        <button type="button" onclick="addDealerCurtainRow()" class="bg-violet-700 hover:bg-violet-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 shadow-xs">
-                            <i class="fa-solid fa-plus"></i> Yeni Perde Satırı
-                        </button>
                     </div>
                     <div id="dealerCurtainRows" class="space-y-3.5"></div>
+                    <div class="flex justify-end pt-3 border-t border-slate-100">
+                        <button type="button" onclick="addDealerCurtainRow()" class="w-full sm:w-auto bg-violet-700 hover:bg-violet-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shadow-xs">
+                            <i class="fa-solid fa-plus"></i> Yeni Ölçü Ekle
+                        </button>
+                    </div>
                 </div>
 
                 <div class="bg-gradient-to-r from-violet-900 to-indigo-950 text-white rounded-2xl p-5 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -966,9 +991,11 @@
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 md:p-5 space-y-4 shadow-xs">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
                         <h2 class="text-xs font-black text-petrol-950 uppercase tracking-wide"><i class="fa-solid fa-ruler-combined text-emerald-600 mr-1.5"></i> Sineklik Ölçü &amp; Model Seçimi</h2>
-                        <button type="button" onclick="addCustReqSineklikRow()" class="bg-petrol-800 hover:bg-petrol-900 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition"><i class="fa-solid fa-plus mr-1"></i> Ölçü Ekle</button>
                     </div>
                     <div id="custReqSineklikRows" class="space-y-3.5"></div>
+                    <div class="flex justify-end pt-3 border-t border-slate-100">
+                        <button type="button" onclick="addCustReqSineklikRow()" class="w-full sm:w-auto bg-petrol-800 hover:bg-petrol-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shadow-xs"><i class="fa-solid fa-plus"></i> Yeni Ölçü Ekle</button>
+                    </div>
                 </div>
             </div>
 
@@ -977,9 +1004,11 @@
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 md:p-5 space-y-4 shadow-xs">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
                         <h2 class="text-xs font-black text-petrol-950 uppercase tracking-wide"><i class="fa-solid fa-bars-staggered text-violet-600 mr-1.5"></i> Plise Perde Kumaş &amp; Ölçü Seçimi</h2>
-                        <button type="button" onclick="addCustReqCurtainRow()" class="bg-violet-700 hover:bg-violet-800 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition"><i class="fa-solid fa-plus mr-1"></i> Perde Ekle</button>
                     </div>
                     <div id="custReqCurtainRows" class="space-y-3.5"></div>
+                    <div class="flex justify-end pt-3 border-t border-slate-100">
+                        <button type="button" onclick="addCustReqCurtainRow()" class="w-full sm:w-auto bg-violet-700 hover:bg-violet-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shadow-xs"><i class="fa-solid fa-plus"></i> Yeni Ölçü Ekle</button>
+                    </div>
                 </div>
             </div>
 
@@ -1248,9 +1277,7 @@
                                 <button type="button" id="btnVoiceMeasure" onclick="startVoiceMeasurement()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs px-3.5 py-2 rounded-xl font-bold transition flex items-center gap-1.5">
                                     <i class="fa-solid fa-microphone"></i> <span id="voiceMeasureLabel">Sesli Ölçü</span>
                                 </button>
-                                <button onclick="addMeasureRow()" class="hidden md:flex bg-petrol-800 hover:bg-petrol-900 text-white text-xs px-4 py-2 rounded-xl font-bold transition items-center gap-2 shadow-sm">
-                                    <i class="fa-solid fa-plus"></i> Yeni Satır
-                                </button>
+
                             </div>
                         </div>
                         <div id="measureRowsContainer" class="space-y-4"></div>
@@ -3734,7 +3761,7 @@
             setInterval(() => refreshLiveMarketRates(false), 15 * 60 * 1000);
             const expDateEl = document.getElementById('expDueDateInput');
             if (expDateEl && !expDateEl.value) expDateEl.value = new Date().toISOString().slice(0, 10);
-            if (typeof syncMissingArchiveOrdersToLedger === 'function') syncMissingArchiveOrdersToLedger(true); initCloudSync(); restoreFormDraft(); addCurtainRow(); refreshAllUI(); setupCustomerAutocomplete();
+            if (typeof syncMissingArchiveOrdersToLedger === 'function') syncMissingArchiveOrdersToLedger(true); initCloudSync(); clearFormDraft(); document.getElementById('measureRowsContainer').innerHTML = ''; currentRowId = 0; addMeasureRow(); document.getElementById('curtainRowsContainer').innerHTML = ''; addCurtainRow(); refreshAllUI(); setupCustomerAutocomplete();
             setTimeout(notifyUpcomingExpensesOnLoad, 800);
         });
 
@@ -7781,8 +7808,10 @@
             if (!ov) return;
             ov.classList.remove('hidden');
             switchDealerPortalTab(mode);
-            if (!document.querySelectorAll('#dealerSineklikRows > div').length) addDealerSineklikRow();
-            if (!document.querySelectorAll('#dealerCurtainRows > div').length) addDealerCurtainRow();
+            const dSinC = document.getElementById('dealerSineklikRows');
+            if (dSinC) { dSinC.innerHTML = ''; dealerSineklikSeq = 0; addDealerSineklikRow(); }
+            const dCurtC = document.getElementById('dealerCurtainRows');
+            if (dCurtC) { dCurtC.innerHTML = ''; dealerCurtainSeq = 0; addDealerCurtainRow(); }
             recalculateDealerAll();
         }
 
@@ -9114,9 +9143,9 @@
             document.getElementById('customerRequestOverlay')?.classList.remove('hidden');
             switchCustReqTab(tab);
             const sC = document.getElementById('custReqSineklikRows');
-            if (sC && !sC.children.length) addCustReqSineklikRow();
+            if (sC) { sC.innerHTML = ''; addCustReqSineklikRow(); }
             const cC = document.getElementById('custReqCurtainRows');
-            if (cC && !cC.children.length) addCustReqCurtainRow();
+            if (cC) { cC.innerHTML = ''; addCustReqCurtainRow(); }
             recalcCustReqEstimate();
         }
         function closeCustomerRequestPortal() {
@@ -9162,8 +9191,8 @@
                     <div class="col-span-2 sm:col-span-1"><label class="block text-[10px] font-bold text-slate-500 mb-1">Ürün Tipi</label><select onchange="updateCustReqSinOpts(this)" class="crs-type w-full border border-slate-200 bg-white rounded-xl px-2.5 py-2 font-bold"><option value="plise">Plise Sineklik</option><option value="menteseli">Menteşeli Sineklik</option></select></div>
                     <div><label class="block text-[10px] font-bold text-slate-500 mb-1">Ölçü Tipi</label><select onchange="recalcCustReqEstimate()" class="crs-mtype w-full border border-slate-200 bg-white rounded-xl px-2.5 py-2 font-bold"><option value="ic">İç Ölçü</option><option value="dis">Dış Ölçü</option></select></div>
                     <div><label class="block text-[10px] font-bold text-slate-500 mb-1">Renk</label><select onchange="updateCustReqSinImg(this)" class="crs-color w-full border border-slate-200 bg-white rounded-xl px-2.5 py-2 font-bold">${getSineklikColors().map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('')}</select></div>
-                    <div><label class="block text-[10px] font-bold text-slate-500 mb-1">En (cm)</label><input type="number" value="100" min="20" oninput="recalcCustReqEstimate()" class="crs-en w-full border border-slate-200 bg-white rounded-xl px-2 py-2 font-black text-center"></div>
-                    <div><label class="block text-[10px] font-bold text-slate-500 mb-1">Boy (cm)</label><input type="number" value="140" min="20" oninput="recalcCustReqEstimate()" class="crs-boy w-full border border-slate-200 bg-white rounded-xl px-2 py-2 font-black text-center"></div>
+                    <div><label class="block text-[10px] font-bold text-slate-500 mb-1">En (cm)</label><input type="number" value="" placeholder="0" min="20" oninput="recalcCustReqEstimate()" class="crs-en w-full border border-slate-200 bg-white rounded-xl px-2 py-2 font-black text-center"></div>
+                    <div><label class="block text-[10px] font-bold text-slate-500 mb-1">Boy (cm)</label><input type="number" value="" placeholder="0" min="20" oninput="recalcCustReqEstimate()" class="crs-boy w-full border border-slate-200 bg-white rounded-xl px-2 py-2 font-black text-center"></div>
                     <div class="flex gap-1.5 items-end">
                         <div class="flex-1"><label class="block text-[10px] font-bold text-slate-500 mb-1">Adet</label><input type="number" value="1" min="1" oninput="recalcCustReqEstimate()" class="crs-qty w-full border border-slate-200 bg-white rounded-xl px-2 py-2 font-black text-center"></div>
                         <button type="button" onclick="this.closest('.bg-slate-50').remove(); recalcCustReqEstimate();" class="bg-rose-50 hover:bg-rose-100 text-rose-600 px-2.5 py-2 rounded-xl font-bold"><i class="fa-solid fa-trash"></i></button>
@@ -9217,8 +9246,8 @@
                     <div><label class="block text-[10px] font-bold text-slate-500 mb-1">Montaj / Mekanizma</label><div class="grid grid-cols-2 gap-1"><select onchange="recalcCustReqEstimate()" class="crc-mount border border-slate-200 bg-white rounded-xl px-1.5 py-2 font-bold text-[11px]">${mntOpts}</select><select onchange="recalcCustReqEstimate()" class="crc-mech border border-slate-200 bg-white rounded-xl px-1.5 py-2 font-bold text-[11px]">${mechOpts}</select></div></div>
                 </div>
                 <div class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 items-end">
-                    <div><label class="block text-[10px] font-bold text-slate-500 mb-1">En (cm)</label><input type="number" value="80" min="20" oninput="recalcCustReqEstimate()" class="crc-en w-full border border-slate-200 bg-white rounded-xl px-2 py-2 font-black text-center"></div>
-                    <div><label class="block text-[10px] font-bold text-slate-500 mb-1">Boy (cm)</label><input type="number" value="120" min="20" oninput="recalcCustReqEstimate()" class="crc-boy w-full border border-slate-200 bg-white rounded-xl px-2 py-2 font-black text-center"></div>
+                    <div><label class="block text-[10px] font-bold text-slate-500 mb-1">En (cm)</label><input type="number" value="" placeholder="0" min="20" oninput="recalcCustReqEstimate()" class="crc-en w-full border border-slate-200 bg-white rounded-xl px-2 py-2 font-black text-center"></div>
+                    <div><label class="block text-[10px] font-bold text-slate-500 mb-1">Boy (cm)</label><input type="number" value="" placeholder="0" min="20" oninput="recalcCustReqEstimate()" class="crc-boy w-full border border-slate-200 bg-white rounded-xl px-2 py-2 font-black text-center"></div>
                     <div><label class="block text-[10px] font-bold text-slate-500 mb-1">Adet</label><input type="number" value="1" min="1" oninput="recalcCustReqEstimate()" class="crc-qty w-full border border-slate-200 bg-white rounded-xl px-2 py-2 font-black text-center"></div>
                     <button type="button" onclick="this.closest('.bg-slate-50').remove(); recalcCustReqEstimate();" class="bg-rose-50 hover:bg-rose-100 text-rose-600 py-2 rounded-xl font-bold"><i class="fa-solid fa-trash mr-1"></i>Sil</button>
                 </div>
