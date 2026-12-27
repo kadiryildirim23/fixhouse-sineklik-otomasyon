@@ -770,13 +770,9 @@
                         <i class="fa-solid fa-arrow-right text-sky-300 text-lg shrink-0"></i>
                     </button>
 
-                    <div class="flex items-center justify-center gap-4 mt-1">
-                        <button type="button" onclick="openAdminLoginModal()" class="text-[12.5px] font-bold text-sky-200 hover:text-white transition px-3 py-1.5">
+                    <div class="flex items-center justify-center mt-1">
+                        <button type="button" onclick="openAdminLoginModal()" class="text-[12.5px] font-bold text-sky-200 hover:text-white transition px-4 py-1.5">
                             Yetkili Girişi
-                        </button>
-                        <span class="text-sky-400/40">|</span>
-                        <button type="button" onclick="replayFhIntro()" class="text-[12px] font-semibold text-sky-300/80 hover:text-white transition px-2 py-1.5 flex items-center gap-1.5">
-                            <i class="fa-solid fa-rotate-right text-[10px]"></i> Açılışı Tekrar İzle
                         </button>
                     </div>
                 </div>
@@ -1878,6 +1874,27 @@
                         <div class="flex flex-wrap gap-2 pt-1">
                             <input type="text" id="newSineklikColorInput" placeholder="Yeni renk adı (Örn: Altın Meşe, Bronz, Siyah)" class="flex-1 min-w-[200px] border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 text-xs font-bold text-petrol-950 outline-none focus:border-petrol-500">
                             <button type="button" onclick="addSineklikColor()" class="bg-petrol-800 hover:bg-petrol-900 text-white text-xs px-4 py-2 rounded-xl font-bold transition shadow-xs flex items-center gap-1.5"><i class="fa-solid fa-plus"></i> Renk Ekle</button>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/90 space-y-3">
+                        <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-2.5">
+                            <h2 class="text-sm font-extrabold text-petrol-950 flex items-center gap-2"><i class="fa-solid fa-bell text-amber-500"></i> SİPARİŞ BİLDİRİMİ (SESLİ UYARI &amp; NTFY)</h2>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" onclick="playNewOrderChime(true)" class="bg-slate-100 hover:bg-slate-200 text-petrol-900 border border-slate-200 text-xs px-3 py-1.5 rounded-xl font-bold transition flex items-center gap-1.5"><i class="fa-solid fa-volume-high text-petrol-700"></i> Sesi Test Et</button>
+                                <button type="button" onclick="testNtfyNotification()" class="bg-amber-500 hover:bg-amber-600 text-white text-xs px-3 py-1.5 rounded-xl font-bold transition flex items-center gap-1.5"><i class="fa-solid fa-paper-plane"></i> ntfy Test</button>
+                                <button type="button" onclick="saveOrderAlertSettings()" class="bg-petrol-800 hover:bg-petrol-900 text-white text-xs px-3.5 py-1.5 rounded-xl font-bold transition shadow-xs flex items-center gap-1.5"><i class="fa-solid fa-floppy-disk"></i> Kaydet</button>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-500">ERP açıkken yeni siparişte zil sesi çalar. Uygulama kapalıyken de telefona anlık bildirim gelmesi için ücretsiz <b>ntfy</b> uygulamasına aşağıdaki kanal adıyla abone olun.</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs items-center">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">ntfy Kanal Adı (Sadece size özel olsun)</label>
+                                <input type="text" id="settingNtfyTopic" placeholder="Örn: fixhouse-siparis-8472" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-bold text-petrol-950 outline-none focus:border-petrol-500">
+                            </div>
+                            <label class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 cursor-pointer font-bold text-petrol-950">
+                                <input type="checkbox" id="settingOrderSoundEnabled" checked class="w-4 h-4 accent-petrol-800">
+                                Uygulama açıkken sesli zil uyarısı çal
+                            </label>
                         </div>
                     </div>
                     <div class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/90 space-y-4">
@@ -3452,6 +3469,96 @@
             dismissErrorBanner();
         }
 
+        // === YENİ SİPARİŞ SESLİ UYARI (WEB AUDIO) & NTFY TELEFON BİLDİRİMİ ===
+        let fhAudioCtx = null;
+        function unlockOrderAudio() {
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                if (!fhAudioCtx) fhAudioCtx = new AC();
+                if (fhAudioCtx.state === 'suspended') fhAudioCtx.resume().catch(() => {});
+            } catch (e) {}
+        }
+        document.addEventListener('pointerdown', unlockOrderAudio, { once: true, passive: true });
+        document.addEventListener('keydown', unlockOrderAudio, { once: true, passive: true });
+
+        function isOrderSoundEnabled() {
+            return appSettings?.orderSoundEnabled !== false;
+        }
+        function getNtfyTopic() {
+            return sanitizeText(appSettings?.ntfyTopic || '').replace(/[^a-zA-Z0-9_-]/g, '');
+        }
+        function playNewOrderChime(force = false) {
+            if (!force && !isOrderSoundEnabled()) return;
+            try {
+                unlockOrderAudio();
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                const ctx = fhAudioCtx || new AC();
+                fhAudioCtx = ctx;
+                const now = ctx.currentTime;
+                const notes = [523.25, 659.25, 783.99, 1046.5];
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+                    gain.gain.setValueAtTime(0.0001, now + idx * 0.11);
+                    gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.11 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.34);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + idx * 0.11);
+                    osc.stop(now + idx * 0.11 + 0.36);
+                });
+            } catch (e) {}
+        }
+        function showBrowserOrderNotification(title, body) {
+            try {
+                if (!('Notification' in window)) return;
+                if (Notification.permission === 'granted') {
+                    new Notification(title, { body });
+                } else if (Notification.permission === 'default') {
+                    Notification.requestPermission().then(p => { if (p === 'granted') new Notification(title, { body }); }).catch(() => {});
+                }
+            } catch (e) {}
+        }
+        function sendNtfyOrderAlert(ord, sourceLabel = 'Yeni Sipariş') {
+            const topic = getNtfyTopic();
+            if (!topic || !ord) return;
+            const qtySum = toSafeArray(ord.items).reduce((s, it) => s + Math.max(1, parseInt(it.qty, 10) || 1), 0);
+            const title = `Fix House - ${sourceLabel}`;
+            const body = `${ord.customerName || 'Müşteri'} (${ord.customerPhone || '-'})
+#${ord.id || '-'} • ${qtySum} parça • ${ord.total || '0.00 ₺'}`;
+            fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+                method: 'POST',
+                headers: {
+                    'Title': title.replace(/[^\x20-\x7E]/g, ''),
+                    'Priority': 'high',
+                    'Tags': 'bell,package'
+                },
+                body
+            }).catch(() => {});
+        }
+        function saveOrderAlertSettings() {
+            const rawTopic = sanitizeText(document.getElementById('settingNtfyTopic')?.value || '');
+            const cleanTopic = rawTopic.replace(/[^a-zA-Z0-9_-]/g, '');
+            const snd = Boolean(document.getElementById('settingOrderSoundEnabled')?.checked);
+            appSettings.ntfyTopic = cleanTopic;
+            appSettings.orderSoundEnabled = snd;
+            const inp = document.getElementById('settingNtfyTopic');
+            if (inp) inp.value = cleanTopic;
+            StorageManager.save(appSettings);
+            showToast('Sesli uyarı ve ntfy bildirim ayarları kaydedildi.', 'success');
+        }
+        function testNtfyNotification() {
+            saveOrderAlertSettings();
+            const topic = getNtfyTopic();
+            if (!topic) return showToast('Önce kendinize özel bir ntfy kanal adı yazın (örn: fixhouse-siparis-8472).', 'warning');
+            sendNtfyOrderAlert({ id: 'TEST', customerName: 'Test Bildirimi', customerPhone: getCompanyInfo().phone, items: [{ qty: 1 }], total: '0.00 ₺' }, 'ntfy Test');
+            showToast(`"${topic}" kanalına test bildirimi gönderildi!`, 'success');
+        }
+
         let dealerOrdersListenerAttached = false;
         let publicPricingListenerAttached = false;
 
@@ -3511,11 +3618,13 @@
                 const keys = Object.keys(ordersObj);
                 if (!keys.length) return;
                 let addedCount = 0;
+                const addedNewOrders = [];
                 if (!Array.isArray(appSettings.cart)) appSettings.cart = [];
                 keys.forEach(k => {
                     const ord = ordersObj[k];
                     if (ord && ord.id && !appSettings.cart.some(x => x.id === ord.id)) {
                         appSettings.cart.unshift(ord);
+                        addedNewOrders.push(ord);
                         addedCount++;
                     }
                     firebase.database().ref('dealerOrders/' + k).remove().catch(() => {});
@@ -3523,6 +3632,10 @@
                 if (addedCount > 0) {
                     StorageManager.save(appSettings);
                     if (typeof renderCartUI === 'function') renderCartUI();
+                    playNewOrderChime();
+                    const firstNew = addedNewOrders[0];
+                    const nBody = firstNew ? `${firstNew.customerName || 'Müşteri'} • ${firstNew.total || '0.00 ₺'}` : `${addedCount} yeni talep sepete eklendi.`;
+                    showBrowserOrderNotification(`Fix House: ${addedCount} Yeni Sipariş`, nBody);
                     showToast(`${addedCount} yeni portal / müşteri talebi sepete düştü!`, 'success');
                 }
             }, () => {});
@@ -8658,6 +8771,8 @@
                 calculateDealerCurtainGrandTotal();
             }
 
+            sendNtfyOrderAlert(newOrder, 'Alt Bayi Siparisi');
+            playNewOrderChime();
             showToast(`Sipariş #${newOrder.id} (${newOrder.total}) merkez sisteme iletildi!`, 'success');
         }
 
@@ -9657,6 +9772,8 @@
                 StorageManager.save(appSettings);
             }
             closeCustomerRequestPortal();
+            sendNtfyOrderAlert(reqOrder, 'Musteri Siparis Talebi');
+            playNewOrderChime();
             showToast(`Talebiniz (#${reqOrder.id}) alındı! En kısa sürede sizinle iletişime geçeceğiz.`, 'success');
         }
 
@@ -9922,6 +10039,8 @@ ${appSettings.secretaryGreeting}` : '';
             const af = document.getElementById('settingA4FooterNote'); if (af) af.value = info.a4FooterNote;
             const fe = document.getElementById('settingFbCloudEmail'); if (fe) fe.value = appSettings?.fbCloudEmail || 'kadir.yildirim23@gmail.com';
             const fp = document.getElementById('settingFbCloudPassword'); if (fp) fp.value = appSettings?.fbCloudPassword || 'KY12121981';
+            const nt = document.getElementById('settingNtfyTopic'); if (nt) nt.value = appSettings?.ntfyTopic || '';
+            const os = document.getElementById('settingOrderSoundEnabled'); if (os) os.checked = appSettings?.orderSoundEnabled !== false;
         }
         function saveCompanyInfoSettings() {
             appSettings.companyName = sanitizeText(document.getElementById('settingCompanyName')?.value || '') || 'FİX HOUSE';
