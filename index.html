@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
         <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#042f2e">
+    <meta name="theme-color" content="#082f44">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -26,8 +26,8 @@
                         fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
                         colors: {
                             petrol: {
-                                50:'#f0fdfa', 100:'#ccfbf1', 200:'#99f6e4', 300:'#5eead4', 400:'#2dd4bf',
-                                500:'#14b8a6', 600:'#0d9488', 700:'#0f766e', 800:'#115e59', 900:'#134e4a', 950:'#042f2e'
+                                50:'#f0f8fc', 100:'#dceef7', 200:'#b8ddef', 300:'#7fc2e2', 400:'#3ea0ce',
+                                500:'#167eab', 600:'#0f658c', 700:'#0d5170', 800:'#0b415b', 900:'#082f44', 950:'#051c2a'
                             }
                         }
                     }
@@ -54,7 +54,7 @@
             html, body { background: white !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; overflow: visible !important; }
             @page a4page { size: A4 portrait; margin: 6mm; }
             .a4-print-container { page: a4page; width: 100%; max-width: 210mm; box-sizing: border-box; font-family: Arial, sans-serif; color: #000; }
-            .print-header { border-bottom: 2px solid #0f766e; padding-bottom: 8px; margin-bottom: 10px; }
+            .print-header { border-bottom: 2px solid #0d5170; padding-bottom: 8px; margin-bottom: 10px; }
             .print-table { width: 100% !important; border-collapse: collapse !important; font-size: 8pt !important; }
             .print-table th, .print-table td { border: 1px solid #334155 !important; padding: 3px 4px !important; text-align: center !important; line-height: 1.15 !important; vertical-align: middle !important; }
             .print-table th { background-color: #f1f5f9 !important; font-weight: bold !important; font-size: 8pt !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -155,7 +155,7 @@
 
         /* Auth Lock Background Pattern */
         .auth-bg {
-            background-color: #042f2e;
+            background-color: #051c2a;
             background-image: radial-gradient(circle at 20% 20%, rgba(20, 184, 166, 0.22) 0%, transparent 45%),
                               radial-gradient(circle at 80% 80%, rgba(13, 148, 136, 0.18) 0%, transparent 45%),
                               linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
@@ -338,189 +338,72 @@
             .hidden { display: none !important; }
             body.device-mobile .mobile-bottom-nav { display: flex !important; }
     
-        /* === FIX HOUSE v50 ANIMATED LANDING SCREEN (CLEAR GLASS + BORDO PLISE + DOUBLE-WING SINEKLIK) === */
+        /* === FIX HOUSE v59 FULL-SCREEN WINDOW INTRO (SINEKLIK -> BORDO PLISE -> FULL-PAGE PETROL MAVISI) === */
         #authLockScreen.fh-landing-root {
-            background: #031514;
+            background: radial-gradient(circle at 50% 0%, #0f4f73 0%, #082f44 48%, #041825 100%);
         }
         .fh-landing-frame {
-            background: #062422;
+            background: linear-gradient(180deg, rgba(11,61,89,0.52) 0%, rgba(5,28,42,0.96) 52%, #041825 100%);
             width: 100%;
             min-height: 100dvh;
             display: flex;
             flex-direction: column;
+            justify-content: space-between;
             position: relative;
             overflow-x: hidden;
             overflow-y: auto;
         }
         body.device-desktop .fh-landing-frame {
-            max-width: 440px;
-            min-height: min(860px, 94dvh);
-            height: min(860px, 94dvh);
-            border-radius: 28px;
-            box-shadow: 0 30px 90px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.08);
+            max-width: 100%;
+            min-height: 100dvh;
+            border-radius: 0;
+            box-shadow: none;
         }
-        /* Top Clear Daylight Glass Window */
-        .fh-glass-window {
-            position: relative;
-            height: clamp(150px, 22dvh, 220px);
-            background:
-                linear-gradient(125deg, rgba(255,255,255,0.58) 0%, rgba(255,255,255,0.08) 28%, rgba(255,255,255,0.0) 48%, rgba(255,255,255,0.22) 62%, rgba(255,255,255,0.02) 100%),
-                linear-gradient(180deg, #dceef8 0%, #c8e1f0 45%, #eaf4fa 100%);
-            overflow: hidden;
-            flex-shrink: 0;
-            border-bottom: 5px solid #e6edf0;
-        }
-        .fh-glass-mullion {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            width: 3px;
-            background: linear-gradient(90deg, rgba(15,35,45,0.18), rgba(255,255,255,0.75), rgba(15,35,45,0.22));
-            z-index: 1;
-        }
-        /* Descending Burgundy Straight-Pleated Blind */
-        .fh-bordo-blind {
-            position: absolute;
-            top: -12px;
-            left: 0;
-            right: 0;
-            height: 0;
-            z-index: 2;
-            background-image:
-                repeating-linear-gradient(
-                    180deg,
-                    #731826 0px,
-                    #5c121e 5px,
-                    #380911 11px,
-                    #4e0f19 12px
-                );
-            box-shadow: 0 10px 22px rgba(20,4,8,0.45);
-            animation: fhBlindDescend 1.45s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
-            overflow: hidden;
-        }
-        .fh-bordo-blind::before,
-        .fh-bordo-blind::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            width: 1px;
-            background: rgba(255,220,225,0.22);
-        }
-        .fh-bordo-blind::before { left: 26%; }
-        .fh-bordo-blind::after { right: 26%; }
-        .fh-bordo-bar {
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            height: 7px;
-            background: linear-gradient(180deg, #4b0f18 0%, #26060b 100%);
-            border-top: 1px solid rgba(255,255,255,0.16);
-        }
-        @keyframes fhBlindDescend {
-            0% { height: 14px; }
-            100% { height: calc(100% + 12px); }
-        }
-        /* Center Brand & Action Area */
-        .fh-brand-band {
-            background: linear-gradient(180deg, #0b4a46 0%, #073230 100%);
-            padding: 12px 18px 10px;
-            text-align: center;
-            border-bottom: 1px solid rgba(255,255,255,0.06);
-            flex-shrink: 0;
-            opacity: 0;
-            transform: translateY(10px);
-            animation: fhFadeUp 0.7s ease-out 0.75s forwards;
-        }
-        .fh-actions-area {
-            flex: 0 1 auto;
-            background: #041d1c;
-            padding: 12px 18px 8px;
+        .fh-entry-inner {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            flex: 1;
             display: flex;
             flex-direction: column;
-            gap: 8px;
             justify-content: center;
-            opacity: 0;
-            transform: translateY(12px);
-            animation: fhFadeUp 0.75s ease-out 1.15s forwards;
+            padding: 28px 20px 18px;
+            gap: 18px;
         }
-        @keyframes fhFadeUp {
-            to { opacity: 1; transform: translateY(0); }
+        .fh-brand-band {
+            text-align: center;
+            padding: 10px 12px 6px;
+        }
+        .fh-actions-area {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
         }
         .fh-cta-primary {
             background: linear-gradient(135deg, #f8c852 0%, #eaa628 100%);
-            color: #062422;
-            box-shadow: 0 10px 26px rgba(234,166,40,0.28);
+            color: #062030;
+            box-shadow: 0 12px 30px rgba(234,166,40,0.32);
             transition: transform 0.16s ease, filter 0.16s ease;
         }
-        .fh-cta-primary:hover { filter: brightness(1.04); transform: translateY(-1px); }
+        .fh-cta-primary:hover { filter: brightness(1.05); transform: translateY(-1px); }
         .fh-cta-primary:active { transform: scale(0.985); }
         .fh-cta-secondary {
-            background: rgba(11,74,70,0.35);
-            border: 1.5px solid rgba(64,196,174,0.45);
+            background: rgba(11,61,89,0.52);
+            border: 1.5px solid rgba(127,194,226,0.45);
             color: #ffffff;
             transition: background 0.16s ease, transform 0.16s ease;
         }
-        .fh-cta-secondary:hover { background: rgba(11,74,70,0.58); transform: translateY(-1px); }
-        /* Bottom Double-Wing Rigid Pleated Insect Screen */
-        .fh-sineklik-stage {
-            position: relative;
-            flex: 1 0 clamp(155px, 23dvh, 235px);
-            min-height: 155px;
-            margin: 6px 14px 0;
-            border: 5px solid #232a2d;
-            border-radius: 6px 6px 4px 4px;
-            background:
-                linear-gradient(180deg, rgba(190,214,224,0.16) 0%, rgba(14,32,34,0.55) 100%),
-                #0b2121;
-            overflow: hidden;
-            flex-shrink: 0;
-            pointer-events: none;
-            z-index: 1;
-            box-shadow: inset 0 2px 10px rgba(0,0,0,0.55);
-        }
-        .fh-sineklik-wing {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            width: 8%;
-            background-image:
-                repeating-linear-gradient(
-                    90deg,
-                    rgba(18,22,25,0.88) 0px,
-                    rgba(44,50,56,0.78) 2.5px,
-                    rgba(12,15,17,0.92) 5px
-                );
-            border-color: #364147;
-            z-index: 2;
-        }
-        .fh-sineklik-left {
-            left: 0;
-            border-right: 4px solid #48565d;
-            animation: fhWingCloseLeft 1.75s cubic-bezier(0.25, 0.9, 0.3, 1) 1.5s forwards;
-        }
-        .fh-sineklik-right {
-            right: 0;
-            border-left: 4px solid #48565d;
-            animation: fhWingCloseRight 1.75s cubic-bezier(0.25, 0.9, 0.3, 1) 1.5s forwards;
-        }
-        @keyframes fhWingCloseLeft {
-            0% { width: 8%; }
-            100% { width: calc(50% - 1px); }
-        }
-        @keyframes fhWingCloseRight {
-            0% { width: 8%; }
-            100% { width: calc(50% - 1px); }
-        }
+        .fh-cta-secondary:hover { background: rgba(15,82,117,0.78); transform: translateY(-1px); }
         .fh-bottom-contact {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
             position: relative;
             z-index: 30;
             display: flex;
             flex-direction: column;
-            gap: 5px;
-            padding: 8px 14px calc(10px + env(safe-area-inset-bottom, 0px));
-            background: #062422;
+            gap: 6px;
+            padding: 8px 20px calc(16px + env(safe-area-inset-bottom, 0px));
             flex-shrink: 0;
             pointer-events: auto;
             opacity: 1;
@@ -528,18 +411,18 @@
         .fh-contact-row-main {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 6px;
+            gap: 7px;
         }
         .fh-contact-row-social {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 4px;
+            gap: 5px;
         }
         .fh-social-pill {
-            background: rgba(11,74,70,0.72);
+            background: rgba(11,61,89,0.78);
             border: 1px solid rgba(255,255,255,0.18);
             color: #f1f5f9;
-            padding: 7px 2px;
+            padding: 8px 2px;
             border-radius: 10px;
             font-size: 9.5px;
             font-weight: 800;
@@ -559,10 +442,10 @@
             transition: background 0.15s ease, transform 0.15s ease;
             white-space: nowrap;
         }
-        .fh-social-pill:hover, .fh-social-pill:active { background: rgba(14,96,90,0.96); transform: translateY(-1px); }
+        .fh-social-pill:hover, .fh-social-pill:active { background: rgba(15,82,117,0.96); transform: translateY(-1px); }
         .fh-contact-pill {
-            background: rgba(11,74,70,0.82);
-            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(11,61,89,0.88);
+            border: 1px solid rgba(255,255,255,0.22);
             color: #f1f5f9;
             padding: 10px 10px;
             border-radius: 12px;
@@ -582,11 +465,157 @@
             -webkit-tap-highlight-color: rgba(245,184,65,0.25);
             transition: background 0.15s ease;
         }
-        .fh-contact-pill:hover, .fh-contact-pill:active { background: rgba(14,96,90,0.98); }
+        .fh-contact-pill:hover, .fh-contact-pill:active { background: rgba(15,82,117,0.98); }
+
+        /* === FULL-SCREEN WINDOW OPENING ANIMATION OVERLAY === */
+        .fh-intro-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10002;
+            overflow: hidden;
+            background: transparent;
+            border: 10px solid #1d2730;
+            box-shadow: inset 0 0 0 2px rgba(255,255,255,0.12);
+            animation: fhIntroFadeOut 0.6s ease-out 4.75s forwards;
+        }
+        .fh-intro-overlay.fh-intro-done {
+            display: none !important;
+            pointer-events: none !important;
+        }
+        /* Step 2: Bordo Plise Perde (lifts smoothly from bottom to top) */
+        .fh-intro-blind {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            z-index: 2;
+            background-image:
+                repeating-linear-gradient(
+                    180deg,
+                    #7b1929 0px,
+                    #5e121f 7px,
+                    #360810 15px,
+                    #4f0f1a 16px
+                );
+            box-shadow: 0 14px 36px rgba(0,0,0,0.55);
+            animation: fhBlindLiftUp 2.4s cubic-bezier(0.32, 0.08, 0.24, 1) 2.25s forwards;
+            overflow: hidden;
+        }
+        .fh-intro-blind::before,
+        .fh-intro-blind::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: rgba(255,220,225,0.28);
+        }
+        .fh-intro-blind::before { left: 26%; }
+        .fh-intro-blind::after { right: 26%; }
+        .fh-intro-blind-rail {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 12px;
+            background: linear-gradient(180deg, #4b0f18 0%, #24050a 100%);
+            border-top: 1px solid rgba(255,255,255,0.22);
+        }
+        /* Kumaşa işlenmiş (nakış) çerçevesiz logo */
+        .fh-blind-embroidery {
+            position: absolute;
+            left: 50%;
+            top: 48%;
+            transform: translate(-50%, -50%);
+            width: min(82vw, 340px);
+            pointer-events: none;
+            color: rgba(247, 224, 200, 0.78);
+            filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55));
+            mix-blend-mode: screen;
+        }
+        .fh-embroidery-svg {
+            width: 100%;
+            height: auto;
+            display: block;
+            opacity: 0.92;
+        }
+        /* Step 1: Double-Wing Rigid Pleated Sineklik (slides open left & right) */
+        .fh-intro-wing {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 50%;
+            z-index: 4;
+            background-image:
+                repeating-linear-gradient(
+                    90deg,
+                    rgba(15,20,24,0.92) 0px,
+                    rgba(42,50,58,0.82) 3px,
+                    rgba(10,14,17,0.95) 6px
+                );
+            box-shadow: 0 0 24px rgba(0,0,0,0.55);
+        }
+        .fh-intro-wing-left {
+            left: 0;
+            border-right: 7px solid #46535e;
+            animation: fhIntroWingOpenLeft 1.3s cubic-bezier(0.25, 0.9, 0.3, 1) 0.35s forwards;
+        }
+        .fh-intro-wing-right {
+            right: 0;
+            border-left: 7px solid #46535e;
+            animation: fhIntroWingOpenRight 1.3s cubic-bezier(0.25, 0.9, 0.3, 1) 0.35s forwards;
+        }
+        .fh-intro-skip {
+            position: absolute;
+            top: calc(14px + env(safe-area-inset-top, 0px));
+            right: 14px;
+            z-index: 10;
+            background: rgba(5,28,42,0.82);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+        }
+        .fh-intro-badge {
+            position: absolute;
+            left: 50%;
+            bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+            transform: translateX(-50%);
+            z-index: 9;
+            background: rgba(5,28,42,0.82);
+            border: 1px solid rgba(245,184,65,0.45);
+            color: #fff;
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+        @keyframes fhIntroWingOpenLeft {
+            0% { width: 50%; }
+            100% { width: 5%; opacity: 0.85; }
+        }
+        @keyframes fhIntroWingOpenRight {
+            0% { width: 50%; }
+            100% { width: 5%; opacity: 0.85; }
+        }
+        @keyframes fhBlindLiftUp {
+            0% { height: 100%; }
+            100% { height: 0%; opacity: 0.3; }
+        }
+        @keyframes fhIntroFadeOut {
+            0% { opacity: 1; }
+            100% { opacity: 0; pointer-events: none; visibility: hidden; }
+        }
         @media (prefers-reduced-motion: reduce) {
-            .fh-bordo-blind { height: calc(100% + 12px); animation: none; }
-            .fh-brand-band, .fh-actions-area, .fh-bottom-contact { opacity: 1; transform: none; animation: none; }
-            .fh-sineklik-left, .fh-sineklik-right { width: calc(50% - 1px); animation: none; }
+            .fh-intro-overlay { display: none !important; }
         }
     </style>
 </head>
@@ -641,51 +670,116 @@
 
     <!-- GÜVENLİK VE PIN GİRİŞ EKRANI -->
     <div id="authLockScreen" class="fh-landing-root fixed inset-0 z-[9999] flex items-center justify-center p-0 sm:p-4 overflow-y-auto no-print">
+        <!-- TAM EKRAN PENCERE AÇILIŞ ANİMASYONU: SİNEKLİK SAĞA/SOLA AÇILIR -> BORDO PLİSE PERDE AŞAĞIDAN YUKARI AÇILIR -> PETROL MAVİSİ GİRİŞ EKRANI -->
+        <div id="fhIntroOverlay" class="fh-intro-overlay" aria-hidden="true">
+            <div class="fh-intro-blind">
+                <div class="fh-blind-embroidery"><svg class="fh-embroidery-svg" viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fix House Plise Perde ve Sineklik Sistemleri">
+  <defs>
+    <pattern id="fhMeshPat" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path d="M 0 0 L 0 9 M 0 0 L 9 0" fill="none" stroke="currentColor" stroke-width="0.95" stroke-opacity="0.88"/>
+    </pattern>
+    <clipPath id="fhLeftPaneClip">
+      <polygon points="124,96 173,54 173,128 124,124"/>
+    </clipPath>
+    <clipPath id="fhRightPaneClip">
+      <polygon points="187,54 236,96 236,124 187,128"/>
+    </clipPath>
+  </defs>
+  <!-- Çatı + Baca (ana hat) -->
+  <path d="M104,88 L180,22 L212,50 L212,35 L224,35 L224,60 L256,88" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linejoin="miter" stroke-linecap="square"/>
+  <!-- Sol Kanat: Plise Perde Çerçevesi + Yatay Katlar -->
+  <polygon points="121,92 175,46 175,132 121,127" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round"/>
+  <g clip-path="url(#fhLeftPaneClip)" fill="none" stroke="currentColor" stroke-width="1.75" stroke-opacity="0.92">
+    <line x1="120" y1="62" x2="176" y2="62"/>
+    <line x1="120" y1="73" x2="176" y2="73"/>
+    <line x1="120" y1="84" x2="176" y2="84"/>
+    <line x1="120" y1="95" x2="176" y2="95"/>
+    <line x1="120" y1="106" x2="176" y2="106"/>
+    <line x1="120" y1="117" x2="176" y2="117"/>
+    <polyline points="171,54 167,60 171,66 167,72 171,78 167,84 171,90 167,96 171,102 167,108 171,114 167,120 171,126" stroke-width="1.4"/>
+  </g>
+  <!-- Sağ Kanat: Sineklik Çerçevesi + Çapraz Tül Örgüsü -->
+  <polygon points="185,46 239,92 239,127 185,132" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round"/>
+  <polygon points="187,54 236,96 236,124 187,128" fill="url(#fhMeshPat)" clip-path="url(#fhRightPaneClip)"/>
+  <!-- FİX HOUSE Yazısı (çerçevesiz, ana hat) -->
+  <text x="180" y="176" text-anchor="middle" fill="currentColor" font-family="Inter,Arial,Helvetica,sans-serif" font-weight="900" font-size="40" letter-spacing="2">FİX HOUSE</text>
+  <!-- Alt Başlık -->
+  <line x1="28" y1="198" x2="62" y2="198" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.72"/>
+  <text x="180" y="202" text-anchor="middle" fill="currentColor" font-family="Inter,Arial,Helvetica,sans-serif" font-weight="700" font-size="11.5" letter-spacing="1.6" fill-opacity="0.9">PLİSE PERDE VE SİNEKLİK SİSTEMLERİ</text>
+  <line x1="298" y1="198" x2="332" y2="198" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.72"/>
+</svg></div>
+                <div class="fh-intro-blind-rail"></div>
+            </div>
+            <div class="fh-intro-wing fh-intro-wing-left"></div>
+            <div class="fh-intro-wing fh-intro-wing-right"></div>
+            <div class="fh-intro-badge">FİX <span style="color:#f5b841;">HOUSE</span></div>
+            <button type="button" onclick="skipFhIntro()" class="fh-intro-skip">Atla ›</button>
+        </div>
+
         <div class="fh-landing-frame">
-            <!-- ÜST: CAM PENCERE + İNEN BORDO PLİSE PERDE -->
-            <div class="fh-glass-window" aria-hidden="true">
-                <div class="fh-glass-mullion" style="left: 31%;"></div>
-                <div class="fh-glass-mullion" style="right: 31%;"></div>
-                <div class="fh-bordo-blind">
-                    <div class="fh-bordo-bar"></div>
-                </div>
-            </div>
-
-            <!-- ORTA: MARKA VE SLOGAN -->
-            <div class="fh-brand-band">
-                <div class="text-3xl sm:text-4xl font-black tracking-tight leading-none select-none">
-                    <span class="text-white">FİX</span> <span class="text-[#f5b841]">HOUSE</span>
-                </div>
-                <p class="text-[12px] sm:text-[13px] text-teal-100/90 font-semibold mt-1.5">Işığı siz ayarlayın, sineği dışarıda bırakın.</p>
-            </div>
-
-            <!-- BUTONLAR -->
-            <div class="fh-actions-area">
-                <button type="button" onclick="openCustomerRequestPortal('sineklik')" class="fh-cta-primary w-full rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3 text-left">
-                    <div>
-                        <span data-ui-label="custPortalBtn" class="block font-black text-[15px] leading-tight">Sipariş ve Fiyat Al</span>
-                        <span class="block text-[11px] font-bold opacity-80 mt-0.5">Ölçünüzü girin, talep gönderin</span>
+            <div class="fh-entry-inner">
+                <!-- MARKA VE LOGO -->
+                <div class="fh-brand-band">
+                    <svg class="w-24 h-20 mx-auto mb-1 text-white" viewBox="100 18 160 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fix House">
+  <defs>
+    <pattern id="fhMeshPatMain" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path d="M 0 0 L 0 9 M 0 0 L 9 0" fill="none" stroke="currentColor" stroke-width="0.95" stroke-opacity="0.88"/>
+    </pattern>
+    <clipPath id="fhLeftPaneMain">
+      <polygon points="124,96 173,54 173,128 124,124"/>
+    </clipPath>
+    <clipPath id="fhRightPaneMain">
+      <polygon points="187,54 236,96 236,124 187,128"/>
+    </clipPath>
+  </defs>
+  <path d="M104,88 L180,22 L212,50 L212,35 L224,35 L224,60 L256,88" fill="none" stroke="#f5b841" stroke-width="5.5" stroke-linejoin="miter" stroke-linecap="square"/>
+  <polygon points="121,92 175,46 175,132 121,127" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round"/>
+  <g clip-path="url(#fhLeftPaneMain)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-opacity="0.92">
+    <line x1="120" y1="62" x2="176" y2="62"/>
+    <line x1="120" y1="73" x2="176" y2="73"/>
+    <line x1="120" y1="84" x2="176" y2="84"/>
+    <line x1="120" y1="95" x2="176" y2="95"/>
+    <line x1="120" y1="106" x2="176" y2="106"/>
+    <line x1="120" y1="117" x2="176" y2="117"/>
+    <polyline points="171,54 167,60 171,66 167,72 171,78 167,84 171,90 167,96 171,102 167,108 171,114 167,120 171,126" stroke-width="1.4"/>
+  </g>
+  <polygon points="185,46 239,92 239,127 185,132" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round"/>
+  <polygon points="187,54 236,96 236,124 187,128" fill="url(#fhMeshPatMain)" clip-path="url(#fhRightPaneMain)"/>
+</svg>
+                    <div class="text-4xl sm:text-5xl font-black tracking-tight leading-none select-none">
+                        <span class="text-white">FİX</span> <span class="text-[#f5b841]">HOUSE</span>
                     </div>
-                    <i class="fa-solid fa-arrow-right text-base shrink-0"></i>
-                </button>
+                    <p class="text-[11px] sm:text-[12px] text-sky-200/90 font-extrabold tracking-[0.14em] uppercase mt-2">— PLİSE PERDE VE SİNEKLİK SİSTEMLERİ —</p>
+                </div>
 
-                <button type="button" onclick="openDealerPortal('sineklik')" class="fh-cta-secondary w-full rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3 text-left">
-                    <div>
-                        <span data-ui-label="dealerPortalBtn" class="block font-black text-[15px] leading-tight">Alt Bayi Girişi</span>
-                        <span class="block text-[11px] text-teal-200/80 font-semibold mt-0.5">Bayi fiyatı ve sipariş</span>
+                <!-- ANA GİRİŞ BUTONLARI -->
+                <div class="fh-actions-area">
+                    <button type="button" onclick="openCustomerRequestPortal('sineklik')" class="fh-cta-primary w-full rounded-2xl px-5 py-4 flex items-center justify-between gap-3 text-left">
+                        <div>
+                            <span data-ui-label="custPortalBtn" class="block font-black text-[16px] leading-tight">Sipariş ve Fiyat Al</span>
+                            <span class="block text-[11.5px] font-bold opacity-80 mt-0.5">Ölçünüzü girin, talep gönderin</span>
+                        </div>
+                        <i class="fa-solid fa-arrow-right text-lg shrink-0"></i>
+                    </button>
+
+                    <button type="button" onclick="openDealerPortal('sineklik')" class="fh-cta-secondary w-full rounded-2xl px-5 py-4 flex items-center justify-between gap-3 text-left">
+                        <div>
+                            <span data-ui-label="dealerPortalBtn" class="block font-black text-[16px] leading-tight">Alt Bayi Girişi</span>
+                            <span class="block text-[11.5px] text-sky-200/80 font-semibold mt-0.5">Bayi fiyatı ve sipariş</span>
+                        </div>
+                        <i class="fa-solid fa-arrow-right text-sky-300 text-lg shrink-0"></i>
+                    </button>
+
+                    <div class="flex items-center justify-center gap-4 mt-1">
+                        <button type="button" onclick="openAdminLoginModal()" class="text-[12.5px] font-bold text-sky-200 hover:text-white transition px-3 py-1.5">
+                            Yetkili Girişi
+                        </button>
+                        <span class="text-sky-400/40">|</span>
+                        <button type="button" onclick="replayFhIntro()" class="text-[12px] font-semibold text-sky-300/80 hover:text-white transition px-2 py-1.5 flex items-center gap-1.5">
+                            <i class="fa-solid fa-rotate-right text-[10px]"></i> Açılışı Tekrar İzle
+                        </button>
                     </div>
-                    <i class="fa-solid fa-arrow-right text-teal-300 text-base shrink-0"></i>
-                </button>
-
-                <button type="button" onclick="openAdminLoginModal()" class="mx-auto mt-0.5 text-[12px] font-bold text-teal-300/90 hover:text-white transition px-3 py-1">
-                    Yetkili Girişi
-                </button>
-            </div>
-
-            <!-- ALT: ÇİFT KANATLI PLİSE SİNEKLİK (SADECE ANİMASYON, TIKLAMA ENGELLEMEZ) -->
-            <div class="fh-sineklik-stage" aria-hidden="true">
-                <div class="fh-sineklik-wing fh-sineklik-left"></div>
-                <div class="fh-sineklik-wing fh-sineklik-right"></div>
+                </div>
             </div>
 
             <!-- İLETİŞİM & SOSYAL HESAPLAR (HER ZAMAN GÖRÜNÜR VE TIKLANABİLİR) -->
@@ -1150,7 +1244,7 @@
                     <span id="expenseAlertBadge" class="bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-black ml-auto hidden tabular-nums">0</span>
                 </button>
                 <button onclick="switchTab('consumption')" id="tab-consumption" class="tab-btn px-3.5 py-2.5 text-[13px] font-semibold flex items-center gap-3 whitespace-nowrap">
-                    <i class="fa-solid fa-chart-pie w-5 text-center text-teal-300"></i> <span data-ui-label="navConsumption">Tüketim Analizi</span>
+                    <i class="fa-solid fa-chart-pie w-5 text-center text-petrol-300"></i> <span data-ui-label="navConsumption">Tüketim Analizi</span>
                 </button>
                 <button onclick="switchTab('stock')" id="tab-stock" class="tab-btn px-3.5 py-2.5 text-[13px] font-semibold flex items-center gap-3 whitespace-nowrap">
                     <i class="fa-solid fa-boxes-stacked w-5 text-center text-orange-300"></i> <span data-ui-label="navStock">Stok & Depo</span>
@@ -1326,7 +1420,7 @@
                         </div>
                         <div class="flex flex-wrap gap-2 justify-end border-t border-slate-100 pt-4">
                             <button onclick="addOrderToCartAction()" class="w-full md:w-auto bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-5 py-2.5 rounded-xl font-bold transition shadow-sm shadow-emerald-600/20 flex items-center justify-center gap-2"><i class="fa-solid fa-cart-arrow-down text-sm"></i> Sepete / Teklife Ekle</button>
-                            <button onclick="switchTab('consumption')" class="w-full md:w-auto bg-teal-600 hover:bg-teal-700 text-white text-xs px-4 py-2.5 rounded-xl font-bold transition shadow-sm flex items-center justify-center gap-1.5"><i class="fa-solid fa-chart-pie"></i> Tüketim Analizi</button>
+                            <button onclick="switchTab('consumption')" class="w-full md:w-auto bg-petrol-700 hover:bg-petrol-800 text-white text-xs px-4 py-2.5 rounded-xl font-bold transition shadow-sm flex items-center justify-center gap-1.5"><i class="fa-solid fa-chart-pie"></i> Tüketim Analizi</button>
                             <button onclick="copyCurrentQuoteSummary()" class="w-full md:w-auto bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-4 py-2.5 rounded-xl font-bold transition shadow-sm flex items-center justify-center gap-1.5"><i class="fa-solid fa-share-nodes"></i> Teklif Paylaş / Kopyala</button>
                                                         <button onclick="safePrintAction('a4')" class="w-full md:w-auto bg-petrol-800 hover:bg-petrol-900 text-white text-xs px-4 py-2.5 rounded-xl font-bold transition shadow-sm flex items-center justify-center gap-1.5"><i class="fa-solid fa-file-pdf"></i> A4 Yazdır</button>
                             <button onclick="safePrintAction('zebra')" class="w-full md:w-auto bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs px-4 py-2.5 rounded-xl font-bold transition flex items-center justify-center gap-1.5"><i class="fa-solid fa-barcode"></i> Zebra Etiket</button>
@@ -1707,7 +1801,7 @@
                     <div class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/90">
                         <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b border-slate-100 pb-4 mb-5">
                             <div>
-                                <h2 class="text-sm md:text-base font-extrabold text-petrol-950 flex items-center gap-2"><i class="fa-solid fa-chart-pie text-teal-600"></i> <span data-ui-label="secConsumptionTitle">MALZEME TÜKETİM & REÇETE ANALİZİ</span></h2>
+                                <h2 class="text-sm md:text-base font-extrabold text-petrol-950 flex items-center gap-2"><i class="fa-solid fa-chart-pie text-petrol-600"></i> <span data-ui-label="secConsumptionTitle">MALZEME TÜKETİM & REÇETE ANALİZİ</span></h2>
                                 <p class="text-xs text-slate-500 mt-0.5">Kaynak seçerek hammadde sarfiyatını ve toplam reçete maliyetini inceleyin.</p>
                             </div>
                             <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 gap-1 text-xs">
@@ -1718,7 +1812,7 @@
                         </div>
                         <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 mb-5">
                             <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80"><span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1"><i class="fa-solid fa-bars text-petrol-600 mr-1"></i> Alüminyum Profil</span><b id="conTotalProfileMeters" class="text-lg md:text-xl font-black text-slate-800 tabular-nums">0.00 m</b><span id="conTotalProfileBars" class="block text-[10px] text-petrol-700 font-bold mt-0.5 tabular-nums">(0 Boy 6m)</span></div>
-                            <div class="bg-teal-50/70 p-4 rounded-xl border border-teal-200/70"><span class="block text-[10px] font-bold text-teal-700 uppercase tracking-wider mb-1"><i class="fa-solid fa-border-all text-teal-600 mr-1"></i> Toplam Tül</span><b id="conTotalMeshM2" class="text-lg md:text-xl font-black text-teal-900 tabular-nums">0.00 m²</b></div>
+                            <div class="bg-petrol-50/70 p-4 rounded-xl border border-petrol-200/70"><span class="block text-[10px] font-bold text-petrol-700 uppercase tracking-wider mb-1"><i class="fa-solid fa-border-all text-petrol-600 mr-1"></i> Toplam Tül</span><b id="conTotalMeshM2" class="text-lg md:text-xl font-black text-petrol-900 tabular-nums">0.00 m²</b></div>
                             <div class="bg-amber-50/70 p-4 rounded-xl border border-amber-200/70"><span class="block text-[10px] font-bold text-amber-700 uppercase tracking-wider mb-1"><i class="fa-solid fa-ring text-amber-600 mr-1"></i> Plise İpi</span><b id="conTotalCordMeters" class="text-lg md:text-xl font-black text-amber-900 tabular-nums">0.00 m</b></div>
                             <div class="bg-emerald-50/70 p-4 rounded-xl border border-emerald-200/70"><span class="block text-[10px] font-bold text-emerald-700 uppercase tracking-wider mb-1"><i class="fa-solid fa-coins text-emerald-600 mr-1"></i> Reçete Maliyeti</span><b id="conTotalCostEstimate" class="text-lg md:text-xl font-black text-emerald-900 tabular-nums">0.00 ₺</b></div>
                         </div>
@@ -3014,6 +3108,29 @@
             else if (isRestricted) switchTab(allowed[0] || 'order');
         }
 
+        let fhIntroTimer = null;
+        function skipFhIntro() {
+            const ov = document.getElementById('fhIntroOverlay');
+            if (ov) ov.classList.add('fh-intro-done');
+            if (fhIntroTimer) { clearTimeout(fhIntroTimer); fhIntroTimer = null; }
+        }
+        function replayFhIntro() {
+            const ov = document.getElementById('fhIntroOverlay');
+            if (!ov) return;
+            ov.classList.remove('fh-intro-done');
+            // Reset CSS animations cleanly
+            ov.style.animation = 'none';
+            ov.querySelectorAll('.fh-intro-blind, .fh-intro-wing').forEach(el => { el.style.animation = 'none'; });
+            void ov.offsetWidth;
+            ov.style.animation = '';
+            ov.querySelectorAll('.fh-intro-blind, .fh-intro-wing').forEach(el => { el.style.animation = ''; });
+            if (fhIntroTimer) clearTimeout(fhIntroTimer);
+            fhIntroTimer = setTimeout(skipFhIntro, 5500);
+        }
+        window.addEventListener('DOMContentLoaded', () => {
+            fhIntroTimer = setTimeout(skipFhIntro, 5500);
+        });
+
         function openAdminLoginModal() {
             const m = document.getElementById('adminLoginModal');
             if (!m) return;
@@ -4037,7 +4154,7 @@
                 archive: '<i class="fa-solid fa-box-archive text-sky-600 hidden md:inline"></i> Üretim Arşivi & Geçmiş Siparişler',
                 ledger: '<i class="fa-solid fa-address-book text-amber-500 hidden md:inline"></i> Cari & Finansal Kâr Paneli',
                 expenses: '<i class="fa-solid fa-file-invoice-dollar text-rose-500 hidden md:inline"></i> İş Yeri Giderleri & Fatura Takibi',
-                consumption: '<i class="fa-solid fa-chart-pie text-teal-600 hidden md:inline"></i> Malzeme Tüketim & Reçete Analizi',
+                consumption: '<i class="fa-solid fa-chart-pie text-petrol-600 hidden md:inline"></i> Malzeme Tüketim & Reçete Analizi',
                 stock: '<i class="fa-solid fa-boxes-stacked text-orange-500 hidden md:inline"></i> Depo & Hammadde Stok Takibi',
                 secretary: '<i class="fa-solid fa-robot text-fuchsia-600 hidden md:inline"></i> AI Sekreter & Müşteri İletişim Merkezi',
                 iplogs: '<i class="fa-solid fa-network-wired text-cyan-600 hidden md:inline"></i> Bağlantı & IP Konum Kayıtları',
@@ -4519,7 +4636,7 @@
                 return;
             }
 
-            let bulkToolbar = `<div class="bg-petrol-50 border border-petrol-200/80 p-3 rounded-xl mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3"><div class="flex items-center gap-2 pl-1"><input type="checkbox" id="selectAllCart" onchange="toggleAllCartItems(this.checked)" class="w-4 h-4 accent-petrol-700 rounded cursor-pointer"><label for="selectAllCart" class="font-bold text-petrol-950 text-xs cursor-pointer">Tümünü Seç</label></div><div class="flex flex-wrap gap-2 w-full md:w-auto"><button type="button" onclick="bulkAction('approve')" class="flex-1 md:flex-none bg-teal-600 hover:bg-teal-700 text-white text-[11px] px-3 py-2 rounded-lg font-bold transition shadow-xs"><i class="fa-solid fa-check-double mr-1"></i>Tümünü Onayla</button><button type="button" onclick="bulkAction('a4')" class="flex-1 md:flex-none bg-petrol-800 hover:bg-petrol-900 text-white text-[11px] px-3 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-file-pdf mr-1"></i>Seçili A4</button><button type="button" onclick="bulkAction('zebra')" class="flex-1 md:flex-none bg-slate-700 hover:bg-slate-800 text-white text-[11px] px-3 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-barcode mr-1"></i>Seçili Etiket</button><button type="button" onclick="bulkAction('whatsapp')" class="flex-1 md:flex-none bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] px-3 py-2 rounded-lg font-bold transition"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp</button><button type="button" onclick="bulkAction('delete')" class="flex-1 md:flex-none bg-rose-600 hover:bg-rose-700 text-white text-[11px] px-3 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-trash mr-1"></i>Sil</button></div></div>`;
+            let bulkToolbar = `<div class="bg-petrol-50 border border-petrol-200/80 p-3 rounded-xl mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3"><div class="flex items-center gap-2 pl-1"><input type="checkbox" id="selectAllCart" onchange="toggleAllCartItems(this.checked)" class="w-4 h-4 accent-petrol-700 rounded cursor-pointer"><label for="selectAllCart" class="font-bold text-petrol-950 text-xs cursor-pointer">Tümünü Seç</label></div><div class="flex flex-wrap gap-2 w-full md:w-auto"><button type="button" onclick="bulkAction('approve')" class="flex-1 md:flex-none bg-petrol-700 hover:bg-petrol-800 text-white text-[11px] px-3 py-2 rounded-lg font-bold transition shadow-xs"><i class="fa-solid fa-check-double mr-1"></i>Tümünü Onayla</button><button type="button" onclick="bulkAction('a4')" class="flex-1 md:flex-none bg-petrol-800 hover:bg-petrol-900 text-white text-[11px] px-3 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-file-pdf mr-1"></i>Seçili A4</button><button type="button" onclick="bulkAction('zebra')" class="flex-1 md:flex-none bg-slate-700 hover:bg-slate-800 text-white text-[11px] px-3 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-barcode mr-1"></i>Seçili Etiket</button><button type="button" onclick="bulkAction('whatsapp')" class="flex-1 md:flex-none bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] px-3 py-2 rounded-lg font-bold transition"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp</button><button type="button" onclick="bulkAction('delete')" class="flex-1 md:flex-none bg-rose-600 hover:bg-rose-700 text-white text-[11px] px-3 py-2 rounded-lg font-bold transition"><i class="fa-solid fa-trash mr-1"></i>Sil</button></div></div>`;
 
             const headerRow = `<div class="hidden md:grid grid-cols-12 gap-2 px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400 border-b border-slate-200 mb-1">
                 <div class="col-span-4 pl-6">Kaynak / Sipariş / Tarih</div>
@@ -6668,18 +6785,171 @@
             return { totalBars, totalWaste, groups, barDetails };
         }
 
+
+        function buildOfflineBarcodeSvg(text, width = 188, height = 42) {
+            const raw = String(text || 'FIXHOUSE').toUpperCase().replace(/[^0-9A-Z\-.]/g, '0') || 'FIXHOUSE';
+            // Deterministic high-contrast barcode pattern (offline SVG, zero CDN dependency)
+            let x = 2;
+            const bars = [];
+            const pushBar = (w, black) => {
+                if (black && x < width - 2) {
+                    bars.push(`<rect x="${x.toFixed(1)}" y="0" width="${w.toFixed(1)}" height="${height}" fill="#000"/>`);
+                }
+                x += w;
+            };
+            // Start guard bars
+            [2.4, 1.4, 1.4, 2.4, 1.4, 1.2].forEach((w, i) => pushBar(w, i % 2 === 0));
+            const avail = Math.max(40, width - 24);
+            const unit = avail / Math.max(1, raw.length * 7);
+            for (let i = 0; i < raw.length; i++) {
+                const c = raw.charCodeAt(i);
+                for (let b = 0; b < 7; b++) {
+                    const thick = ((c >> (b % 5)) & 1) === 1;
+                    pushBar((thick ? 1.45 : 0.72) * unit * 1.15, b % 2 === 0);
+                }
+                pushBar(0.65 * unit, false);
+            }
+            // End guard bars
+            [1.4, 1.4, 2.4, 1.4, 2.6].forEach((w, i) => pushBar(w, i % 2 === 0));
+            return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="100%" height="${height}" preserveAspectRatio="none" style="display:block;">${bars.join('')}</svg>`;
+        }
+
+        function formatPliseDateTime(d = new Date()) {
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const yyyy = d.getFullYear();
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mi = String(d.getMinutes()).padStart(2, '0');
+            return `${dd}.${mm}.${yyyy} ${hh}:${mi}`;
+        }
+
+        function buildPliseProductionRowsHtml(curtainItems) {
+            return curtainItems.map((it) => {
+                const en = safeNumber(it.en, 0);
+                const boy = safeNumber(it.boy, 0);
+                const qty = Math.max(1, parseInt(it.qty, 10) || 1);
+                const specs = (en > 0 && boy > 0) ? computeCurtainTechnicalSpecs(en, boy) : { profCut: '-', pleatCount: '-', holesText: '-', cordCm: '-' };
+                const rowM2 = (en > 0 && boy > 0) ? ((en * boy) / 10000) * qty : 0;
+                const prodTitle = `PLİSE &amp; CAM BALKON // ${escapeHTML((it.fabricName || 'PLİSE PERDE').toUpperCase())}${it.fabricCode ? ' ' + escapeHTML(String(it.fabricCode).toUpperCase()) : ''}`;
+                const colorVal = escapeHTML((it.color || '-').toUpperCase());
+                const mountVal = escapeHTML((it.mountType || '-').toUpperCase());
+                const mechVal = it.mechType ? `<br>[MEKANİZMA]: ${escapeHTML(String(it.mechType).toUpperCase())}` : '';
+                const egimVal = escapeHTML(String(it.slopeDiff || 'YOK').toUpperCase());
+                const noteVal = it.note ? `<br>[NOT]: ${escapeHTML(String(it.note).toUpperCase())}` : '';
+                const holesFormatted = escapeHTML(String(it.holesText || specs.holesText || '-'));
+                const profWidth = escapeHTML(String(it.tac || specs.profCut || '-').replace(/\s*cm$/i, ''));
+                const pleatNum = escapeHTML(String(it.pleatCount || specs.pleatCount || '-').replace(/\s*kat$/i, ''));
+                const cordNum = escapeHTML(String(it.cordCm || specs.cordCm || '-').replace(/\s*cm$/i, ''));
+                const enBoyText = `${en} x ${boy}`;
+
+                return `<tr style="page-break-inside:avoid; break-inside:avoid;">
+                    <td style="border:1px solid #000; padding:6px 5px; vertical-align:top; font-size:8pt; line-height:1.25; font-weight:600; word-break:break-word;">${prodTitle}</td>
+                    <td style="border:1px solid #000; padding:6px 4px; vertical-align:top; font-size:8.5pt; text-align:left;">${qty}</td>
+                    <td style="border:1px solid #000; padding:6px 5px; vertical-align:top; font-size:8pt; line-height:1.25; word-break:break-word;">${escapeHTML(enBoyText)}</td>
+                    <td style="border:1px solid #000; padding:6px 4px; vertical-align:top; font-size:8pt; white-space:nowrap;">${rowM2.toFixed(1)} M²</td>
+                    <td style="border:1px solid #000; padding:6px 4px; vertical-align:top; font-size:8pt;">${pleatNum}</td>
+                    <td style="border:1px solid #000; padding:6px 5px; vertical-align:top; font-size:7.8pt; line-height:1.3; word-break:break-word;">${holesFormatted}</td>
+                    <td style="border:1px solid #000; padding:6px 4px; vertical-align:top; font-size:8pt;">${profWidth}</td>
+                    <td style="border:1px solid #000; padding:6px 4px; vertical-align:top; font-size:8pt;">${cordNum}</td>
+                    <td style="border:1px solid #000; padding:6px 5px; vertical-align:top; font-size:7.6pt; line-height:1.28; word-break:break-word;">[KASA RENGİ]: ${colorVal}<br>[MONTAJ]: ${mountVal}${mechVal}<br>[EĞİM FARKI]: ${egimVal}${noteVal}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function buildPliseProductionTableHtml(curtainItems) {
+            return `<table style="width:100%; border-collapse:collapse; border:1.5px solid #000; font-family:Arial,Helvetica,sans-serif; color:#000; table-layout:fixed;">
+                <thead style="display:table-header-group;">
+                    <tr style="background:#efefef;">
+                        <th style="border:1px solid #000; padding:6px 5px; font-size:8pt; font-weight:700; text-align:left; width:14%;">Ürün</th>
+                        <th style="border:1px solid #000; padding:6px 4px; font-size:8pt; font-weight:700; text-align:left; width:5.5%;">Adet</th>
+                        <th style="border:1px solid #000; padding:6px 5px; font-size:8pt; font-weight:700; text-align:left; width:12.5%;">En x Boy</th>
+                        <th style="border:1px solid #000; padding:6px 4px; font-size:8pt; font-weight:700; text-align:left; width:8%;">Miktar (m²)</th>
+                        <th style="border:1px solid #000; padding:6px 4px; font-size:8pt; font-weight:700; text-align:left; width:9.5%;">Kumaş Plise Adedi</th>
+                        <th style="border:1px solid #000; padding:6px 5px; font-size:8pt; font-weight:700; text-align:left; width:14.5%;">Profil ve Kumaş Delikleri (cm)</th>
+                        <th style="border:1px solid #000; padding:6px 4px; font-size:8pt; font-weight:700; text-align:left; width:9.5%;">Profil Genişliği (cm)</th>
+                        <th style="border:1px solid #000; padding:6px 4px; font-size:8pt; font-weight:700; text-align:left; width:8.5%;">İp (cm)</th>
+                        <th style="border:1px solid #000; padding:6px 5px; font-size:8pt; font-weight:700; text-align:left; width:18%;">Diğer</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${buildPliseProductionRowsHtml(curtainItems)}
+                </tbody>
+            </table>`;
+        }
+
+        function buildPliseProductionSheetHtml(o, withPageBreak = false) {
+            const info = getCompanyInfo();
+            const curtainItems = toSafeArray(o.items).filter(i => i.pType === 'plise-perde');
+            const totalQty = curtainItems.reduce((sum, it) => sum + Math.max(1, parseInt(it.qty, 10) || 1), 0);
+            const rawId = String(o.id || '001').replace(/\D/g, '');
+            const orderCode = `120.01.${(rawId.slice(-3) || '001').padStart(3, '0')}`;
+            const badgeId = 'S' + (rawId ? rawId.slice(-4) : '1');
+            const nowStr = formatPliseDateTime(new Date());
+            const orderDateStr = escapeHTML(o.date || nowStr);
+            const statusText = escapeHTML(o.status || 'Hazırlanıyor');
+            const creatorText = escapeHTML(o.createdBy || (typeof currentActiveUser !== 'undefined' && currentActiveUser?.name) || info.name);
+            const custName = escapeHTML(o.customerName || '-');
+            const custPhone = escapeHTML(o.customerPhone || info.phone || '-');
+            const custAddr = escapeHTML(o.customerAddress || '');
+
+            return `<div class="a4-print-container" style="padding:10mm 9mm; font-family:Arial,Helvetica,sans-serif; color:#000; background:#fff;${withPageBreak ? ' page-break-after:always; break-after:page;' : ''}">
+                <!-- ÜST 3 SÜTUN BAŞLIK (BİREBİR ÜRETİM FÖYÜ FORMATI) -->
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin-bottom:10px;">
+                    <div style="flex:1.1; font-size:8.5pt; line-height:1.35;">
+                        <div style="font-size:9.5pt; font-weight:700;">${escapeHTML(orderCode)}</div>
+                        <div style="font-size:9.5pt; font-weight:700; margin-top:1px;">${escapeHTML(info.name)}</div>
+                        <div>Yetkili: ${custName}</div>
+                        <div>Telefon: ${custPhone}</div>
+                        ${custAddr ? `<div style="margin-top:6px;">${custAddr}</div>` : ''}
+                    </div>
+                    <div style="flex:1; font-size:8.8pt; line-height:1.4; text-align:left; padding-left:10px;">
+                        <div style="font-size:10pt; font-weight:700;">Sipariş Bilgi Formu</div>
+                        <div style="margin-top:2px;">MÜŞTERİ ADI: ${custName}</div>
+                    </div>
+                    <div style="width:185px; flex-shrink:0;">
+                        <div style="margin-bottom:4px;">${buildOfflineBarcodeSvg(orderCode, 185, 38)}</div>
+                        <div style="background:#000; color:#fff; text-align:center; font-weight:700; font-size:9pt; padding:4px 6px; letter-spacing:0.4px;">${escapeHTML(badgeId)}</div>
+                        <div style="height:2px; background:#fff;"></div>
+                        <div style="background:#000; color:#fff; text-align:center; font-weight:700; font-size:8.5pt; padding:4px 6px;">Parça Sayısı: ${totalQty}</div>
+                    </div>
+                </div>
+
+                <!-- ORTA BİLGİ ŞERİDİ -->
+                <div style="display:grid; grid-template-columns:1.1fr 1fr 0.9fr; gap:8px; font-size:7.6pt; line-height:1.35; padding:4px 2px 7px; border-bottom:1px solid #d4d4d4; margin-bottom:2px; background:#f8f8f8;">
+                    <div>
+                        <div>Sipariş Durumu: &nbsp; ${statusText}</div>
+                        <div>Sipariş Tarihi: &nbsp;&nbsp; ${orderDateStr}</div>
+                    </div>
+                    <div>
+                        <div>Siparişi Oluşturan: &nbsp; ${creatorText}</div>
+                        <div>Planlama Tarihi: &nbsp;&nbsp; ${orderDateStr}</div>
+                    </div>
+                    <div>
+                        <div>Yazdıran: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ${creatorText}</div>
+                        <div>Yazdırma Tarihi: &nbsp; ${escapeHTML(nowStr)}</div>
+                    </div>
+                </div>
+
+                <!-- 9 SÜTUNLU PLİSE ÜRETİM FÖYÜ TABLOSU -->
+                ${buildPliseProductionTableHtml(curtainItems)}
+            </div>`;
+        }
+
         function buildA4OrderHtml(o, withPageBreak = false) {
             if (!o) return '';
             const items = toSafeArray(o.items);
             const sineklikItems = items.filter(i => i.pType !== 'plise-perde');
             const curtainItems = items.filter(i => i.pType === 'plise-perde');
+            if (curtainItems.length && !sineklikItems.length) {
+                return buildPliseProductionSheetHtml(o, withPageBreak);
+            }
             const fin = computeOrderFinancials(o);
             const opt = computeBarCuttingOptimization(sineklikItems, 600);
 
             let html = `<div class="a4-print-container" style="padding:8mm; font-family:Inter,Arial,sans-serif; color:#0f172a;${withPageBreak ? ' page-break-after:always; break-after:page;' : ''}">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #0f766e; padding-bottom:8px; margin-bottom:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #0d5170; padding-bottom:8px; margin-bottom:10px;">
                     <div>
-                        <div style="font-size:15pt; font-weight:900; color:#0f766e; letter-spacing:0.5px;">${escapeHTML(getCompanyInfo().name)} — ${curtainItems.length && !sineklikItems.length ? 'PLİSE PERDE ÜRETİM FÖYÜ' : 'ÜRETİM & KESİM FÖYÜ'}</div>
+                        <div style="font-size:15pt; font-weight:900; color:#0d5170; letter-spacing:0.5px;">${escapeHTML(getCompanyInfo().name)} — ${curtainItems.length && !sineklikItems.length ? 'PLİSE PERDE ÜRETİM FÖYÜ' : 'ÜRETİM & KESİM FÖYÜ'}</div>
                         <div style="font-size:8.5pt; color:#475569; margin-top:2px;">Sipariş No: <b>#${escapeHTML(o.id || '')}</b> • Tarih: <b>${escapeHTML(o.date || '')}</b></div>
                     </div>
                     <div style="text-align:right; font-size:8.5pt;">
@@ -6719,37 +6989,14 @@
                 const barGroups = Object.keys(opt.barDetails || {});
                 if (barGroups.length) {
                     html += `<div style="border:1.5px solid #334155; border-radius:6px; padding:7px 9px; margin-bottom:10px; background:#f8fafc;">
-                        <div style="font-size:8.5pt; font-weight:900; color:#0f766e; margin-bottom:4px;">6 METRELİK (600 CM) PROFİL KESİM ŞABLONU — Toplam: ${opt.totalBars} Boy (Fire: ${opt.totalWaste.toFixed(1)} cm)</div>
+                        <div style="font-size:8.5pt; font-weight:900; color:#0d5170; margin-bottom:4px;">6 METRELİK (600 CM) PROFİL KESİM ŞABLONU — Toplam: ${opt.totalBars} Boy (Fire: ${opt.totalWaste.toFixed(1)} cm)</div>
                         ${barGroups.map(gKey => `<div style="font-size:7.5pt; margin-top:3px;"><b>${escapeHTML(gKey)}:</b> ${opt.barDetails[gKey].map((b, bi) => `<span style="display:inline-block; background:#fff; border:1px solid #cbd5e1; border-radius:4px; padding:1px 5px; margin:1px 3px 1px 0;">${bi + 1}. Boy: [${b.cuts.map(c => c.toFixed(1)).join(' + ')}] (Fire: ${b.waste.toFixed(1)} cm)</span>`).join('')}</div>`).join('')}
                     </div>`;
                 }
             }
 
             if (curtainItems.length) {
-                html += `<table class="print-table" style="width:100%; border-collapse:collapse; font-size:8pt; margin-bottom:10px;">
-                    <thead>
-                        <tr style="background:#f5f3ff;">
-                            <th>#</th><th>Adet</th><th>Kumaş / Renk</th><th>Kasa Rengi</th><th>Montaj</th><th>Mekanizma</th><th>Ölçü (EN×BOY)</th>
-                            <th>Profil Kesim</th><th>Kumaş Kesim</th><th>Kat / Delik</th><th>Not</th><th style="text-align:right;">Tutar</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${curtainItems.map((it, idx) => `<tr>
-                            <td>${idx + 1}</td>
-                            <td style="font-weight:900;">${it.qty}</td>
-                            <td style="font-weight:bold;">${escapeHTML((it.fabricName || 'PLİSE PERDE').toUpperCase())}${it.fabricCode ? ' - ' + escapeHTML(it.fabricCode) : ''}</td>
-                            <td>${escapeHTML(it.color || '-')}</td>
-                            <td>${escapeHTML(it.mountType || '-')}</td>
-                            <td>${escapeHTML(it.mechType || '-')}</td>
-                            <td style="font-weight:900;">${it.en} × ${it.boy}</td>
-                            <td>${escapeHTML(it.tac || '-')}</td>
-                            <td>${escapeHTML(it.kanat || '-')}</td>
-                            <td>${escapeHTML(it.tul || '-')} / ${escapeHTML(it.ip || '-')}</td>
-                            <td style="text-align:left;">${escapeHTML(it.note || '-')}</td>
-                            <td style="text-align:right; font-weight:900;">${escapeHTML(it.price || '0.00 ₺')}</td>
-                        </tr>`).join('')}
-                    </tbody>
-                </table>`;
+                html += `<div style="margin-bottom:10px;">${buildPliseProductionTableHtml(curtainItems)}</div>`;
             }
 
             html += `<div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:6px;">
@@ -6757,7 +7004,7 @@
                 <table style="width:260px; font-size:8.5pt; border-collapse:collapse; text-align:right;">
                     <tr><td style="padding:4px 6px; border:1px solid #cbd5e1;">Toplam Tutar:</td><td style="padding:4px 6px; border:1px solid #cbd5e1; font-weight:bold;">${fin.listPrice.toFixed(2)} ₺</td></tr>
                     ${fin.discRate > 0 ? `<tr><td style="padding:4px 6px; border:1px solid #cbd5e1;">İskonto (%${fin.discRate}):</td><td style="padding:4px 6px; border:1px solid #cbd5e1; color:#b91c1c;">-${fin.discountAmt.toFixed(2)} ₺</td></tr>` : ''}
-                    <tr style="background:#f1f5f9;"><td style="padding:5px 6px; border:1px solid #334155; font-weight:900;">NET TOPLAM:</td><td style="padding:5px 6px; border:1px solid #334155; font-weight:900; color:#0f766e; font-size:10pt;">${fin.netPayable.toFixed(2)} ₺</td></tr>
+                    <tr style="background:#f1f5f9;"><td style="padding:5px 6px; border:1px solid #334155; font-weight:900;">NET TOPLAM:</td><td style="padding:5px 6px; border:1px solid #334155; font-weight:900; color:#0d5170; font-size:10pt;">${fin.netPayable.toFixed(2)} ₺</td></tr>
                     ${fin.depositAmt > 0 ? `<tr><td style="padding:4px 6px; border:1px solid #cbd5e1;">Alınan Kapora:</td><td style="padding:4px 6px; border:1px solid #cbd5e1; color:#047857;">${fin.depositAmt.toFixed(2)} ₺</td></tr><tr><td style="padding:4px 6px; border:1px solid #cbd5e1; font-weight:bold;">Kalan Bakiye:</td><td style="padding:4px 6px; border:1px solid #cbd5e1; font-weight:bold; color:#b91c1c;">${fin.balanceDue.toFixed(2)} ₺</td></tr>` : ''}
                 </table>
             </div></div>`;
@@ -6832,13 +7079,13 @@
             const c = (appSettings.customers || []).find(x => x.id === activeCustomerStatementId); if (!c) return;
             const { balance } = getCustomerLedgerTotals(c);
             document.getElementById('printContainerZebra').innerHTML = ''; document.getElementById('printContainerA5Receipt').innerHTML = '';
-            document.getElementById('printContainerA4').innerHTML = `<div class="a4-print-container" style="padding:10mm;"><div class="print-header" style="display:flex; justify-content:space-between; align-items:flex-end;"><div><div style="font-size:14pt; font-weight:900; color:#0f766e;">FIX HOUSE - CARİ EKSTRE</div><p style="font-size:8.5pt; margin:4px 0 0 0;">Cari Kod: <b>${c.code}</b></p></div><div style="text-align:right;"><h2 style="font-size:11pt; font-weight:bold; margin:0;">${escapeHTML(c.name)}</h2><p style="font-size:8pt; margin:0; font-weight:bold; color:#b91c1c;">Vade: ${c.dueDate || '-'}</p></div></div><table class="print-table" style="margin-top:15px;"><thead><tr><th>Tarih</th><th>İşlem Türü</th><th>Açıklama</th><th style="text-align:right;">Borç</th><th style="text-align:right;">Tahsilat</th></tr></thead><tbody>${toSafeArray(c.transactions).map(t => `<tr><td>${t.date}</td><td style="font-weight:bold;">${escapeHTML(t.type)}</td><td style="text-align:left;">${escapeHTML(t.desc)}</td><td style="text-align:right; font-weight:bold;">${roundMoney(t.debit) > 0 ? roundMoney(t.debit).toFixed(2) + ' ₺' : '-'}</td><td style="text-align:right; font-weight:bold; color:#047857;">${roundMoney(t.credit) > 0 ? roundMoney(t.credit).toFixed(2) + ' ₺' : '-'}</td></tr>`).join('')}</tbody></table><div style="display:flex; justify-content:flex-end; margin-top:15px;"><table style="width:260px; font-size:8.5pt; border-collapse:collapse; text-align:right;"><tr style="background:#f1f5f9;"><td style="padding:5px; border:1px solid #334155; font-weight:900;">Kalan Borç:</td><td style="padding:5px; border:1px solid #334155; font-weight:900; color:#b91c1c; font-size:10pt;">${balance.toFixed(2)} ₺</td></tr></table></div></div>`;
+            document.getElementById('printContainerA4').innerHTML = `<div class="a4-print-container" style="padding:10mm;"><div class="print-header" style="display:flex; justify-content:space-between; align-items:flex-end;"><div><div style="font-size:14pt; font-weight:900; color:#0d5170;">FIX HOUSE - CARİ EKSTRE</div><p style="font-size:8.5pt; margin:4px 0 0 0;">Cari Kod: <b>${c.code}</b></p></div><div style="text-align:right;"><h2 style="font-size:11pt; font-weight:bold; margin:0;">${escapeHTML(c.name)}</h2><p style="font-size:8pt; margin:0; font-weight:bold; color:#b91c1c;">Vade: ${c.dueDate || '-'}</p></div></div><table class="print-table" style="margin-top:15px;"><thead><tr><th>Tarih</th><th>İşlem Türü</th><th>Açıklama</th><th style="text-align:right;">Borç</th><th style="text-align:right;">Tahsilat</th></tr></thead><tbody>${toSafeArray(c.transactions).map(t => `<tr><td>${t.date}</td><td style="font-weight:bold;">${escapeHTML(t.type)}</td><td style="text-align:left;">${escapeHTML(t.desc)}</td><td style="text-align:right; font-weight:bold;">${roundMoney(t.debit) > 0 ? roundMoney(t.debit).toFixed(2) + ' ₺' : '-'}</td><td style="text-align:right; font-weight:bold; color:#047857;">${roundMoney(t.credit) > 0 ? roundMoney(t.credit).toFixed(2) + ' ₺' : '-'}</td></tr>`).join('')}</tbody></table><div style="display:flex; justify-content:flex-end; margin-top:15px;"><table style="width:260px; font-size:8.5pt; border-collapse:collapse; text-align:right;"><tr style="background:#f1f5f9;"><td style="padding:5px; border:1px solid #334155; font-weight:900;">Kalan Borç:</td><td style="padding:5px; border:1px solid #334155; font-weight:900; color:#b91c1c; font-size:10pt;">${balance.toFixed(2)} ₺</td></tr></table></div></div>`;
             window.print();
         }
         function printReceiptDirect(custId, amt, pType, desc) {
             const c = (appSettings.customers || []).find(x => x.id === custId); if (!c) return;
             document.getElementById('printContainerA4').innerHTML = ''; document.getElementById('printContainerZebra').innerHTML = '';
-            document.getElementById('printContainerA5Receipt').innerHTML = `<div class="a5-receipt-container"><div style="border-bottom:2px solid #0f766e; padding-bottom:8mm; margin-bottom:12mm; display:flex; justify-content:space-between;"><div><div style="font-size:15pt; font-weight:900; color:#0f766e;">FİX HOUSE</div></div><div style="text-align:right;"><h2 style="font-size:13pt; font-weight:bold; margin:0; color:#0f766e;">TAHSİLAT MAKBUZU</h2></div></div><div style="display:flex; gap:12px; font-size:9pt;"><div style="width:60%; border:1px solid #cbd5e1; border-radius:6px; padding:10px; background:#f8fafc;"><div><b>Sayın:</b> ${escapeHTML(c.name)}</div><div style="margin-top:6px; font-size:8pt; color:#64748b;">Açıklama: ${escapeHTML(desc)}</div></div><div style="width:40%; border:1px solid #cbd5e1; border-radius:6px; padding:10px; background:#f0fdfa;"><div style="font-size:8pt; color:#0f766e; font-weight:bold;">${escapeHTML(pType)}</div><div style="font-size:16pt; font-weight:900; color:#047857;">${parseFloat(amt).toFixed(2)} ₺</div></div></div></div>`;
+            document.getElementById('printContainerA5Receipt').innerHTML = `<div class="a5-receipt-container"><div style="border-bottom:2px solid #0d5170; padding-bottom:8mm; margin-bottom:12mm; display:flex; justify-content:space-between;"><div><div style="font-size:15pt; font-weight:900; color:#0d5170;">FİX HOUSE</div></div><div style="text-align:right;"><h2 style="font-size:13pt; font-weight:bold; margin:0; color:#0d5170;">TAHSİLAT MAKBUZU</h2></div></div><div style="display:flex; gap:12px; font-size:9pt;"><div style="width:60%; border:1px solid #cbd5e1; border-radius:6px; padding:10px; background:#f8fafc;"><div><b>Sayın:</b> ${escapeHTML(c.name)}</div><div style="margin-top:6px; font-size:8pt; color:#64748b;">Açıklama: ${escapeHTML(desc)}</div></div><div style="width:40%; border:1px solid #cbd5e1; border-radius:6px; padding:10px; background:#f0fdfa;"><div style="font-size:8pt; color:#0d5170; font-weight:bold;">${escapeHTML(pType)}</div><div style="font-size:16pt; font-weight:900; color:#047857;">${parseFloat(amt).toFixed(2)} ₺</div></div></div></div>`;
             window.print();
         }
 
@@ -8460,16 +8707,16 @@
             const y = 8;
             const pT = row?.pT || row?.pType || '';
             const dir = (row?.dir || '').toLowerCase();
-            let arrow = `<line x1="${x+4}" y1="${y+h/2}" x2="${x+w-4}" y2="${y+h/2}" stroke="#0d9488" stroke-width="1.8" stroke-dasharray="2,2"/>`;
+            let arrow = `<line x1="${x+4}" y1="${y+h/2}" x2="${x+w-4}" y2="${y+h/2}" stroke="#0f658c" stroke-width="1.8" stroke-dasharray="2,2"/>`;
             if (pT === 'plise' && dir === 'dikey') {
-                arrow = `<line x1="${x+w/2}" y1="${y+4}" x2="${x+w/2}" y2="${y+h-4}" stroke="#0d9488" stroke-width="2"/><polygon points="${x+w/2},${y+h-2} ${x+w/2-3},${y+h-7} ${x+w/2+3},${y+h-7}" fill="#0d9488"/>`;
+                arrow = `<line x1="${x+w/2}" y1="${y+4}" x2="${x+w/2}" y2="${y+h-4}" stroke="#0f658c" stroke-width="2"/><polygon points="${x+w/2},${y+h-2} ${x+w/2-3},${y+h-7} ${x+w/2+3},${y+h-7}" fill="#0f658c"/>`;
             } else if (pT === 'plise' && (dir.includes('duble') || dir.includes('cift'))) {
-                arrow = `<line x1="${x+4}" y1="${y+h/2}" x2="${x+w/2-2}" y2="${y+h/2}" stroke="#0d9488" stroke-width="1.8"/><line x1="${x+w-4}" y1="${y+h/2}" x2="${x+w/2+2}" y2="${y+h/2}" stroke="#0d9488" stroke-width="1.8"/>`;
+                arrow = `<line x1="${x+4}" y1="${y+h/2}" x2="${x+w/2-2}" y2="${y+h/2}" stroke="#0f658c" stroke-width="1.8"/><line x1="${x+w-4}" y1="${y+h/2}" x2="${x+w/2+2}" y2="${y+h/2}" stroke="#0f658c" stroke-width="1.8"/>`;
             } else if (pT === 'menteseli') {
                 arrow = `<line x1="${x}" y1="${y}" x2="${x+w}" y2="${y+h/2}" stroke="#f59e0b" stroke-width="1.3"/><line x1="${x}" y1="${y+h}" x2="${x+w}" y2="${y+h/2}" stroke="#f59e0b" stroke-width="1.3"/>`;
             }
             return `<svg width="56" height="52" viewBox="0 0 56 52" xmlns="http://www.w3.org/2000/svg">
-                <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#f8fafc" stroke="#0f766e" stroke-width="2"/>
+                <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#f8fafc" stroke="#0d5170" stroke-width="2"/>
                 <rect x="${x+3}" y="${y+3}" width="${Math.max(4,w-6)}" height="${Math.max(4,h-6)}" fill="none" stroke="#94a3b8" stroke-width="0.8"/>
                 ${arrow}
                 <text x="28" y="50" text-anchor="middle" font-size="7" font-weight="bold" fill="#475569">${Math.round(en)}×${Math.round(boy)}</text>
@@ -8841,9 +9088,9 @@
             document.getElementById('printContainerZebra').innerHTML = '';
             document.getElementById('printContainerA5Receipt').innerHTML = '';
             document.getElementById('printContainerA4').innerHTML = `<div class="a4-print-container" style="padding:10mm; font-family:Inter,Arial,sans-serif; color:#0f172a;">
-                <div style="display:flex; justify-content:space-between; border-bottom:2.5px solid #0f766e; padding-bottom:10px; margin-bottom:14px;">
+                <div style="display:flex; justify-content:space-between; border-bottom:2.5px solid #0d5170; padding-bottom:10px; margin-bottom:14px;">
                     <div>
-                        <div style="font-size:17pt; font-weight:900; color:#0f766e;">${escapeHTML(getCompanyInfo().name)} — MÜŞTERİ TEKLİF FORMU</div>
+                        <div style="font-size:17pt; font-weight:900; color:#0d5170;">${escapeHTML(getCompanyInfo().name)} — MÜŞTERİ TEKLİF FORMU</div>
                         <div style="font-size:8.5pt; color:#475569; margin-top:3px;">Teklif No: <b>#${escapeHTML(o.id)}</b> • Tarih: <b>${escapeHTML(o.date || '')}</b> • Geçerlilik: 7 Gün</div>
                     </div>
                     <div style="text-align:right; font-size:8.5pt;">
@@ -8859,7 +9106,7 @@
                 <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:16px;">
                     <div style="font-size:8pt; color:#475569; max-width:340px;"><b>${escapeHTML(getCompanyInfo().name)} İletişim:</b> ${escapeHTML(getCompanyInfo().phone)}<br>${escapeHTML(getCompanyInfo().a4FooterNote)}</div>
                     <table style="width:240px; font-size:9pt; border-collapse:collapse; text-align:right;">
-                        <tr style="background:#f1f5f9;"><td style="padding:6px; border:1px solid #334155; font-weight:900;">TEKLİF TOPLAMI:</td><td style="padding:6px; border:1px solid #334155; font-weight:900; color:#0f766e; font-size:11pt;">${fin.netPayable.toFixed(2)} ₺</td></tr>
+                        <tr style="background:#f1f5f9;"><td style="padding:6px; border:1px solid #334155; font-weight:900;">TEKLİF TOPLAMI:</td><td style="padding:6px; border:1px solid #334155; font-weight:900; color:#0d5170; font-size:11pt;">${fin.netPayable.toFixed(2)} ₺</td></tr>
                     </table>
                 </div>
             </div>`;
