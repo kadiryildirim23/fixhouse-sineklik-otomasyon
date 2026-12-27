@@ -2603,7 +2603,7 @@
         function isCurrentDeviceTrusted() {
             const devId = getOrCreateDeviceId();
             const list = toSafeArray(appSettings?.trustedDevices);
-            return list.some(d => (d.deviceId && d.deviceId === devId) || (currentClientGeo.ip && d.ip && d.ip === currentClientGeo.ip));
+            return list.some(d => d.deviceId && d.deviceId === devId);
         }
         async function fetchClientIpInfo() {
             if (currentClientGeo.ip) return currentClientGeo;
@@ -4483,18 +4483,38 @@
                 const extraAmt = safeNumber(ord.extraLabor ?? ord.extraWork, 0);
                 ord.totalAmount = roundMoney(itemsSum + extraAmt);
                 ord.total = `${ord.totalAmount.toFixed(2)} ₺`;
-            } else if (it.pType === 'plise') {
-                const mul = ((!isDikey ? ((enV * 2) + (boyV * 3)) : ((enV * 3) + (boyV * 2))) / 100) * qtyV;
-                const kat = isDikey ? Math.floor((boyV / 2.5) - 2) : Math.floor((enV / 2.5) - 2);
-                if (it.mType === 'ic') { it.tac = (enV + pCut.ic.tac).toFixed(1); it.dikme = (boyV + pCut.ic.dikme).toFixed(1); it.kanat = isDikey ? (enV - pCut.ic.kanat).toFixed(1) : (boyV - pCut.ic.kanat).toFixed(1); it.tul = isDikey ? (enV + pCut.ic.tul).toFixed(1) : (boyV + pCut.ic.tul).toFixed(1); it.ip = `${(enV + boyV + 26).toFixed(0)}cm / ${kat}k`; }
-                else { it.tac = (enV - pCut.dis.tac).toFixed(1); it.dikme = (boyV - pCut.dis.dikme).toFixed(1); it.kanat = isDikey ? (enV - pCut.dis.kanat).toFixed(1) : (boyV - pCut.dis.kanat).toFixed(1); it.tul = isDikey ? (enV - pCut.dis.tul).toFixed(1) : (boyV - pCut.dis.tul).toFixed(1); it.ip = `${(enV + boyV + 10).toFixed(0)}cm / ${kat}k`; }
-                it.m2 = mul.toFixed(2);
             } else {
-                const isKapi = String(it.menteseliTip || '').toLowerCase().includes('kapi');
-                const mul = ((isKapi ? ((enV * 4) + (boyV * 2)) : ((enV * 2) + (boyV * 2))) / 100) * qtyV;
-                if (it.mType === 'dis') { it.tac = (enV - mCut.dis.tac).toFixed(1); it.dikme = (boyV - mCut.dis.dikme).toFixed(1); it.kanat = (boyV - mCut.dis.kanat).toFixed(1); it.tul = (boyV - mCut.dis.tul).toFixed(1); }
-                else { it.tac = (enV + mCut.ic.tac).toFixed(1); it.dikme = (boyV + mCut.ic.dikme).toFixed(1); it.kanat = (boyV - mCut.ic.kanat).toFixed(1); it.tul = (boyV + mCut.ic.tul).toFixed(1); }
-                it.m2 = mul.toFixed(2);
+                const tariffVal = (ord.tariff === 'montajli' || ord.source === 'dealer_portal') ? 'montajli' : 'perakende';
+                const rowFin = (typeof computeRowFinancials === 'function') ? computeRowFinancials({
+                    qty: qtyV, pT: it.pType, mT: it.mType, en: enV, boy: boyV,
+                    dir: it.dir || '', menteseliTip: it.menteseliTip || '',
+                    tulType: it.tulType || '', magnetType: it.magnetType || '',
+                    caseType: it.caseType || '', tariff: tariffVal,
+                    customAccessories: toSafeArray(it.customAccessories)
+                }, appSettings) : null;
+
+                if (it.pType === 'plise') {
+                    const mul = ((!isDikey ? ((enV * 2) + (boyV * 3)) : ((enV * 3) + (boyV * 2))) / 100) * qtyV;
+                    const kat = isDikey ? Math.floor((boyV / 2.5) - 2) : Math.floor((enV / 2.5) - 2);
+                    if (it.mType === 'ic') { it.tac = (enV + pCut.ic.tac).toFixed(1); it.dikme = (boyV + pCut.ic.dikme).toFixed(1); it.kanat = isDikey ? (enV - pCut.ic.kanat).toFixed(1) : (boyV - pCut.ic.kanat).toFixed(1); it.tul = isDikey ? (enV + pCut.ic.tul).toFixed(1) : (boyV + pCut.ic.tul).toFixed(1); it.ip = `${(enV + boyV + 26).toFixed(0)}cm / ${kat}k`; }
+                    else { it.tac = (enV - pCut.dis.tac).toFixed(1); it.dikme = (boyV - pCut.dis.dikme).toFixed(1); it.kanat = isDikey ? (enV - pCut.dis.kanat).toFixed(1) : (boyV - pCut.dis.kanat).toFixed(1); it.tul = isDikey ? (enV - pCut.dis.tul).toFixed(1) : (boyV - pCut.dis.tul).toFixed(1); it.ip = `${(enV + boyV + 10).toFixed(0)}cm / ${kat}k`; }
+                    it.m2 = rowFin ? rowFin.m2.toFixed(2) : mul.toFixed(2);
+                } else {
+                    const isKapi = String(it.menteseliTip || '').toLowerCase().includes('kapi');
+                    const mul = ((isKapi ? ((enV * 4) + (boyV * 2)) : ((enV * 2) + (boyV * 2))) / 100) * qtyV;
+                    if (it.mType === 'dis') { it.tac = (enV - mCut.dis.tac).toFixed(1); it.dikme = (boyV - mCut.dis.dikme).toFixed(1); it.kanat = (boyV - mCut.dis.kanat).toFixed(1); it.tul = (boyV - mCut.dis.tul).toFixed(1); }
+                    else { it.tac = (enV + mCut.ic.tac).toFixed(1); it.dikme = (boyV + mCut.ic.dikme).toFixed(1); it.kanat = (boyV - mCut.ic.kanat).toFixed(1); it.tul = (boyV + mCut.ic.tul).toFixed(1); }
+                    it.m2 = rowFin ? rowFin.m2.toFixed(2) : mul.toFixed(2);
+                }
+                if (rowFin) it.price = `${roundMoney(rowFin.price).toFixed(2)} ₺`;
+                const itemsSum = roundMoney(toSafeArray(ord.items).reduce((acc, row) => {
+                    const raw = String(row.price || '0').replace(/[^\d,.-]/g, '');
+                    const norm = raw.includes(',') ? raw.replace(/\./g, '').replace(',', '.') : raw;
+                    return acc + safeNumber(norm, 0);
+                }, 0));
+                const extraAmt = safeNumber(ord.extraLabor ?? ord.extraWork, 0);
+                ord.totalAmount = roundMoney(itemsSum + extraAmt);
+                ord.total = `${ord.totalAmount.toFixed(2)} ₺`;
             }
             StorageManager.save(appSettings); renderCartUI(); const dm = document.getElementById('cartOrderDetailModal'); if (dm && !dm.classList.contains('hidden')) openCartOrderDetail(orderId);
         }
@@ -9149,7 +9169,7 @@ ${appSettings.secretaryGreeting}` : '';
             const geo = await fetchClientIpInfo();
             const devId = getOrCreateDeviceId();
             if (!Array.isArray(appSettings.trustedDevices)) appSettings.trustedDevices = [];
-            const exists = appSettings.trustedDevices.some(d => d.deviceId === devId || (geo.ip && d.ip === geo.ip));
+            const exists = appSettings.trustedDevices.some(d => d.deviceId === devId);
             if (!exists) {
                 const ua = navigator.userAgent || '';
                 const label = /iPhone|iPad/i.test(ua) ? 'iPhone / iPad' : (/Android/i.test(ua) ? 'Android Telefon' : 'Bilgisayar');
@@ -9281,22 +9301,22 @@ ${appSettings.secretaryGreeting}` : '';
 
             const reqHtml = reqs.map(o => `
                 <div class="p-3 bg-amber-50/70 border border-amber-200 rounded-xl flex items-center justify-between gap-2 text-xs">
-                    <div><b class="text-petrol-950">${escapeHTML(o.customerName)}</b> <span class="font-mono text-[10px]">#${o.id}</span><div class="text-[11px] text-slate-500">${escapeHTML(o.customerPhone)} • ${roundMoney(o.totalAmount).toFixed(2)} ₺</div></div>
+                    <div><b class="text-petrol-950">${escapeHTML(o.customerName)}</b> <span class="font-mono text-[10px]">#${escapeHTML(o.id)}</span><div class="text-[11px] text-slate-500">${escapeHTML(o.customerPhone)} • ${roundMoney(o.totalAmount).toFixed(2)} ₺</div></div>
                     <div class="flex gap-1.5">
                         ${o.locationUrl ? `<a href="${escapeHTML(o.locationUrl)}" target="_blank" rel="noopener" class="bg-white border border-amber-300 text-amber-900 px-2.5 py-1.5 rounded-lg font-bold whitespace-nowrap"><i class="fa-solid fa-map-location-dot"></i></a>` : ''}
-                        <button type="button" onclick="sendSecretaryWa('${escapeHTML(o.customerPhone)}', 'Merhaba ${escapeHTML(o.customerName)}, Fix House olarak #${o.id} numaralı talebinizi aldık. Ölçü ve detayları teyit etmek için sizinle iletişime geçiyoruz.')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-bold whitespace-nowrap"><i class="fa-brands fa-whatsapp mr-1"></i>Karşıla</button>
+                        <button type="button" data-sec-wa-phone="${escapeHTML(o.customerPhone || '')}" data-sec-wa-msg="${escapeHTML(`Merhaba ${o.customerName || ''}, Fix House olarak #${o.id} numaralı talebinizi aldık. Ölçü ve detayları teyit etmek için sizinle iletişime geçiyoruz.`)}" onclick="sendSecretaryWa(this.dataset.secWaPhone, this.dataset.secWaMsg)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-bold whitespace-nowrap"><i class="fa-brands fa-whatsapp mr-1"></i>Karşıla</button>
                     </div>
                 </div>`).join('');
 
             const readyHtml = ready.map(o => {
                 const trackUrl = `${location.origin}${location.pathname}?takip=${encodeURIComponent(o.id)}`;
                 return `<div class="p-3 bg-sky-50/70 border border-sky-200 rounded-xl flex items-center justify-between gap-2 text-xs">
-                    <div><b class="text-petrol-950">${escapeHTML(o.customerName)}</b> <span class="font-mono text-[10px]">#${o.id}</span><div class="text-[11px] text-slate-500">${o.montajDate ? 'Montaj: ' + o.montajDate + ' ' + (o.montajTime || '') : 'Montaj tarihi bekleniyor'}</div></div>
+                    <div><b class="text-petrol-950">${escapeHTML(o.customerName)}</b> <span class="font-mono text-[10px]">#${escapeHTML(o.id)}</span><div class="text-[11px] text-slate-500">${o.montajDate ? 'Montaj: ' + escapeHTML(o.montajDate) + ' ' + escapeHTML(o.montajTime || '') : 'Montaj tarihi bekleniyor'}</div></div>
                     <div class="flex gap-1.5">
                         ${o.locationUrl
                             ? `<a href="${escapeHTML(o.locationUrl)}" target="_blank" rel="noopener" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg font-bold whitespace-nowrap"><i class="fa-solid fa-map-location-dot mr-1"></i>Harita</a>`
-                            : `<button type="button" onclick="sendSecretaryWa('${escapeHTML(o.customerPhone)}', 'Merhaba ${escapeHTML(o.customerName)}, montaj ekibimizin kolay ulaşabilmesi için WhatsApp üzerinden güncel konumunuzu paylaşabilir misiniz?')" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1.5 rounded-lg font-bold whitespace-nowrap"><i class="fa-solid fa-location-dot mr-1"></i>Konum İste</button>`}
-                        <button type="button" onclick="sendSecretaryWa('${escapeHTML(o.customerPhone)}', 'Merhaba ${escapeHTML(o.customerName)}, #${o.id} numaralı siparişiniz montaja hazırdır. Canlı takip linkiniz: ${trackUrl}')" class="bg-sky-600 hover:bg-sky-700 text-white px-3 py-1.5 rounded-lg font-bold whitespace-nowrap"><i class="fa-brands fa-whatsapp mr-1"></i>Bildir</button>
+                            : `<button type="button" data-sec-wa-phone="${escapeHTML(o.customerPhone || '')}" data-sec-wa-msg="${escapeHTML(`Merhaba ${o.customerName || ''}, montaj ekibimizin kolay ulaşabilmesi için WhatsApp üzerinden güncel konumunuzu paylaşabilir misiniz?`)}" onclick="sendSecretaryWa(this.dataset.secWaPhone, this.dataset.secWaMsg)" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1.5 rounded-lg font-bold whitespace-nowrap"><i class="fa-solid fa-location-dot mr-1"></i>Konum İste</button>`}
+                        <button type="button" data-sec-wa-phone="${escapeHTML(o.customerPhone || '')}" data-sec-wa-msg="${escapeHTML(`Merhaba ${o.customerName || ''}, #${o.id} numaralı siparişiniz montaja hazırdır. Canlı takip linkiniz: ${trackUrl}`)}" onclick="sendSecretaryWa(this.dataset.secWaPhone, this.dataset.secWaMsg)" class="bg-sky-600 hover:bg-sky-700 text-white px-3 py-1.5 rounded-lg font-bold whitespace-nowrap"><i class="fa-brands fa-whatsapp mr-1"></i>Bildir</button>
                     </div>
                 </div>`;
             }).join('');
@@ -9304,17 +9324,17 @@ ${appSettings.secretaryGreeting}` : '';
             const unpaidHtml = unpaid.map(c => {
                 const bal = getCustomerLedgerTotals(c).balance;
                 return `<div class="p-3 bg-rose-50/70 border border-rose-200 rounded-xl flex items-center justify-between gap-2 text-xs">
-                    <div><b class="text-petrol-950">${escapeHTML(c.name)}</b><div class="text-[11px] text-rose-700 font-bold">Bakiye: ${bal.toFixed(2)} ₺ ${c.dueDate ? '• Vade: ' + c.dueDate : ''}</div></div>
-                    <button type="button" onclick="sendSecretaryWa('${escapeHTML(c.phone)}', 'Sayın ${escapeHTML(c.name)}, cari hesabınızda ${bal.toFixed(2)} ₺ bakiye bulunmaktadır. Bilgilerinize sunar, iyi çalışmalar dileriz.')" class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg font-bold whitespace-nowrap"><i class="fa-brands fa-whatsapp mr-1"></i>Ödeme Bilgisi</button>
+                    <div><b class="text-petrol-950">${escapeHTML(c.name)}</b><div class="text-[11px] text-rose-700 font-bold">Bakiye: ${bal.toFixed(2)} ₺ ${c.dueDate ? '• Vade: ' + escapeHTML(c.dueDate) : ''}</div></div>
+                    <button type="button" data-sec-wa-phone="${escapeHTML(c.phone || '')}" data-sec-wa-msg="${escapeHTML(`Sayın ${c.name || ''}, cari hesabınızda ${bal.toFixed(2)} ₺ bakiye bulunmaktadır. Bilgilerinize sunar, iyi çalışmalar dileriz.`)}" onclick="sendSecretaryWa(this.dataset.secWaPhone, this.dataset.secWaMsg)" class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg font-bold whitespace-nowrap"><i class="fa-brands fa-whatsapp mr-1"></i>Ödeme Bilgisi</button>
                 </div>`;
             }).join('');
 
             const reviewHtml = deliveredNoReview.map(o => `
                 <div class="p-3 bg-emerald-50/70 border border-emerald-200 rounded-xl flex items-center justify-between gap-2 text-xs">
-                    <div><b class="text-petrol-950">${escapeHTML(o.customerName)}</b> <span class="font-mono text-[10px]">#${o.id}</span><div class="text-[11px] text-slate-500">Teslim Edildi • Yorum Bekliyor</div></div>
+                    <div><b class="text-petrol-950">${escapeHTML(o.customerName)}</b> <span class="font-mono text-[10px]">#${escapeHTML(o.id)}</span><div class="text-[11px] text-slate-500">Teslim Edildi • Yorum Bekliyor</div></div>
                     <div class="flex gap-1.5">
-                        <button type="button" onclick="sendSecretaryWa('${escapeHTML(o.customerPhone)}', 'Sayın ${escapeHTML(o.customerName)}, Fix House olarak hizmetimizden memnun kaldığınızı umarız. Bizi Google\'da değerlendirerek destek olabilirsiniz: ${reviewLink}', () => markReviewSent('${o.id}'))" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg font-bold whitespace-nowrap"><i class="fa-solid fa-star mr-1"></i>Yorum İste</button>
-                        <button type="button" onclick="openGoogleThankYouGenerator('${escapeHTML(o.customerName)}')" class="bg-fuchsia-100 hover:bg-fuchsia-200 text-fuchsia-800 px-2.5 py-1.5 rounded-lg font-bold whitespace-nowrap">Teşekkür</button>
+                        <button type="button" data-sec-wa-phone="${escapeHTML(o.customerPhone || '')}" data-sec-wa-msg="${escapeHTML(`Sayın ${o.customerName || ''}, Fix House olarak hizmetimizden memnun kaldığınızı umarız. Bizi Google'da değerlendirerek destek olabilirsiniz: ${reviewLink}`)}" data-review-id="${escapeHTML(o.id)}" onclick="sendSecretaryWa(this.dataset.secWaPhone, this.dataset.secWaMsg, () => markReviewSent(this.dataset.reviewId))" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg font-bold whitespace-nowrap"><i class="fa-solid fa-star mr-1"></i>Yorum İste</button>
+                        <button type="button" data-thank-name="${escapeHTML(o.customerName || '')}" onclick="openGoogleThankYouGenerator(this.dataset.thankName)" class="bg-fuchsia-100 hover:bg-fuchsia-200 text-fuchsia-800 px-2.5 py-1.5 rounded-lg font-bold whitespace-nowrap">Teşekkür</button>
                     </div>
                 </div>`).join('');
 
