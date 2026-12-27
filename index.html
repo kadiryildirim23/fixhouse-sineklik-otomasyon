@@ -3523,22 +3523,20 @@
                 }
             } catch (e) {}
         }
-        function sendNtfyOrderAlert(ord, sourceLabel = 'Yeni Sipariş') {
+        function sendNtfyOrderAlert(ord, sourceLabel = 'Yeni Siparis') {
             const topic = getNtfyTopic();
-            if (!topic || !ord) return;
+            if (!topic || !ord) return Promise.resolve({ ok: false, reason: 'no_topic' });
             const qtySum = toSafeArray(ord.items).reduce((s, it) => s + Math.max(1, parseInt(it.qty, 10) || 1), 0);
-            const title = `Fix House - ${sourceLabel}`;
-            const body = `${ord.customerName || 'Müşteri'} (${ord.customerPhone || '-'})
-#${ord.id || '-'} • ${qtySum} parça • ${ord.total || '0.00 ₺'}`;
-            fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+            const title = `Fix House - ${sourceLabel}`.replace(/[^\x20-\x7E]/g, '');
+            const body = `${ord.customerName || 'Musteri'} (${ord.customerPhone || '-'})
+#${ord.id || '-'} • ${qtySum} parca • ${ord.total || '0.00 TL'}`;
+            const url = `https://ntfy.sh/${encodeURIComponent(topic)}?title=${encodeURIComponent(title)}&priority=high&tags=bell,package`;
+            return fetch(url, {
                 method: 'POST',
-                headers: {
-                    'Title': title.replace(/[^\x20-\x7E]/g, ''),
-                    'Priority': 'high',
-                    'Tags': 'bell,package'
-                },
+                headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
                 body
-            }).catch(() => {});
+            }).then(res => ({ ok: res.ok, status: res.status }))
+              .catch(err => ({ ok: false, error: String(err || 'network') }));
         }
         function saveOrderAlertSettings() {
             const rawTopic = sanitizeText(document.getElementById('settingNtfyTopic')?.value || '');
@@ -3551,12 +3549,16 @@
             StorageManager.save(appSettings);
             showToast('Sesli uyarı ve ntfy bildirim ayarları kaydedildi.', 'success');
         }
-        function testNtfyNotification() {
+        async function testNtfyNotification() {
             saveOrderAlertSettings();
             const topic = getNtfyTopic();
             if (!topic) return showToast('Önce kendinize özel bir ntfy kanal adı yazın (örn: fixhouse-siparis-8472).', 'warning');
-            sendNtfyOrderAlert({ id: 'TEST', customerName: 'Test Bildirimi', customerPhone: getCompanyInfo().phone, items: [{ qty: 1 }], total: '0.00 ₺' }, 'ntfy Test');
-            showToast(`"${topic}" kanalına test bildirimi gönderildi!`, 'success');
+            const res = await sendNtfyOrderAlert({ id: 'TEST', customerName: 'Test Bildirimi', customerPhone: getCompanyInfo().phone, items: [{ qty: 1 }], total: '0.00 TL' }, 'ntfy Test');
+            if (res && res.ok) {
+                showToast(`"${topic}" kanalına test bildirimi gönderildi!`, 'success');
+            } else {
+                showToast('Bildirim bu önizleme ekranında gönderilemedi (sandbox/ağ engeli). GitHub Pages üzerinden Chrome/Safari’de açıp deneyin.', 'error');
+            }
         }
 
         let dealerOrdersListenerAttached = false;
